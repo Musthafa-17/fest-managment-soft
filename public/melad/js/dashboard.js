@@ -1,0 +1,1770 @@
+import { auth, db, updateDashboardMetadata, getCachedTeams, getCachedCategories, getCachedPrograms, getCachedStudentsMap, setCachedStudents, createLogger } from './firebase.js';
+const log = createLogger('dashboard');
+import { getUserProfile, validateInstituteAccess, logoutUser, safeSessionClear } from './auth.js';
+import { uiIcon } from './icon-registry.js';
+import { onAuthStateChanged, signOut, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+import { doc, getDoc, collection, query, where, getCountFromServer, onSnapshot, updateDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+// Import modules
+import { initTeamsView } from './teams.js';
+import { initCategoriesView } from './categories.js';
+import { initStudentsView, initAddStudentView } from './students.js';
+import { initProgramsView } from './programs.js';
+import { initResultsView } from './results.js';
+import { initParticipantsWorkflowView } from './participants-workflow.js';
+import { initMarkEntryView } from './mark-entry.js';
+import { initJudgesView } from './judges.js';
+import { initExportsView } from './exports.js';
+import { initTopScorersView } from './top-scorers.js';
+import { initScheduleView } from './schedule.js';
+import { initSettingsView } from './settings.js';
+import { initFinanceView } from './finance.js';
+import { initCertTestingView } from './certificate-testing.js';
+import { initAnnouncementsView } from './announcements.js';
+import { initAuditBackupView } from './audit-backup.js';
+import { initQrCheckinView } from './qr-checkin.js';
+
+// Global state
+window.currentInstituteId = null;
+window.currentInstituteDetails = null;
+window.currentEventDetails = null;
+
+// Dashboard Memory Safe Real-Time Listener References & Data Cache
+let dbUnsubscribes = [];
+let dbData = {
+    students: [],
+    teams: [],
+    programs: [],
+    categories: [],
+    judges: [],
+    results: []
+};
+let radarChartInstance = null;
+let barChartInstance = null;
+
+const VIEW_TITLES = {
+    'dashboard': 'Dashboard Overview',
+    'announcements': 'Announcements & Notices',
+    'teams': 'Teams & Categories',
+    'categories': 'Manage Categories & Classes',
+    'students': 'Student Directory',
+    'add-student': 'Register Students (Bulk)',
+    'programs': 'Manage Programs',
+    'judges': 'Manage Judges',
+    'mark-entry': 'Mark Entry',
+    'results': 'Results',
+    'exports': 'Exports & Certificates',
+    'top-scorers': 'Top Scorers',
+    'schedule': 'Schedule Management',
+    'qr-checkin': 'QR Chest Check-In',
+    'audit-backup': 'Audit & Backup',
+    'settings': 'Settings',
+    'finance': 'Finance Management',
+    'cert-testing': 'Certificate Testing Mode',
+    'participants-workflow': 'Program Participants'
+};
+
+// Routing State
+const views = {
+    'dashboard': initDashboardOverview,
+    'announcements': initAnnouncementsView,
+    'teams': initTeamsView,
+    'categories': initCategoriesView,
+    'students': initStudentsView,
+    'add-student': initAddStudentView,
+    'programs': initProgramsView,
+    'judges': initJudgesView,
+    'mark-entry': initMarkEntryView,
+    'results': initResultsView,
+    'exports': initExportsView,
+    'top-scorers': initTopScorersView,
+    'schedule': initScheduleView,
+    'qr-checkin': initQrCheckinView,
+    'audit-backup': initAuditBackupView,
+    'settings': initSettingsView,
+    'finance': initFinanceView,
+    'cert-testing': initCertTestingView,
+    'participants-workflow': (container, topActions) => {
+        const payload = window.__participantsWorkflowPayload || {};
+        return initParticipantsWorkflowView(container, topActions, payload);
+    }
+};
+
+window.syncQrNavVisibility = function (enabled) {
+    const show = Boolean(enabled);
+    const navEl = document.getElementById('navQrCheckin');
+    const drawerEl = document.getElementById('drawerQrCheckin');
+    if (navEl) navEl.classList.toggle('hidden', !show);
+    if (drawerEl) drawerEl.classList.toggle('hidden', !show);
+};
+
+
+// Standalone Mode Helper
+async function initStandaloneMode(instId) {
+    window.currentInstituteId = instId;
+    document.body.classList.add('standalone-mode');
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const judgeId = urlParams.get('judgeId') || '';
+    
+    if (judgeId) {
+        try {
+            const judgeSnap = await getDoc(doc(db, "institutes", instId, "judges", judgeId));
+            if (judgeSnap.exists()) {
+                const jData = judgeSnap.data();
+                if (jData.status === 'disabled') {
+                    await window.customAlert?.("Your judge account has been deactivated by the administrator.", "Account Deactivated");
+                    window.location.href = '/admin';
+                    return;
+                }
+                sessionStorage.setItem('standaloneJudgeId', judgeId);
+                sessionStorage.setItem('standaloneJudgeName', jData.name);
+                sessionStorage.setItem('standaloneCompetitions', JSON.stringify(jData.competitions || []));
+                sessionStorage.setItem('standaloneCompetitionIds', JSON.stringify(jData.competitionIds || []));
+            } else {
+                await window.customAlert?.("Judge profile not found.", "Profile Missing");
+                window.location.href = '/admin';
+                return;
+            }
+        } catch (e) {
+            console.error("Error verifying judge:", e);
+        }
+    } else {
+        // Preserve existing sessionStorage identity if already set via selection or previous load
+    }
+
+    try {
+        const instRef = doc(db, "institutes", instId);
+        onSnapshot(instRef, (instSnap) => {
+            if (instSnap.exists()) {
+                const instData = instSnap.data();
+                window.currentInstituteDetails = instData;
+                const headerEl = document.getElementById('instituteNameHeader');
+                if (headerEl) {
+                    const evName = instData.name || instData.instituteName || 'Mark Entry Portal';
+                    headerEl.innerHTML = `<div style="font-size:1rem; font-weight:800; color:var(--text-dark); line-height:1.2;">${window.escapeHTML(evName)} — Mark Entry</div>`;
+                }
+            }
+        });
+    } catch(e) { console.error(e); }
+
+    document.body.style.display = 'flex';
+    document.body.classList.remove('hidden');
+    setupNavigation();
+    navigateTo('mark-entry');
+}
+
+// Auth Guard
+onAuthStateChanged(auth, async (user) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const isStandalone = urlParams.get('mode') === 'standalone' || urlParams.get('standalone') === 'true';
+    const standaloneInstId = urlParams.get('instituteId') || urlParams.get('instId');
+    // Standalone Mode Priority Bypass: Executes before any auth or role checks
+    if (isStandalone && standaloneInstId) {
+        if (!window.standaloneInitStarted) {
+            window.standaloneInitStarted = true;
+            initStandaloneMode(standaloneInstId);
+        }
+        return;
+    }
+
+    if (!user) {
+        safeSessionClear();
+        window.location.href = '/admin';
+        return;
+    }
+
+    if (user.isAnonymous) {
+        safeSessionClear();
+        await signOut(auth);
+        window.location.href = '/admin';
+        return;
+    }
+
+    try {
+        const { ensureBootstrapAdminAccess } = await import('./auth.js');
+        await ensureBootstrapAdminAccess(user);
+        const isValid = await validateInstituteAccess(user);
+        if (!isValid) return;
+
+        const userProfile = await getUserProfile(user.uid);
+        let impersonatedId = sessionStorage.getItem('impersonatedInstituteId');
+        if (userProfile && userProfile.role === 'super_admin' && !impersonatedId) {
+            if (userProfile.instituteId) {
+                impersonatedId = userProfile.instituteId;
+                sessionStorage.setItem('impersonatedInstituteId', impersonatedId);
+                sessionStorage.setItem('superAdminImpersonating', 'true');
+            } else {
+                window.location.href = '/pages/super-admin.html';
+                return;
+            }
+        }
+        const isImpersonating = Boolean(userProfile && userProfile.role === 'super_admin' && impersonatedId);
+        const hasFestRole = Boolean(userProfile && (userProfile.role === 'admin' || userProfile.role === 'teacher' || isImpersonating));
+
+        if (hasFestRole) {
+            window.currentInstituteId = isImpersonating ? impersonatedId : userProfile.instituteId;
+            let isInitialized = false;
+            let unsubEventConfig = null;
+
+            if (isImpersonating && userProfile.role === 'super_admin') {
+                const banner = document.getElementById('impersonationBanner');
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    const nameSpan = document.getElementById('impersonatedInstName');
+                    if (nameSpan) {
+                        nameSpan.textContent = sessionStorage.getItem('impersonatedInstituteName') || 'Festival';
+                    }
+                }
+                const returnBtn = document.getElementById('returnToSuperAdminBtn');
+                if (returnBtn) {
+                    returnBtn.onclick = (e) => {
+                        e.preventDefault();
+                        sessionStorage.removeItem('impersonatedInstituteId');
+                        sessionStorage.removeItem('impersonatedInstituteName');
+                        sessionStorage.removeItem('superAdminImpersonating');
+                        window.location.href = '/pages/super-admin.html';
+                    };
+                }
+            }
+
+            const instRef = doc(db, "institutes", window.currentInstituteId);
+            const unsubInstitute = onSnapshot(instRef, async (instSnap) => {
+                if (instSnap.exists()) {
+                    const instData = instSnap.data();
+                    window.currentInstituteDetails = instData;
+
+                    const expiryDateObj = instData.expiryDate?.toDate?.() || (instData.expiryDate ? new Date(instData.expiryDate) : null);
+                    const isExpired = expiryDateObj && (new Date().getTime() > expiryDateObj.getTime());
+
+                    if (isExpired) {
+                        if (isImpersonating) {
+                            await window.customAlert?.("This institute's subscription has expired.", "Subscription Expired");
+                            return;
+                        }
+
+                        dbUnsubscribes.forEach(unsub => { try { unsub(); } catch (e) { } });
+                        dbUnsubscribes = [];
+                        try { unsubInstitute(); } catch (e) { }
+                        try { unsubEventConfig(); } catch (e) { }
+
+                        sessionStorage.clear();
+                        await signOut(auth);
+                        window.location.href = '/admin?error=expired';
+                        return;
+                    }
+
+                    if (instData.status === 'deactivated' || instData.status === 'inactive') {
+                        if (isImpersonating) {
+                            await window.customAlert?.("This institute is currently deactivated.", "Institute Deactivated");
+                            return;
+                        }
+
+                        dbUnsubscribes.forEach(unsub => { try { unsub(); } catch (e) { } });
+                        dbUnsubscribes = [];
+                        try { unsubInstitute(); } catch (e) { }
+                        try { unsubEventConfig(); } catch (e) { }
+
+                        sessionStorage.clear();
+                        await signOut(auth);
+                        window.location.href = '/admin?error=deactivated';
+                        return;
+                    }
+
+                    const headerEl = document.getElementById('instituteNameHeader');
+                    if (headerEl) {
+                        const evName = window.currentEventDetails?.eventName || instData.name || instData.instituteName || 'Fest Workspace';
+                        const madName = window.currentEventDetails?.madrasaName || instData.name || '';
+                        headerEl.innerHTML = `
+                            <div style="font-size:1rem; font-weight:800; color:var(--text-dark); line-height:1.2; letter-spacing:0.2px;">${window.escapeHTML(evName)}</div>
+                            ${madName ? `<div style="font-size:0.72rem; font-weight:600; color:var(--text-muted); margin-top:2px;">${window.escapeHTML(madName)}</div>` : ''}
+                        `;
+                    }
+
+                    sessionStorage.setItem('melad_institute_status', JSON.stringify({
+                        status: instData.status || 'active',
+                        expiryDate: expiryDateObj ? expiryDateObj.toISOString() : null
+                    }));
+                    sessionStorage.setItem('melad_last_validated', new Date().getTime().toString());
+
+                    if (!isInitialized) {
+                        isInitialized = true;
+
+                        const configRef = doc(db, "institutes", window.currentInstituteId, "metadata", "eventConfig");
+                        unsubEventConfig = onSnapshot(configRef, (configSnap) => {
+                            if (configSnap.exists()) {
+                                window.currentEventDetails = configSnap.data();
+                                window.syncQrNavVisibility(Boolean(window.currentEventDetails?.enableQrCheckin));
+                                const eventName = window.currentEventDetails.eventName || window.currentInstituteDetails?.name || 'Fest Workspace';
+                                const madrasaName = window.currentEventDetails.madrasaName || window.currentInstituteDetails?.name || '';
+                                const headerEl = document.getElementById('instituteNameHeader');
+                                if (headerEl) {
+                                    headerEl.innerHTML = `
+                                        <div style="font-size:1rem; font-weight:800; color:var(--text-dark); line-height:1.2; letter-spacing:0.2px;">${window.escapeHTML(eventName)}</div>
+                                        ${madrasaName ? `<div style="font-size:0.72rem; font-weight:600; color:var(--text-muted); margin-top:2px;">${window.escapeHTML(madrasaName)}</div>` : ''}
+                                    `;
+                                }
+                            } else {
+                                window.syncQrNavVisibility(false);
+                            }
+                        });
+
+                        document.body.style.display = 'flex';
+                        document.body.classList.remove('hidden');
+
+                        setupNavigation();
+                        // Parse View from URL
+                        if (document.body.classList.contains('standalone-mode')) {
+                            navigateTo('mark-entry');
+                        } else {
+                            // 1. Check Hash Fragment (e.g., #students)
+                            const hashView = window.location.hash.substring(1);
+                            // 2. Check Query Parameters (e.g., ?view=students)
+                            const urlParams = new URLSearchParams(window.location.search);
+                            const paramView = urlParams.get('view') || urlParams.get('page');
+                            // 3. Check Pathname fallback (e.g. if the user physically copies admin-dashboard.html to students.html)
+                            const pathMatch = window.location.pathname.match(/\/pages\/([a-zA-Z0-9-]+)\.html/);
+                            const pathView = (pathMatch && pathMatch[1] !== 'admin-dashboard') ? pathMatch[1] : null;
+                            
+                            let initialView = 'dashboard';
+                            if (hashView && views[hashView]) {
+                                initialView = hashView;
+                            } else if (paramView && views[paramView]) {
+                                initialView = paramView;
+                            } else if (pathView && views[pathView]) {
+                                initialView = pathView;
+                            }
+                            
+                            // Activate corresponding nav item
+                            const navItems = document.querySelectorAll('.nav-item, .bottom-nav-item, .drawer-item');
+                            navItems.forEach(nav => nav.classList.remove('active'));
+                            document.querySelectorAll(`[data-view="${initialView}"]`).forEach(el => el.classList.add('active'));
+
+                            navigateTo(initialView);
+                        }
+                    }
+                } else {
+                    // Institute was deleted
+                    if (isImpersonating) {
+                        await window.customAlert?.("This institute was deleted.", "Deleted");
+                        return;
+                    }
+
+                    dbUnsubscribes.forEach(unsub => {
+                        try { unsub(); } catch (e) { }
+                    });
+                    dbUnsubscribes = [];
+                    try { unsubInstitute(); } catch (e) { }
+                    try { unsubEventConfig(); } catch (e) { }
+                    sessionStorage.clear();
+                    await signOut(auth);
+                    window.location.href = '/admin';
+                }
+            }, async (error) => {
+                console.error("Institute realtime listener error:", error);
+                if (isImpersonating) {
+                    const msg = window.formatErrorMessage ? window.formatErrorMessage(error) : error.message;
+                    await window.customAlert?.("Realtime listener error: " + msg, "Error");
+                    return;
+                }
+                dbUnsubscribes.forEach(unsub => { try { unsub(); } catch (e) { } });
+                dbUnsubscribes = [];
+                try { unsubInstitute(); } catch (e) { }
+                try { unsubEventConfig(); } catch (e) { }
+                sessionStorage.clear();
+                await signOut(auth);
+                window.location.href = '/admin?error=expired';
+            });
+            dbUnsubscribes.push(unsubInstitute);
+
+        } else {
+            sessionStorage.clear();
+            await signOut(auth);
+            window.location.href = '/admin';
+        }
+    } catch (err) {
+        console.error("Auth Guard Error:", err);
+    }
+});
+
+let openWorkspaceTabs = ['dashboard'];
+let activeWorkspaceTab = 'dashboard';
+
+function renderWorkspaceTabs() {
+    const bar = document.getElementById('workspaceTabBar');
+    if (!bar) return;
+    bar.innerHTML = openWorkspaceTabs.map(viewKey => {
+        const label = VIEW_TITLES[viewKey] || viewKey;
+        const isActive = viewKey === activeWorkspaceTab;
+        const closable = viewKey !== 'dashboard' && openWorkspaceTabs.length > 1;
+        return `
+            <button type="button" class="workspace-tab ${isActive ? 'active' : ''}" data-tab-view="${window.escapeHTML(viewKey)}">
+                <span>${window.escapeHTML(label)}</span>
+                ${closable ? `<span class="workspace-tab-close" data-close-tab="${window.escapeHTML(viewKey)}" title="Close tab" aria-label="Close ${window.escapeHTML(label)} tab">${uiIcon('close', { size: 12, frame: false })}</span>` : ''}
+            </button>
+        `;
+    }).join('');
+
+    bar.querySelectorAll('.workspace-tab').forEach(tabEl => {
+        tabEl.addEventListener('click', (e) => {
+            const closeBtn = e.target.closest('[data-close-tab]');
+            if (closeBtn) {
+                e.stopPropagation();
+                const toClose = closeBtn.getAttribute('data-close-tab');
+                openWorkspaceTabs = openWorkspaceTabs.filter(t => t !== toClose);
+                if (activeWorkspaceTab === toClose) {
+                    const fallback = openWorkspaceTabs[openWorkspaceTabs.length - 1] || 'dashboard';
+                    navigateTo(fallback);
+                } else {
+                    renderWorkspaceTabs();
+                }
+                return;
+            }
+            const targetView = tabEl.getAttribute('data-tab-view');
+            if (targetView) {
+                window.location.hash = targetView;
+                navigateTo(targetView);
+            }
+        });
+    });
+}
+
+function registerWorkspaceTab(viewName) {
+    if (!viewName || viewName === 'participants-workflow') return;
+    if (!openWorkspaceTabs.includes(viewName)) {
+        openWorkspaceTabs.push(viewName);
+        if (openWorkspaceTabs.length > 8) {
+            const idx = openWorkspaceTabs.findIndex(v => v !== 'dashboard' && v !== viewName);
+            if (idx !== -1) openWorkspaceTabs.splice(idx, 1);
+        }
+    }
+    activeWorkspaceTab = viewName;
+    renderWorkspaceTabs();
+}
+
+function setupCommandPalette() {
+    const overlay = document.getElementById('cmdPaletteOverlay');
+    const input = document.getElementById('cmdPaletteInput');
+    const resultsEl = document.getElementById('cmdPaletteResults');
+    const openBtn = document.getElementById('btnOpenCmdPalette');
+    const closeBtn = document.getElementById('closeCmdPaletteBtn');
+    if (!overlay || !input || !resultsEl) return;
+
+    let cachedPaletteEntries = [];
+    let selectedIndex = 0;
+
+    async function buildPaletteIndex() {
+        const instId = window.currentInstituteId;
+        const baseItems = [
+            { title: 'Dashboard Overview', subtitle: 'Stats, leaderboard & public portals', type: 'View', action: () => navigateTo('dashboard') },
+            { title: 'Announcements & Notices', subtitle: 'Broadcast notices & batch publish', type: 'View', action: () => navigateTo('announcements') },
+            { title: 'Student Directory & Bulk Import', subtitle: 'Paste CSV/TSV, inline edit & batch assign', type: 'View', action: () => navigateTo('students') },
+            { title: 'Register Students (Bulk)', subtitle: 'Add batch by category & class', type: 'Action', action: () => navigateTo('add-student') },
+            { title: 'Teams & Categories', subtitle: 'Manage divisions & age groups', type: 'View', action: () => navigateTo('teams') },
+            { title: 'Programs', subtitle: 'Competitions & participants', type: 'View', action: () => navigateTo('programs') },
+            { title: 'Mark Entry', subtitle: 'Spreadsheet mark entry & scoring', type: 'View', action: () => navigateTo('mark-entry') },
+            { title: 'Results & Batch Publish', subtitle: 'One-click batch publish results', type: 'View', action: () => navigateTo('results') },
+            { title: 'Schedule & Conflicts', subtitle: 'Timeline & stage/student overlap check', type: 'View', action: () => navigateTo('schedule') },
+            { title: 'Exports & Certificates', subtitle: 'Reports, posters & certificates', type: 'View', action: () => navigateTo('exports') },
+            { title: 'Audit Logs & Backup', subtitle: 'Export JSON backup & activity log', type: 'View', action: () => navigateTo('audit-backup') },
+            { title: 'Settings', subtitle: 'Festival config, rules & optional QR check-in', type: 'View', action: () => navigateTo('settings') },
+            { title: 'Toggle Light / Dark Theme', subtitle: 'Switch Green & White or Green & Black', type: 'Theme', action: () => window.festTheme?.toggleThemePolarity?.() }
+        ];
+
+        if (window.currentEventDetails?.enableQrCheckin) {
+            baseItems.splice(8, 0, { title: 'Green-Room QR Check-In', subtitle: 'Scan chest numbers on stage entry', type: 'View', action: () => navigateTo('qr-checkin') });
+        }
+
+        const dynamicItems = [];
+        if (instId) {
+            try {
+                const [progs, teams, studentsMap] = await Promise.all([
+                    getCachedPrograms(instId).catch(() => []),
+                    getCachedTeams(instId).catch(() => []),
+                    getCachedStudentsMap(instId).catch(() => new Map())
+                ]);
+                (progs || []).slice(0, 80).forEach(p => {
+                    dynamicItems.push({
+                        title: p.programName || 'Program',
+                        subtitle: `Program ${p.programNumber ? '#' + p.programNumber + ' · ' : ''}${p.programLocation || 'Stage'}`,
+                        type: 'Program',
+                        action: () => navigateTo('mark-entry')
+                    });
+                });
+                (teams || []).forEach(t => {
+                    dynamicItems.push({
+                        title: t.name || 'Team',
+                        subtitle: 'Team division',
+                        type: 'Team',
+                        action: () => navigateTo('teams')
+                    });
+                });
+                let sCount = 0;
+                if (studentsMap && typeof studentsMap.forEach === 'function') {
+                    studentsMap.forEach(stu => {
+                        if (sCount++ < 100) {
+                            dynamicItems.push({
+                                title: `${stu.name || 'Student'} (#${stu.chestNumber || '—'})`,
+                                subtitle: `${stu.categoryName || 'Category'} · ${stu.className || ''}`,
+                                type: 'Student',
+                                action: () => navigateTo('students')
+                            });
+                        }
+                    });
+                }
+            } catch (_) { }
+        }
+        cachedPaletteEntries = [...baseItems, ...dynamicItems];
+    }
+
+    function renderPaletteResults(queryStr = '') {
+        const q = String(queryStr || '').trim().toLowerCase();
+        const matches = (q
+            ? cachedPaletteEntries.filter(item =>
+                item.title.toLowerCase().includes(q) ||
+                item.subtitle.toLowerCase().includes(q) ||
+                item.type.toLowerCase().includes(q)
+            )
+            : cachedPaletteEntries.slice(0, 12)
+        ).slice(0, 16);
+
+        if (selectedIndex >= matches.length) selectedIndex = 0;
+
+        if (matches.length === 0) {
+            resultsEl.innerHTML = `<div style="padding:1.25rem; text-align:center; color:var(--text-muted); font-size:0.85rem;">No matching views or records.</div>`;
+            return matches;
+        }
+
+        resultsEl.innerHTML = matches.map((m, idx) => `
+            <button type="button" class="cmd-item ${idx === selectedIndex ? 'active' : ''}" data-cmd-idx="${idx}">
+                <div>
+                    <div class="cmd-item-title">${window.escapeHTML(m.title)}</div>
+                    <div class="cmd-item-meta">${window.escapeHTML(m.subtitle)}</div>
+                </div>
+                <span class="badge badge-neutral">${window.escapeHTML(m.type)}</span>
+            </button>
+        `).join('');
+
+        resultsEl.querySelectorAll('.cmd-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-cmd-idx'));
+                const picked = matches[idx];
+                closePalette();
+                if (picked && typeof picked.action === 'function') picked.action();
+            });
+        });
+        return matches;
+    }
+
+    async function openPalette() {
+        overlay.classList.remove('hidden');
+        input.value = '';
+        selectedIndex = 0;
+        await buildPaletteIndex();
+        renderPaletteResults('');
+        setTimeout(() => input.focus(), 30);
+    }
+
+    function closePalette() {
+        overlay.classList.add('hidden');
+    }
+
+    openBtn?.addEventListener('click', openPalette);
+    closeBtn?.addEventListener('click', closePalette);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closePalette(); });
+
+    input.addEventListener('input', () => {
+        selectedIndex = 0;
+        renderPaletteResults(input.value);
+    });
+
+    input.addEventListener('keydown', (e) => {
+        const items = resultsEl.querySelectorAll('.cmd-item');
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            if (items.length) selectedIndex = (selectedIndex + 1) % items.length;
+            renderPaletteResults(input.value);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            if (items.length) selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+            renderPaletteResults(input.value);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const activeItem = resultsEl.querySelector(`.cmd-item[data-cmd-idx="${selectedIndex}"]`);
+            if (activeItem) activeItem.click();
+        } else if (e.key === 'Escape') {
+            closePalette();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (overlay.classList.contains('hidden')) openPalette();
+            else closePalette();
+        }
+    });
+}
+
+// Setup Navigation
+function setupNavigation() {
+    const navItems = document.querySelectorAll('.nav-item[data-view], .bottom-nav-item[data-view], .drawer-item[data-view]');
+    navItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+            const href = item.getAttribute('href') || '';
+            if (href === '#' || href.startsWith('#')) {
+                e.preventDefault();
+                const targetView = item.getAttribute('data-view');
+                if (targetView) window.location.hash = targetView;
+            }
+
+            const targetView = item.getAttribute('data-view');
+            if (!targetView) return;
+
+            navItems.forEach(nav => nav.classList.remove('active'));
+            document.querySelectorAll(`[data-view="${targetView}"]`).forEach(el => el.classList.add('active'));
+            closeMoreDrawer();
+            navigateTo(targetView);
+        });
+    });
+
+    // Desktop Collapsible Vertical Sidebar
+    const collapseBtn = document.getElementById('sidebarCollapseBtn');
+    const applySidebarCollapsedState = (collapsed) => {
+        document.body.classList.toggle('sidebar-collapsed', collapsed);
+        document.documentElement.classList.remove('sidebar-pre-collapsed');
+        try { localStorage.setItem('melad_sidebar_collapsed', collapsed ? '1' : '0'); } catch (_) { }
+    };
+    try {
+        if (localStorage.getItem('melad_sidebar_collapsed') === '1') {
+            applySidebarCollapsedState(true);
+        }
+    } catch (_) { }
+    collapseBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        applySidebarCollapsedState(!document.body.classList.contains('sidebar-collapsed'));
+    });
+
+    setupCommandPalette();
+
+    const logoutHandler = async (e) => {
+        e.preventDefault();
+        await logoutUser();
+    };
+
+    document.getElementById('logoutBtn')?.addEventListener('click', logoutHandler);
+    document.getElementById('logoutDrawerBtn')?.addEventListener('click', logoutHandler);
+
+    // Drawer Logic (Bottom sheet drawer legacy fallback bindings)
+    const drawer = document.getElementById('moreDrawer');
+    const overlay = document.getElementById('moreDrawerOverlay');
+    const openBtn = document.getElementById('btnMoreMenu');
+    const closeBtn = document.getElementById('closeDrawerBtn');
+
+    function openMoreDrawer() {
+        if (overlay) overlay.classList.add('visible');
+        if (drawer) drawer.classList.add('open');
+    }
+
+    function closeMoreDrawer() {
+        if (overlay) overlay.classList.remove('visible');
+        if (drawer) drawer.classList.remove('open');
+    }
+
+    if (openBtn) {
+        openBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openMoreDrawer();
+        });
+    }
+    if (closeBtn) closeBtn.addEventListener('click', closeMoreDrawer);
+    if (overlay) overlay.addEventListener('click', closeMoreDrawer);
+
+    // Responsive Left Sidebar Drawer Controller
+    const sidebar = document.querySelector('.sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+    function openSidebarDrawer() {
+        if (sidebar) sidebar.classList.add('open');
+        if (sidebarOverlay) sidebarOverlay.classList.add('active');
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebarDrawer() {
+        if (sidebar) sidebar.classList.remove('open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+    }
+
+    if (mobileMenuBtn && !mobileMenuBtn.dataset.drawerBound) {
+        mobileMenuBtn.dataset.drawerBound = '1';
+        mobileMenuBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openSidebarDrawer();
+        });
+    }
+
+    if (closeSidebarBtn && !closeSidebarBtn.dataset.drawerBound) {
+        closeSidebarBtn.dataset.drawerBound = '1';
+        closeSidebarBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeSidebarDrawer();
+        });
+    }
+
+    if (sidebarOverlay && !sidebarOverlay.dataset.drawerBound) {
+        sidebarOverlay.dataset.drawerBound = '1';
+        sidebarOverlay.addEventListener('click', closeSidebarDrawer);
+    }
+
+    // Escape Key Auto-Close
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeSidebarDrawer();
+            closeMoreDrawer();
+            const activeDropdown = document.querySelector('.active-body-dropdown');
+            if (activeDropdown) activeDropdown.remove();
+        }
+    });
+
+    // Global Click Outside to Close Actions Dropdowns
+    document.addEventListener('click', () => {
+        const activeDropdown = document.querySelector('.active-body-dropdown');
+        if (activeDropdown) activeDropdown.remove();
+    });
+
+    // Close when clicking any nav item inside the sidebar
+    const sidebarNavItems = document.querySelectorAll('.sidebar .nav-item');
+    sidebarNavItems.forEach(item => {
+        item.addEventListener('click', () => {
+            closeSidebarDrawer();
+        });
+    });
+
+    // Swipe Left Gesture (touch support to close mobile drawer)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    if (sidebar) {
+        sidebar.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        sidebar.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const diffX = touchStartX - touchEndX;
+            const diffY = Math.abs(touchStartY - touchEndY);
+
+            // If swiped left by more than 50px and vertical movement is minimal
+            if (diffX > 50 && diffY < 80) {
+                closeSidebarDrawer();
+            }
+        }, { passive: true });
+    }
+
+    // Debounced window resize handler to safely reset layout scroll locks when returning to desktop screen width
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            if (window.innerWidth > 1024) {
+                closeSidebarDrawer();
+            }
+        }, 100);
+    });
+}
+
+function clearDashboardListeners() {
+    dbUnsubscribes.forEach(unsub => {
+        try { unsub(); } catch (e) { console.error("Error unsubscribing dashboard:", e); }
+    });
+    dbUnsubscribes = [];
+
+    if (radarChartInstance) {
+        try { radarChartInstance.destroy(); } catch (e) { console.error("Error destroying radar chart:", e); }
+        radarChartInstance = null;
+    }
+    if (barChartInstance) {
+        try { barChartInstance.destroy(); } catch (e) { console.error("Error destroying bar chart:", e); }
+        barChartInstance = null;
+    }
+}
+
+function navigateTo(viewName) {
+    // Clear active real-time dashboard listeners immediately on navigating away
+    clearDashboardListeners();
+
+    // Call dynamic page view cleanup routines to prevent listener and snapshot leaks
+    if (typeof window.currentViewCleanup === 'function') {
+        try {
+            window.currentViewCleanup();
+        } catch (e) {
+            console.error("Error during view cleanup:", e);
+        }
+        window.currentViewCleanup = null;
+    }
+
+    const mainContent = document.getElementById('mainContentArea');
+    const topActions = document.getElementById('topbarActions');
+
+    // Clear previous
+    mainContent.innerHTML = '<div class="loader-container mt-4"><div class="spinner"></div></div>';
+    topActions.innerHTML = '';
+    topActions.style.display = 'flex';
+
+    document.getElementById('pageTitle').textContent = VIEW_TITLES[viewName] || 'Dashboard';
+    registerWorkspaceTab(viewName);
+
+    document.querySelectorAll('.nav-item[data-view], .bottom-nav-item[data-view], .drawer-item[data-view]').forEach(nav => {
+        nav.classList.toggle('active', nav.getAttribute('data-view') === viewName);
+    });
+
+    // Call View Initializer
+    if (views[viewName]) {
+        setTimeout(() => {
+            views[viewName](mainContent, topActions);
+            // Append the expiry proximity banner if ≤ 7 days remain
+            checkAndShowExpiryWarning();
+        }, 60);
+    }
+}
+window.navigateTo = navigateTo;
+
+// ─────────────────────────────────────────────
+// Centralized Proximity Expiry Banner Helper (7 days check)
+// ─────────────────────────────────────────────
+function checkAndShowExpiryWarning() {
+    if (!window.currentInstituteDetails || !window.currentInstituteDetails.expiryDate) return;
+
+    const expiryDateObj = window.currentInstituteDetails.expiryDate.toDate?.() || new Date(window.currentInstituteDetails.expiryDate);
+    const msDiff = expiryDateObj.getTime() - new Date().getTime();
+    const daysRemaining = Math.ceil(msDiff / (1000 * 60 * 60 * 24));
+
+    // If subscription expires in 7 days or less (but is not yet expired)
+    if (daysRemaining > 0 && daysRemaining <= 7) {
+        // Prevent duplicate banner rendering
+        if (document.getElementById('expiryWarningBanner')) return;
+
+        const banner = document.createElement('div');
+        banner.id = 'expiryWarningBanner';
+        banner.style.cssText = `
+            background: linear-gradient(135deg, #fff7ed, #ffedd5) !important;
+            border: 1px solid #fed7aa !important;
+            color: #c2410c !important;
+            padding: 1rem 1.5rem !important;
+            border-radius: 12px !important;
+            margin-bottom: 1.5rem !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            box-shadow: 0 4px 15px rgba(249, 115, 22, 0.05) !important;
+            animation: modalSlideUp 0.4s ease !important;
+        `;
+
+        banner.innerHTML = `
+            <span style="display:inline-flex;align-items:center;">${uiIcon('warning', { size: 22 })}</span>
+            <div style="flex: 1;">
+                Subscription Warning: Your institute's subscription will expire in <strong style="color: #ea580c;">${daysRemaining} day${daysRemaining > 1 ? 's' : ''}</strong>. 
+                Please contact the Super Admin to renew.
+            </div>
+        `;
+
+        const mainContent = document.getElementById('mainContentArea');
+        if (mainContent) {
+            mainContent.insertBefore(banner, mainContent.firstChild);
+        }
+    }
+}
+
+window.navigateToParticipantsWorkflow = function (progId, progData) {
+    window.__participantsWorkflowPayload = { progId, progData };
+    navigateTo('participants-workflow');
+};
+
+// Global UI Tools
+window.showToast = function (message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" aria-label="Dismiss notification">${uiIcon('close', { size: 13, frame: false })}</button>
+    `;
+    container.appendChild(toast);
+
+    const closeBtn = toast.querySelector('.toast-close');
+    closeBtn.onclick = () => {
+        toast.style.animation = 'slideOut 0.3s ease forwards';
+        setTimeout(() => toast.remove(), 300);
+    };
+
+    setTimeout(() => {
+        if (document.body.contains(toast)) {
+            toast.style.animation = 'slideOut 0.3s ease forwards';
+            setTimeout(() => toast.remove(), 300);
+        }
+    }, 4000);
+};
+
+window.escapeHTML = function (str) {
+    if (!str) return '';
+    return str.toString().replace(/[&<>'"]/g,
+        tag => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[tag] || tag)
+    );
+};
+
+// ─────────────────────────────────────────────
+// Dashboard Overview Logic (Upgraded Real-time Analytics System)
+// ─────────────────────────────────────────────
+let updateTimeout = null;
+
+function requestDashboardUpdate() {
+    clearTimeout(updateTimeout);
+    updateTimeout = setTimeout(recalculateDashboard, 100);
+}
+
+function getCssThemeToken(name, fallback) {
+    try {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+    } catch (_) {
+        return fallback;
+    }
+}
+
+function toggleChartEmptyState(containerId, isEmpty) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    let emptyOverlay = container.querySelector('.chart-empty-overlay');
+    if (isEmpty) {
+        if (!emptyOverlay) {
+            emptyOverlay = document.createElement('div');
+            emptyOverlay.className = 'chart-empty-overlay';
+            emptyOverlay.style.cssText = 'position:absolute; top:0; left:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:var(--glass-bg-card); backdrop-filter:blur(8px); z-index:10; font-weight:600; color:var(--text-muted); font-size:0.95rem; border-radius:20px;';
+            emptyOverlay.textContent = 'No data available';
+            container.appendChild(emptyOverlay);
+        }
+    } else {
+        if (emptyOverlay) emptyOverlay.remove();
+    }
+}
+
+function getCategoryColor(categoryName, index) {
+    const name = categoryName.toLowerCase().trim();
+    if (name.includes('sub junior')) return '#16a34a';
+    if (name.includes('junior')) return '#10b981';
+    if (name.includes('senior')) return '#059669';
+
+    const colors = [
+        '#22c55e',
+        '#14b8a6',
+        '#06b6d4',
+        '#84cc16',
+        '#34d399',
+        '#f59e0b',
+        '#0ea5e9',
+        '#16a34a'
+    ];
+    return colors[index % colors.length];
+}
+
+const centerTextPlugin = {
+    id: 'centerText',
+    beforeDraw: function(chart) {
+        if (chart.config.type !== 'doughnut') return;
+
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+
+        const centerX = (chartArea.left + chartArea.right) / 2;
+        const centerY = (chartArea.top + chartArea.bottom) / 2;
+        const mutedCol = getCssThemeToken('--text-muted', '#4b6356');
+        const darkCol = getCssThemeToken('--text-dark', '#0a140f');
+
+        ctx.save();
+
+        ctx.font = "600 11px 'Inter', sans-serif";
+        ctx.fillStyle = mutedCol;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("TOTAL", centerX, centerY - 12);
+
+        const total = chart.data.datasets[0].data.reduce((sum, val) => sum + val, 0);
+        ctx.font = "bold 26px 'Outfit', sans-serif";
+        ctx.fillStyle = darkCol;
+        ctx.fillText(total.toString(), centerX, centerY + 12);
+
+        ctx.restore();
+    }
+};
+
+function updateCharts(teamLabels, teamData, catLabels, catData) {
+    if (!window.Chart) {
+        console.warn("Chart.js not loaded yet.");
+        return;
+    }
+
+    if (window.ChartDataLabels) {
+        try {
+            Chart.register(window.ChartDataLabels);
+        } catch (e) {
+            // Already registered or not supported
+        }
+        Chart.defaults.plugins.datalabels = { display: false };
+    }
+
+    const isTeamEmpty = teamData.length === 0 || teamData.every(v => v === 0);
+    const isCatEmpty = catData.length === 0 || catData.every(v => v === 0);
+
+    toggleChartEmptyState('radarContainer', isTeamEmpty);
+    toggleChartEmptyState('barContainer', isCatEmpty);
+
+    const labelTextCol = getCssThemeToken('--geo-ink', '#0B120E');
+    const mutedTextCol = getCssThemeToken('--geo-ink-muted', '#4C6054');
+    const cardBgCol = getCssThemeToken('--geo-surface', '#FFFFFF');
+    const accentPrimary = getCssThemeToken('--geo-accent', '#059669');
+    const accentHover = getCssThemeToken('--geo-accent-hover', '#047857');
+    const accentTint = getCssThemeToken('--geo-accent-tint', '#A7F3D0');
+
+    // Modern Bar Chart (Participants by Team)
+    const ctxRadar = document.getElementById('chartTeamsRadar')?.getContext('2d');
+
+    const gradients = [];
+    const gradientStops = [
+        { start: accentPrimary, end: accentTint },
+        { start: accentHover, end: accentPrimary },
+        { start: '#0d9488', end: '#2dd4bf' },
+        { start: '#16a34a', end: '#86efac' },
+        { start: '#0284c7', end: '#38bdf8' },
+        { start: '#059669', end: '#6ee7b7' }
+    ];
+
+    if (ctxRadar) {
+        teamLabels.forEach((label, idx) => {
+            const stop = gradientStops[idx % gradientStops.length];
+            const grad = ctxRadar.createLinearGradient(0, 300, 0, 50);
+            grad.addColorStop(0, stop.start);
+            grad.addColorStop(1, stop.end);
+            gradients.push(grad);
+        });
+
+        if (radarChartInstance) {
+            radarChartInstance.data.labels = teamLabels;
+            radarChartInstance.data.datasets[0].data = teamData;
+            radarChartInstance.data.datasets[0].backgroundColor = gradients;
+            radarChartInstance.options.plugins.datalabels.color = labelTextCol;
+            radarChartInstance.options.scales.x.ticks.color = mutedTextCol;
+            radarChartInstance.options.scales.y.ticks.color = mutedTextCol;
+            radarChartInstance.update();
+        } else {
+            radarChartInstance = new Chart(ctxRadar, {
+                type: 'bar',
+                data: {
+                    labels: teamLabels,
+                    datasets: [{
+                        label: 'Participants Count',
+                        data: teamData,
+                        backgroundColor: gradients,
+                        borderRadius: 8,
+                        borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 700,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            display: true,
+                            anchor: 'end',
+                            align: 'top',
+                            color: labelTextCol,
+                            font: {
+                                weight: '700',
+                                family: "'Inter', sans-serif",
+                                size: 12
+                            },
+                            formatter: (value) => value
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { family: "'Inter', sans-serif", size: 12, weight: '600' },
+                                color: mutedTextCol
+                            }
+                        },
+                        y: {
+                            grid: { color: 'rgba(22, 163, 74, 0.12)' },
+                            ticks: {
+                                precision: 0,
+                                font: { family: "'Inter', sans-serif", size: 11 },
+                                color: mutedTextCol
+                            },
+                            suggestedMin: 0
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Modern Doughnut Chart (Participants by Category)
+    const ctxBar = document.getElementById('chartCatsBar')?.getContext('2d');
+    if (ctxBar) {
+        const bgColors = catLabels.map((label, idx) => getCategoryColor(label, idx));
+        if (barChartInstance) {
+            barChartInstance.data.labels = catLabels;
+            barChartInstance.data.datasets[0].data = catData;
+            barChartInstance.data.datasets[0].backgroundColor = bgColors;
+            barChartInstance.data.datasets[0].borderColor = cardBgCol;
+            barChartInstance.options.plugins.legend.labels.color = mutedTextCol;
+            barChartInstance.update();
+        } else {
+            barChartInstance = new Chart(ctxBar, {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels,
+                    datasets: [{
+                        data: catData,
+                        backgroundColor: bgColors,
+                        borderWidth: 2,
+                        borderColor: cardBgCol,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    animation: {
+                        duration: 700,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15,
+                                font: { family: "'Inter', sans-serif", size: 11, weight: '500' },
+                                color: mutedTextCol
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const datapoints = context.dataset.data;
+                                    const total = datapoints.reduce((total, datapoint) => total + datapoint, 0);
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) + '%' : '0%';
+                                    return ` ${label}: ${value} (${percentage})`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            display: true,
+                            color: '#ffffff',
+                            font: { weight: '700', size: 10, family: "'Inter', sans-serif" },
+                            formatter: (value, ctx) => {
+                                const datapoints = ctx.chart.data.datasets[0].data;
+                                const total = datapoints.reduce((total, datapoint) => total + datapoint, 0);
+                                if (total === 0) return '';
+                                const percentage = ((value / total) * 100).toFixed(0);
+                                return percentage > 5 ? percentage + '%' : '';
+                            }
+                        }
+                    }
+                },
+                plugins: [centerTextPlugin]
+            });
+        }
+    }
+}
+
+async function computeLiveCharts(liveStudents, instId) {
+    try {
+        const [teams, categories] = await Promise.all([
+            getCachedTeams(instId),
+            getCachedCategories(instId)
+        ]);
+
+        const teamCounts = new Map();
+        (teams || []).forEach(t => teamCounts.set(String(t.id), 0));
+        const teamMap = new Map((teams || []).map(t => [String(t.id), t]));
+
+        liveStudents.forEach(s => {
+            let teamId = s.teamId ? String(s.teamId).trim() : null;
+            if (teamId && !teamCounts.has(teamId)) {
+                const matchedTeam = Array.from(teamMap.values()).find(t =>
+                    t.name && t.name.toLowerCase().trim() === teamId.toLowerCase()
+                );
+                if (matchedTeam) teamId = String(matchedTeam.id);
+            }
+            if (!teamId && s.teamName) {
+                const matchedTeam = Array.from(teamMap.values()).find(t =>
+                    t.name && t.name.toLowerCase().trim() === s.teamName.toLowerCase().trim()
+                );
+                if (matchedTeam) teamId = String(matchedTeam.id);
+            }
+            if (teamId && teamCounts.has(teamId)) {
+                teamCounts.set(teamId, (teamCounts.get(teamId) || 0) + 1);
+            }
+        });
+
+        const catCounts = new Map();
+        (categories || []).forEach(c => {
+            if (c.name) catCounts.set(c.name, 0);
+        });
+
+        liveStudents.forEach(s => {
+            const cat = (categories || []).find(c => {
+                const sCatId = s.categoryId ? s.categoryId.toString().toLowerCase().trim() : '';
+                const sCatName = s.categoryName ? s.categoryName.toString().toLowerCase().trim() : '';
+                const cId = c.id ? c.id.toString().toLowerCase().trim() : '';
+                const cName = c.name ? c.name.toString().toLowerCase().trim() : '';
+                return (sCatId && (cId === sCatId || cName === sCatId)) ||
+                    (sCatName && (cId === sCatName || cName === sCatName));
+            });
+
+            const resolvedCatName = cat?.name || s.categoryName || 'General';
+            let matchedKey = null;
+            const targetLower = resolvedCatName.toLowerCase().trim();
+            for (const key of catCounts.keys()) {
+                if (key.toLowerCase().trim() === targetLower) {
+                    matchedKey = key;
+                    break;
+                }
+            }
+            const finalKey = matchedKey || resolvedCatName.trim();
+            if (finalKey) {
+                catCounts.set(finalKey, (catCounts.get(finalKey) || 0) + 1);
+            }
+        });
+
+        return {
+            radarChartData: {
+                labels: [...teamCounts.keys()].map(id => teamMap.get(id)?.name || 'Unknown'),
+                data: [...teamCounts.values()]
+            },
+            barChartData: {
+                labels: [...catCounts.keys()],
+                data: [...catCounts.values()]
+            }
+        };
+    } catch (e) {
+        console.error("Failed to compute live charts:", e);
+        return null;
+    }
+}
+
+let metadataCache = null;
+
+function recalculateDashboard() {
+    if (!metadataCache) return;
+
+    // 1. Update 6 Top Summary Cards
+    const totalStudents = metadataCache.studentsCount || 0;
+    const totalCompetitions = metadataCache.programsCount || 0;
+    const totalTeams = metadataCache.teamsCount || 0;
+    const totalCategories = metadataCache.categoriesCount || 0;
+    const totalJudges = metadataCache.judgesCount || 0;
+    const totalStages = metadataCache.stagesCount || 0;
+
+    const elStudents = document.getElementById('statStudents');
+    const elCompetitions = document.getElementById('statCompetitions');
+    const elTeams = document.getElementById('statTeams');
+    const elCategories = document.getElementById('statCategories');
+    const elStages = document.getElementById('statStages');
+    const elJudges = document.getElementById('statJudges');
+
+    const safeSetText = (el, val) => {
+        if (el && el.textContent != val) el.textContent = val;
+    };
+
+    safeSetText(elStudents, totalStudents);
+    const elStudentsDesc = document.getElementById('statStudentsDesc');
+    if (elStudentsDesc) {
+        const maleCount = metadataCache.maleStudentsCount || 0;
+        const femaleCount = metadataCache.femaleStudentsCount || 0;
+        safeSetText(elStudentsDesc, `Male: ${maleCount} | Female: ${femaleCount}`);
+    }
+    safeSetText(elCompetitions, totalCompetitions);
+    const elCompetitionsDesc = document.getElementById('statCompetitionsDesc');
+    if (elCompetitionsDesc) {
+        const stageCount = metadataCache.stageProgramCount || 0;
+        const offStageCount = metadataCache.offStageProgramCount || 0;
+        safeSetText(elCompetitionsDesc, `Stage: ${stageCount} | Off Stage: ${offStageCount}`);
+    }
+    const elCompetitionsTypes = document.getElementById('statCompetitionsTypes');
+    if (elCompetitionsTypes) {
+        const individualCount = metadataCache.individualProgramCount || 0;
+        const groupCount = metadataCache.groupProgramCount || 0;
+        const generalCount = metadataCache.generalProgramCount || 0;
+        safeSetText(elCompetitionsTypes, `Indiv: ${individualCount} | Grou: ${groupCount} | Gen: ${generalCount}`);
+    }
+    safeSetText(elTeams, totalTeams);
+    safeSetText(elCategories, totalCategories);
+    safeSetText(elStages, totalStages);
+    safeSetText(elJudges, totalJudges);
+
+    // 2. Real-time Live Team Leaderboard
+    const sortedTeams = metadataCache.leaderboard || [];
+    const leaderboardBody = document.getElementById('leaderboardBody');
+    if (leaderboardBody) {
+        let newHTML = '';
+        if (sortedTeams.length === 0) {
+            newHTML = `<tr><td colspan="3" style="text-align:center; padding:2rem; color:var(--text-muted); font-style:italic;">No points recorded yet.</td></tr>`;
+        } else {
+            newHTML = sortedTeams.map(({ name, points }, idx) => {
+                let rankHTML = `${idx + 1}`;
+                if (idx === 0) rankHTML = '<span class="leaderboard-badge gold-medal">#1 Gold</span>';
+                else if (idx === 1) rankHTML = '<span class="leaderboard-badge silver-medal">#2 Silver</span>';
+                else if (idx === 2) rankHTML = '<span class="leaderboard-badge bronze-medal">#3 Bronze</span>';
+                else rankHTML = `<span style="font-weight: 700; color: var(--text-muted); font-size: 0.85rem; font-family: var(--geo-font-mono);">#${idx + 1}</span>`;
+
+                return `
+                    <tr style="border-bottom:1px solid var(--border-color); transition: all 0.2s;">
+                        <td style="padding:0.85rem 0.5rem; text-align:center;">${rankHTML}</td>
+                        <td style="padding:0.85rem 0.5rem; font-weight:700; color:var(--text-dark); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            ${window.escapeHTML(name)}
+                        </td>
+                        <td style="padding:0.85rem 0.5rem; text-align:right; font-weight:800; color:var(--primary); font-family:var(--geo-font-mono); font-variant-numeric:tabular-nums;">
+                            ${points} pts
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        if (leaderboardBody.dataset.lastHTML !== newHTML) {
+            leaderboardBody.innerHTML = newHTML;
+            leaderboardBody.dataset.lastHTML = newHTML;
+        }
+    }
+
+    // 3. Public Result Portal Status & Bento Readiness Update
+    const publishedCount = metadataCache.publishedResultsCount || 0;
+    const hasPublished = publishedCount > 0;
+    const readinessPct = totalCompetitions > 0 ? Math.min(100, Math.round((publishedCount / totalCompetitions) * 100)) : 0;
+    const readinessEl = document.getElementById('statReadinessHero');
+    const readinessTextEl = document.getElementById('dashHeroPublishedText');
+    const readinessFillEl = document.getElementById('dashHeroProgressFill');
+    if (readinessEl) readinessEl.textContent = `${readinessPct}%`;
+    if (readinessTextEl) readinessTextEl.textContent = `${publishedCount} of ${totalCompetitions} programs published`;
+    if (readinessFillEl) readinessFillEl.style.width = `${readinessPct}%`;
+
+    const statusEl = document.getElementById('portalStatus');
+
+    if (statusEl) {
+        const newStatusHTML = hasPublished 
+            ? `<span style="color:var(--geo-accent-ink); font-weight:700; display:inline-flex; align-items:center; gap:6px;">${uiIcon('check', { size: 16, frame: false })} Public Portal Active (${publishedCount} results)</span>`
+            : `<span style="color:var(--geo-warning); font-weight:700; display:inline-flex; align-items:center; gap:6px;">${uiIcon('warning', { size: 16, frame: false })} No Published Results</span>`;
+            
+        if (statusEl.dataset.lastHTML !== newStatusHTML) {
+            statusEl.innerHTML = newStatusHTML;
+            statusEl.dataset.lastHTML = newStatusHTML;
+        }
+    }
+
+    const teamLabels = metadataCache.radarChartData?.labels || [];
+    const teamData = metadataCache.radarChartData?.data || [];
+    const catLabels = metadataCache.barChartData?.labels || [];
+    const catData = metadataCache.barChartData?.data || [];
+    updateCharts(teamLabels, teamData, catLabels, catData);
+}
+
+
+async function initDashboardOverview(container, topActions) {
+    const instId = window.currentInstituteId;
+    const instName = window.currentInstituteDetails?.name || 'Institute';
+    const publicSlug = window.currentInstituteDetails?.publicSlug || window.currentEventDetails?.publicSlug || '';
+
+    const origin = window.location.origin;
+    const publicUrl = `${origin}/pages/public-results.html?id=${instId}`;
+    const publicHubUrl = publicSlug ? `${origin}/${publicSlug}` : `${origin}/pages/public-results-hub.html?id=${instId}`;
+
+    const waMessage = encodeURIComponent(`📢 *${instName}*\nView live results:\n${publicUrl}`);
+    const waHubMessage = encodeURIComponent(`📢 *${instName} - Public Results Hub*\nView Official Results, Team Standings and Category Rankings:\n${publicHubUrl}`);
+
+    clearDashboardListeners();
+    topActions.innerHTML = '';
+
+    container.innerHTML = `
+        <div class="dashboard-overview-container">
+
+            <!-- Row 1: Editorial Readiness Hero + Elevated Live Team Leaderboard -->
+            <div class="dash-focal-grid">
+                <div class="dash-editorial-hero dash-editorial-card">
+                    <img src="/assets/editorial/portal-fins.jpg" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="dash-editorial-bg" />
+                    <div class="dash-editorial-scrim" aria-hidden="true"></div>
+                    <div class="dash-editorial-content">
+                        <div class="bento-hero-top">
+                            <div>
+                                <p class="dash-editorial-kicker">Results Readiness</p>
+                                <h2 class="dash-editorial-metric" id="statReadinessHero">0%</h2>
+                            </div>
+                            <span class="dash-editorial-icon">${uiIcon('results', { size: 28 })}</span>
+                        </div>
+                        <div class="dash-editorial-foot">
+                            <div class="bento-hero-sub" style="margin-bottom:0.55rem;">
+                                <span id="dashHeroPublishedText" style="font-family:var(--geo-font-mono);font-weight:700;color:#6EE7B7;">0 of 0 programs published</span>
+                            </div>
+                            <div class="dash-editorial-progress" aria-hidden="true">
+                                <div class="dash-editorial-progress-fill" id="dashHeroProgressFill" style="width:0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Elevated Live Team Leaderboard right beside Readiness Hero -->
+                <div class="leaderboard-section">
+                    <div class="card dash-leaderboard-card">
+                        <div class="dash-card-head">
+                            <div>
+                                <h3 class="dash-card-title">
+                                    ${uiIcon('trophy', { size: 20 })}
+                                    <span>Team Leaderboard</span>
+                                </h3>
+                                <p class="dash-card-sub">Standings aggregated from published results.</p>
+                            </div>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="premium-table" style="min-width:100%; font-size:0.875rem;">
+                                <thead>
+                                    <tr>
+                                        <th style="width:72px; text-align:center;">Rank</th>
+                                        <th>Team Name</th>
+                                        <th style="text-align:right; width:88px;">Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboardBody">
+                                    <tr><td colspan="3" style="text-align:center; padding:1.5rem; color:var(--text-muted);"><span class="spinner-sm"></span> Loading standings...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Balanced 5-Column KPI Strip -->
+            <div class="dash-kpi-strip">
+                <div class="bento-stat-tile">
+                    <div class="bento-tile-head">
+                        <span class="bento-tile-label">Students</span>
+                        ${uiIcon('students', { size: 22 })}
+                    </div>
+                    <p class="bento-tile-value" id="statStudents">-</p>
+                    <span class="bento-tile-foot" id="statStudentsDesc">Enrolled students</span>
+                </div>
+
+                <div class="bento-stat-tile">
+                    <div class="bento-tile-head">
+                        <span class="bento-tile-label">Programs</span>
+                        ${uiIcon('programs', { size: 22 })}
+                    </div>
+                    <p class="bento-tile-value" id="statCompetitions">-</p>
+                    <div class="bento-tile-foot">
+                        <span id="statCompetitionsDesc" style="display:block;">Active events</span>
+                        <span id="statCompetitionsTypes" style="display:block; opacity:0.85; margin-top:2px;">-</span>
+                    </div>
+                </div>
+
+                <div class="bento-stat-tile">
+                    <div class="bento-tile-head">
+                        <span class="bento-tile-label">Teams</span>
+                        ${uiIcon('teams', { size: 22 })}
+                    </div>
+                    <p class="bento-tile-value" id="statTeams">-</p>
+                    <span class="bento-tile-foot">Participating divisions</span>
+                </div>
+
+                <div class="bento-stat-tile">
+                    <div class="bento-tile-head">
+                        <span class="bento-tile-label">Categories</span>
+                        ${uiIcon('tag', { size: 22 })}
+                    </div>
+                    <p class="bento-tile-value" id="statCategories">-</p>
+                    <span class="bento-tile-foot">Student groups</span>
+                </div>
+
+                <div class="bento-stat-tile">
+                    <div class="bento-tile-head">
+                        <span class="bento-tile-label">Judges</span>
+                        ${uiIcon('judges', { size: 22 })}
+                    </div>
+                    <p class="bento-tile-value" id="statJudges">-</p>
+                    <span class="bento-tile-foot">Assigned evaluators</span>
+                </div>
+            </div>
+
+            <!-- Row 3: Public Portals & Broadcast Launch Bar (3-column equal strip) -->
+            <div class="bento-portal-grid dash-portals-band">
+                <div class="bento-portal-card public-portal-card">
+                    <div>
+                        <h3 class="card-title dash-portal-title" style="color:var(--geo-accent-ink);">
+                            ${uiIcon('globe', { size: 20 })}
+                            <span>Result Poster Portal</span>
+                        </h3>
+                        <p class="dash-portal-desc">
+                            Create competition result posters and publish live festival standings.
+                        </p>
+                        <div id="portalStatus" style="font-size:0.8rem; font-weight:700; display:inline-flex; align-items:center;">
+                            <span class="spinner-sm"></span> Checking status...
+                        </div>
+                    </div>
+                    <div class="dash-portal-actions">
+                        <button type="button" class="btn btn-secondary" id="dashOpenPortal" style="font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+                            ${uiIcon('globe', { size: 15, frame: false })}
+                            <span>Open Portal</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bento-portal-card public-hub-card">
+                    <div>
+                        <h3 class="card-title dash-portal-title" style="color:var(--geo-accent-ink); flex-wrap:wrap;">
+                            ${uiIcon('phone', { size: 20 })}
+                            <span>Public Results Hub</span>
+                            ${publicSlug ? `<span style="font-size:0.74rem; font-weight:600; font-family:var(--geo-font-mono); color:var(--geo-ink-muted);">· /${window.escapeHTML(publicSlug)}</span>` : ''}
+                        </h3>
+                        <p class="dash-portal-desc">
+                            Official results, announcements, schedule, team standings, and category rankings.
+                        </p>
+                    </div>
+                    <div class="dash-portal-actions">
+                        <button type="button" class="btn btn-secondary" id="dashCopyHubLink" style="display:inline-flex; align-items:center; gap:6px;">
+                            ${uiIcon('copy', { size: 15, frame: false })}
+                            <span>Copy Link</span>
+                        </button>
+                        <a href="https://wa.me/?text=${waHubMessage}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dashWhatsAppHub" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                            ${uiIcon('share', { size: 15, frame: false })}
+                            <span>WhatsApp</span>
+                        </a>
+                        <button type="button" class="btn btn-primary" id="dashOpenPublicHub" style="display:inline-flex; align-items:center; gap:6px;">
+                            ${uiIcon('phone', { size: 15, frame: false })}
+                            <span>Open Hub</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bento-portal-card live-display-card">
+                    <div>
+                        <h3 class="card-title dash-portal-title" style="color:var(--text-dark);">
+                            ${uiIcon('tv', { size: 20 })}
+                            <span>Live Championship Display</span>
+                        </h3>
+                        <p class="dash-portal-desc">
+                            Broadcast live championship standings on TV, LED screen, and stage projector.
+                        </p>
+                    </div>
+                    <div class="dash-portal-actions">
+                        <button type="button" class="btn btn-secondary" id="dashCopyLiveLink" style="display:inline-flex; align-items:center; gap:6px;">
+                            ${uiIcon('copy', { size: 15, frame: false })}
+                            <span>Copy Link</span>
+                        </button>
+                        <button type="button" class="btn btn-primary" id="dashOpenLiveDisplay" style="display:inline-flex; align-items:center; gap:6px;">
+                            ${uiIcon('tv', { size: 15, frame: false })}
+                            <span>Open Display</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 4: Side-by-Side Analytics Charts -->
+            <div class="dash-charts-pair">
+                <div class="card chart-card" id="radarContainer">
+                    <h3 class="dash-card-title" style="margin-bottom:1.1rem;">
+                        ${uiIcon('chart', { size: 20 })}
+                        <span>Participants By Team</span>
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="chartTeamsRadar"></canvas>
+                    </div>
+                </div>
+
+                <div class="card chart-card" id="barContainer">
+                    <h3 class="dash-card-title" style="margin-bottom:1.1rem;">
+                        ${uiIcon('tag', { size: 20 })}
+                        <span>Participants By Category</span>
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="chartCatsBar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    `;
+
+    // Bind Portal Actions
+    document.getElementById('dashOpenPortal').onclick = () => window.open(publicUrl, '_blank');
+
+    // Bind Public Results Hub Actions
+    document.getElementById('dashCopyHubLink').onclick = () => {
+        navigator.clipboard.writeText(publicHubUrl).then(() => {
+            window.showToast("Public Results Hub link copied!");
+        });
+    };
+    document.getElementById('dashOpenPublicHub').onclick = () => window.open(publicHubUrl, '_blank');
+
+    // Bind Live Display Actions
+    try { localStorage.setItem('currentInstituteId', instId); } catch(e) {}
+    const liveDisplayUrl = `${origin}/pages/live-display.html?id=${instId}`;
+    document.getElementById('dashCopyLiveLink').onclick = () => {
+        navigator.clipboard.writeText(liveDisplayUrl).then(() => {
+            window.showToast("Display link copied successfully.");
+        });
+    };
+    document.getElementById('dashOpenLiveDisplay').onclick = () => window.open(liveDisplayUrl, '_blank');
+
+    // 1. Attach live Snapshot Listener to the students collection
+    try {
+        const studentsRef = collection(db, "institutes", instId, "students");
+        const studentsUnsub = onSnapshot(studentsRef, async (studentsSnap) => {
+            const liveStudents = studentsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const liveTotal = liveStudents.length;
+
+            const isMale = (g) => {
+                const val = (g || '').toString().trim().toLowerCase();
+                return val === 'male' || val === 'm' || val === 'boy' || val === 'boys';
+            };
+            const isFemale = (g) => {
+                const val = (g || '').toString().trim().toLowerCase();
+                return val === 'female' || val === 'f' || val === 'girl' || val === 'girls';
+            };
+            const liveMale = liveStudents.filter(s => isMale(s.gender)).length;
+            const liveFemale = liveStudents.filter(s => isFemale(s.gender)).length;
+
+            // Invalidate/update cache
+            setCachedStudents(instId, liveStudents);
+
+            // Immediately update the summary card elements
+            const elStudents = document.getElementById('statStudents');
+            const elStudentsDesc = document.getElementById('statStudentsDesc');
+            if (elStudents) elStudents.textContent = liveTotal;
+            if (elStudentsDesc) elStudentsDesc.textContent = `Male: ${liveMale} | Female: ${liveFemale}`;
+
+            // Initialize or update metadataCache
+            if (!metadataCache) {
+                metadataCache = {
+                    studentsCount: liveTotal,
+                    maleStudentsCount: liveMale,
+                    femaleStudentsCount: liveFemale,
+                    radarChartData: { labels: [], data: [] },
+                    barChartData: { labels: [], data: [] }
+                };
+            } else {
+                metadataCache.studentsCount = liveTotal;
+                metadataCache.maleStudentsCount = liveMale;
+                metadataCache.femaleStudentsCount = liveFemale;
+            }
+
+            // Calculate live chart distributions immediately
+            const liveCharts = await computeLiveCharts(liveStudents, instId);
+            if (liveCharts) {
+                metadataCache.radarChartData = liveCharts.radarChartData;
+                metadataCache.barChartData = liveCharts.barChartData;
+                updateCharts(
+                    liveCharts.radarChartData.labels,
+                    liveCharts.radarChartData.data,
+                    liveCharts.barChartData.labels,
+                    liveCharts.barChartData.data
+                );
+            }
+
+            // Sync Firestore metadata/dashboard document if stored count differs from live count
+            if (metadataCache._storedStudentsCount === undefined || metadataCache._storedStudentsCount !== liveTotal) {
+                updateDashboardMetadata(instId).catch(err => {
+                    console.error("Failed to update dashboard metadata on student change:", err);
+                });
+            }
+        }, (err) => {
+            console.error("Error listening to students collection on dashboard:", err);
+        });
+        dbUnsubscribes.push(studentsUnsub);
+    } catch (err) {
+        console.error("Error launching students live listener on dashboard:", err);
+    }
+
+    // 2. Attach Snapshot Listener to the dashboard metadata aggregates document
+    try {
+        const metaRef = doc(db, "institutes", instId, "metadata", "dashboard");
+        const metaUnsub = onSnapshot(metaRef, async (snap) => {
+            if (snap.exists()) {
+                const data = snap.data();
+                data._storedStudentsCount = data.studentsCount;
+
+                // Live student listener is authoritative for student count & distribution
+                if (metadataCache && metadataCache.studentsCount !== undefined) {
+                    data.studentsCount = metadataCache.studentsCount;
+                    if (metadataCache.maleStudentsCount !== undefined) data.maleStudentsCount = metadataCache.maleStudentsCount;
+                    if (metadataCache.femaleStudentsCount !== undefined) data.femaleStudentsCount = metadataCache.femaleStudentsCount;
+                    if (metadataCache.radarChartData && metadataCache.radarChartData.data.some(v => v > 0)) {
+                        data.radarChartData = metadataCache.radarChartData;
+                    }
+                    if (metadataCache.barChartData && metadataCache.barChartData.data.some(v => v > 0)) {
+                        data.barChartData = metadataCache.barChartData;
+                    }
+                }
+
+                metadataCache = data;
+                recalculateDashboard();
+                
+                // Self-healing: if the sum of category chart counts doesn't match total students or missing stats, repair metadata
+                const catTotal = data.barChartData?.data?.reduce((sum, v) => sum + v, 0) || 0;
+                const needsSelfHealing = 
+                    data.maleStudentsCount === undefined || 
+                    data.femaleStudentsCount === undefined || 
+                    data.stageProgramCount === undefined || 
+                    data.offStageProgramCount === undefined || 
+                    data.individualProgramCount === undefined || 
+                    data.groupProgramCount === undefined || 
+                    data.generalProgramCount === undefined || 
+                    (data._storedStudentsCount !== undefined && data._storedStudentsCount !== metadataCache.studentsCount) ||
+                    (metadataCache.studentsCount > 0 && catTotal === 0);
+
+                if (needsSelfHealing) {
+                    log.debug("Self-healing dashboard metadata triggered due to legacy data or mismatch...");
+                    await updateDashboardMetadata(instId, { forceFresh: true }).catch(e => console.error("Self-healing failed:", e));
+                }
+            } else {
+                console.warn("Dashboard metadata aggregates document is missing. Triggering self-healing generation...");
+                // Trigger background update
+                await updateDashboardMetadata(instId, { forceFresh: true });
+            }
+        }, (err) => {
+            console.error("Error listening to dashboard metadata aggregates:", err);
+        });
+        dbUnsubscribes.push(metaUnsub);
+    } catch (err) {
+        console.error("Error launching metadata live listener on dashboard:", err);
+    }
+    if (!window._festThemeChartBound) {
+        window._festThemeChartBound = true;
+        window.addEventListener('fest-theme-changed', () => {
+            if (metadataCache) recalculateDashboard();
+        });
+    }
+}

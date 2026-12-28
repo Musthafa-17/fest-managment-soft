@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Console — Festival Management Portal</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <script>
+        (function () {
+            try {
+                var pref = localStorage.getItem('fest_theme_mode') || 'system';
+                var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) {
+                    document.documentElement.classList.add('dark', 'dark-polarity');
+                } else {
+                    document.documentElement.classList.add('light-polarity');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <meta name="theme-color" content="#F8FAF9">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/ui-engine.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { overflow-x: clip; }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        .topbar-right-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+        }
+
+        .sa-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sa-kpi-card {
+            padding: 1.15rem 1.25rem;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .sa-kpi-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .sa-kpi-value {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            line-height: 1.1;
+        }
+
+        .institutes-toolbar-card {
+            border-radius: 18px !important;
+            border: 1px solid var(--border-color) !important;
+            padding: 1.15rem 1.25rem !important;
+            margin-bottom: 1.25rem !important;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .toolbar-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-input-group {
+            position: relative;
+            flex: 1 1 280px;
+            min-width: 220px;
+        }
+
+        .search-input-group .search-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input-group input {
+            width: 100%;
+            padding: 0.68rem 1rem 0.68rem 2.45rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            outline: none;
+            min-height: 42px;
+        }
+
+        .search-input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        .filters-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+            flex: 2 1 auto;
+        }
+
+        .toolbar-select {
+            padding: 0.62rem 2rem 0.62rem 0.85rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            min-height: 42px;
+            min-width: 125px;
+        }
+
+        @media (max-width: 1120px) {
+            .filters-group {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                gap: 0.6rem;
+            }
+            .toolbar-select {
+                min-width: 0;
+                width: 100%;
+            }
+        }
+        @media (max-width: 480px) {
+            .filters-group {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .institutes-stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.7rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .reset-filters-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .institutes-table-card,
+        .table-responsive {
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .premium-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+            text-align: left;
+            min-width: 780px;
+        }
+
+        .premium-table th {
+            font-weight: 800;
+            padding: 0.9rem 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 0.71rem;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .premium-table td {
+            padding: 0.9rem 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .premium-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .inst-table-th {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .inst-row-title {
+            font-weight: 800;
+            color: var(--text-dark);
+            font-size: 0.93rem;
+        }
+
+        .slug-pill-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: var(--accent-light);
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-decoration: none;
+            margin-top: 4px;
+        }
+
+        .slug-pill-link:hover {
+            text-decoration: underline;
+        }
+
+        .table-teacher-name {
+            font-weight: 700;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 170px;
+        }
+
+        .table-avatar {
+            width: 34px;
+            height: 34px;
+            background: var(--accent-light);
+            color: var(--primary);
+            border: 1px solid var(--border-hover);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .table-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge-active {
+            background: var(--success-light);
+            color: var(--success);
+            border: 1px solid var(--border-hover);
+        }
+
+        .badge-inactive,
+        .badge-expired {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid rgba(220, 38, 38, 0.28);
+        }
+
+        .badge-pending {
+            background: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid rgba(217, 119, 6, 0.28);
+        }
+
+        .action-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-trigger {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            font-size: 1.15rem;
+            cursor: pointer;
+            color: var(--text-dark);
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dropdown-trigger:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 4px);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: var(--lg-shadow);
+            min-width: 195px;
+            z-index: 140;
+            display: none;
+            flex-direction: column;
+            padding: 0.4rem;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-item {
+            padding: 0.58rem 0.8rem;
+            font-size: 0.83rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+            background: none;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background: var(--accent-light);
+            color: var(--primary);
+        }
+
+        .dropdown-item.text-danger {
+            color: var(--danger);
+        }
+
+        .dropdown-item.text-danger:hover {
+            background: var(--danger-light);
+        }
+
+        .pagination-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.25rem;
+            border-top: 1px solid var(--border-color);
+            gap: 0.75rem;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 0.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            color: var(--text-dark);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: var(--geo-on-accent, #ffffff);
+            border-color: var(--primary);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .pending-info-box {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .pending-info-box p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .mode-switch-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+
+        .mode-radio-card {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-main);
+            cursor: pointer;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .mode-radio-card:has(input:checked) {
+            border-color: var(--primary);
+            background: var(--accent-light);
+            color: var(--primary);
+        }
+
+        .details-modal {
+            max-width: 780px !important;
+            width: 94% !important;
+        }
+
+        @media (min-width: 1200px) {
+            .institutes-table-card .table-responsive {
+                overflow: visible !important;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar-collapse-btn {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body hidden" data-ui-role="super-admin" style="display: none;">
+
+    <!-- Vertical Left Sidebar -->
+    <aside class="sidebar" id="superAdminSidebar">
+        <div class="sidebar-brand">
+            <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
+                <span class="geo-prism-mark" style="width:32px;height:32px;border-radius:9px;" aria-hidden="true">
+                    <img src="/assets/fms-logo.svg" alt="FMS" width="32" height="32" referrerpolicy="no-referrer" />
+                </span>
+                <h2 class="sidebar-brand-text" style="margin:0;">Super Admin</h2>
+            </div>
+            <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse sidebar" title="Collapse / Expand sidebar">
+                <span data-ui-glyph="chevronLeft" data-size="16" data-frame="false"></span>
+            </button>
+            <button class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Close Menu"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Platform Control</div>
+            <a href="#institutes" class="nav-item active" id="navInstitutes" data-section="institutes" title="Festivals">
+                <span class="icon" data-ui-glyph="dashboard" data-size="22"></span>
+                <span class="nav-label">Festivals</span>
+            </a>
+            <a href="#home" class="nav-item" id="navHome" data-section="home" title="Home Screen Control">
+                <span class="icon" data-ui-glyph="home" data-size="22"></span>
+                <span class="nav-label">Home Screen</span>
+            </a>
+            <a href="#pending" class="nav-item" id="navPending" data-section="pending" title="Pending Requests">
+                <span class="icon" data-ui-glyph="pending" data-size="22"></span>
+                <span class="nav-label">Requests</span>
+                <span class="pending-badge hidden" id="pendingBadge">0</span>
+            </a>
+            <a href="#users" class="nav-item" id="navUsers" data-section="users" title="Users & Roles">
+                <span class="icon" data-ui-glyph="teams" data-size="22"></span>
+                <span class="nav-label">Users &amp; Roles</span>
+            </a>
+
+            <div class="sidebar-section-label" style="margin-top:0.75rem;">Quick Links</div>
+            <a href="/" target="_blank" rel="noopener" class="nav-item" title="Open Public Home">
+                <span class="icon" data-ui-glyph="globe" data-size="22"></span>
+                <span class="nav-label">Open Home</span>
+            </a>
+            <a href="#" class="nav-item" id="logoutBtn" title="Logout">
+                <span class="icon" data-ui-glyph="logout" data-size="22"></span>
+                <span class="nav-label">Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="superAdminSidebar">
+                    <span data-ui-glyph="menu" data-size="22" data-frame="false"></span>
+                </button>
+                <h1 class="page-title" id="pageTitle">Hosted Festivals</h1>
+            </div>
+            <nav class="topbar-center-dock" aria-label="Console quick switch">
+                <button type="button" class="topbar-dock-pill active" data-sa-dock="institutes">
+                    <span data-ui-glyph="dashboard" data-size="15" data-frame="false"></span>
+                    <span>Festivals</span>
+                </button>
+                <button type="button" class="topbar-dock-pill" data-sa-dock="home">
+                    <span data-ui-glyph="home" data-size="15" data-frame="false"></span>
+                    <span>Home Studio</span>
+                </button>
+                <button type="button" class="topbar-dock-pill" data-sa-dock="pending">
+                    <span data-ui-glyph="pending" data-size="15" data-frame="false"></span>
+                    <span>Requests</span>
+                </button>
+                <button type="button" class="topbar-dock-pill" data-sa-dock="users">
+                    <span data-ui-glyph="teams" data-size="15" data-frame="false"></span>
+                    <span>Users</span>
+                </button>
+            </nav>
+            <div class="topbar-right-wrap">
+                <button type="button" class="cmd-trigger-btn" id="btnOpenCmdPalette" title="Quick Jump (Ctrl+K)">
+                    <span data-ui-glyph="search" data-size="15" data-frame="false"></span>
+                    <span class="cmd-trigger-label">Quick Jump</span>
+                    <kbd class="cmd-trigger-kbd">Ctrl+K</kbd>
+                </button>
+                <button type="button" class="theme-toggle-btn" data-theme-toggle="true" aria-label="Toggle theme">
+                    <span data-theme-icon aria-hidden="true"></span>
+                    <span data-theme-label>Theme</span>
+                </button>
+            </div>
+            <div class="topbar-actions" id="topbarActions">
+                <button class="btn btn-primary" id="openAddModalBtn" style="display:inline-flex;align-items:center;gap:6px;">
+                    <span data-ui-glyph="plus" data-size="16" data-frame="false" style="display:inline-flex;"></span>
+                    <span>New Festival</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- FESTIVALS / INSTITUTES SECTION -->
+        <section class="content-area" id="sectionInstitutes">
+            <div id="institutesLoader" class="loader-container hidden">
+                <div class="spinner"></div>
+            </div>
+
+            <div class="bento-telemetry-shell">
+                <div class="dash-editorial-hero dash-editorial-card">
+                    <img src="/assets/editorial/portal-fins.jpg" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="dash-editorial-bg" />
+                    <div class="dash-editorial-scrim" aria-hidden="true"></div>
+                    <div class="dash-editorial-content">
+                        <div class="bento-hero-top">
+                            <div>
+                                <p class="dash-editorial-kicker">Active Platform Capacity</p>
+                                <h2 class="dash-editorial-metric" id="kpiActiveInsts">0</h2>
+                            </div>
+                            <span class="dash-editorial-icon" data-ui-glyph="globe" data-size="28"></span>
+                        </div>
+                        <div class="dash-editorial-foot">
+                            <div class="bento-hero-sub" style="margin-bottom:0.55rem;">
+                                <span id="saActivePct" style="font-family:var(--geo-font-mono);font-weight:700;color:#6EE7B7;">0% active</span>
+                                <span style="color:rgba(248,250,252,0.78);">across all hosted sites</span>
+                            </div>
+                            <div class="dash-editorial-progress" aria-hidden="true">
+                                <div class="dash-editorial-progress-fill" id="saHeroProgressFill" style="width:0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bento-mini-grid">
+                    <div class="bento-stat-tile">
+                        <div class="bento-tile-head">
+                            <span class="bento-tile-label">Hosted Festivals</span>
+                            <span data-ui-glyph="dashboard" data-size="24"></span>
+                        </div>
+                        <p class="bento-tile-value" id="kpiTotalInsts">0</p>
+                        <span class="bento-tile-foot">Total provisioned portals</span>
+                    </div>
+                    <div class="bento-stat-tile">
+                        <div class="bento-tile-head">
+                            <span class="bento-tile-label">Pending Requests</span>
+                            <span data-ui-glyph="pending" data-size="24"></span>
+                        </div>
+                        <p class="bento-tile-value" id="kpiPendingCount">0</p>
+                        <span class="bento-tile-foot">Google access approvals</span>
+                    </div>
+                    <div class="bento-stat-tile">
+                        <div class="bento-tile-head">
+                            <span class="bento-tile-label">Authorized Staff</span>
+                            <span data-ui-glyph="teams" data-size="24"></span>
+                        </div>
+                        <p class="bento-tile-value" id="kpiUsersCount">0</p>
+                        <span class="bento-tile-foot">Teachers &amp; managers</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="institutes-toolbar-card">
+                <div class="toolbar-top-row">
+                    <div class="search-input-group">
+                        <span class="search-icon" data-ui-glyph="search" data-size="16" data-frame="false" style="display:inline-flex;align-items:center;"></span>
+                        <input type="text" id="instSearchInput" placeholder="Search festival, slug, email, location...">
+                    </div>
+                    <div class="filters-group">
+                        <select id="instStatusFilter" class="toolbar-select" aria-label="Filter by Status">
+                            <option value="all">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="deactivated">Inactive / Deactivated</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                        <select id="instTypeFilter" class="toolbar-select" aria-label="Filter by Type">
+                            <option value="all">All Types</option>
+                            <option value="Madrasa">Madrasa</option>
+                            <option value="School">School</option>
+                            <option value="College">College</option>
+                            <option value="Arabic College">Arabic College</option>
+                            <option value="Islamic Center">Islamic Center</option>
+                            <option value="Festival">Festival</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select id="instDistrictFilter" class="toolbar-select" aria-label="Filter by Location">
+                            <option value="all">All Locations</option>
+                        </select>
+                        <select id="instSortSelect" class="toolbar-select" aria-label="Sort by">
+                            <option value="name_asc">Name (A-Z)</option>
+                            <option value="name_desc">Name (Z-A)</option>
+                            <option value="date_desc" selected>Reg Date (Newest)</option>
+                            <option value="date_asc">Reg Date (Oldest)</option>
+                            <option value="expiry_asc">Expiry (Soonest)</option>
+                            <option value="expiry_desc">Expiry (Furthest)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="institutes-stats-bar">
+                    <span id="instCountInfo">Showing 0 festivals</span>
+                    <button type="button" class="reset-filters-btn hidden" id="resetFiltersBtn">Reset Filters</button>
+                </div>
+            </div>
+
+            <div class="institutes-table-card">
+                <div class="table-responsive">
+                    <table class="premium-table" id="institutesTable">
+                        <thead>
+                            <tr>
+                                <th class="inst-table-th" data-sort="name">Festival &amp; Public URL <span class="sort-icon" data-ui-glyph="sort" data-size="13" data-frame="false"></span></th>
+                                <th class="inst-table-th" data-sort="district">Location <span class="sort-icon" data-ui-glyph="sort" data-size="13" data-frame="false"></span></th>
+                                <th>Primary Contact</th>
+                                <th class="inst-table-th" data-sort="date_desc">Created <span class="sort-icon" data-ui-glyph="sort" data-size="13" data-frame="false"></span></th>
+                                <th class="inst-table-th" data-sort="expiry">Expiry <span class="sort-icon" data-ui-glyph="sort" data-size="13" data-frame="false"></span></th>
+                                <th class="inst-table-th" data-sort="status">Status <span class="sort-icon" data-ui-glyph="sort" data-size="13" data-frame="false"></span></th>
+                                <th>On Home</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="institutesTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-bar" id="paginationBar">
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <span style="font-size: 0.84rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;" id="pageInfoText">Page 1 of 1</span>
+                        <select id="pageSizeSelect" class="toolbar-select" style="width: auto; min-width: 96px; padding: 0.35rem 1.7rem 0.35rem 0.65rem; font-size: 0.8rem;">
+                            <option value="10">10 / page</option>
+                            <option value="25">25 / page</option>
+                            <option value="50">50 / page</option>
+                            <option value="100">100 / page</option>
+                        </select>
+                    </div>
+                    <div class="pagination-controls" id="paginationControls"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PENDING GOOGLE ACCESS REQUESTS SECTION -->
+        <section class="content-area hidden" id="sectionPending">
+            <div id="pendingLoader" class="loader-container hidden">
+                <div class="spinner"></div>
+            </div>
+            <div class="pending-info-box">
+                <span data-ui-glyph="lock" data-size="24" style="display:inline-flex;"></span>
+                <p>Users who signed in with Google at <strong>/admin</strong> automatically appear here. Approve to promote them as a <strong>Teacher</strong> (full access to their assigned festival, zero Super Admin access) or <strong>Fest Admin</strong>.</p>
+            </div>
+            <div id="pendingGrid" class="pending-grid"></div>
+        </section>
+
+        <!-- USERS & ROLES SECTION -->
+        <section class="content-area hidden" id="sectionUsers">
+            <div class="institutes-toolbar-card">
+                <div class="toolbar-top-row">
+                    <div class="search-input-group">
+                        <span class="search-icon" data-ui-glyph="search" data-size="16" data-frame="false" style="display:inline-flex;align-items:center;"></span>
+                        <input type="text" id="usersSearchInput" placeholder="Search user name, email, or assigned festival...">
+                    </div>
+                    <div class="filters-group">
+                        <select id="usersRoleFilter" class="toolbar-select" aria-label="Filter by role">
+                            <option value="all">All Roles</option>
+                            <option value="teacher">Teacher (Fest Staff)</option>
+                            <option value="admin">Admin (Fest Manager)</option>
+                            <option value="super_admin">Super Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="institutes-stats-bar">
+                    <span id="usersCountInfo">Loading users...</span>
+                    <span style="font-size:0.78rem;">Promote users between Teacher &amp; Admin or reassign their festival instantly.</span>
+                </div>
+            </div>
+
+            <div class="institutes-table-card">
+                <div class="table-responsive">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Google Email</th>
+                                <th>Role</th>
+                                <th>Assigned Festival</th>
+                                <th style="text-align:right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOME SCREEN CONTROL CENTER -->
+        <section class="content-area hidden" id="sectionHome">
+            <div class="sa-home-studio-grid">
+                <div class="institutes-toolbar-card" style="display:flex; flex-direction:column; gap:1.15rem;">
+                    <div>
+                        <h2 style="margin:0 0 0.25rem 0; font-size:1.15rem; font-weight:800;">Website Brand Logo</h2>
+                        <p style="margin:0; font-size:0.82rem; color:var(--geo-ink-muted); line-height:1.45;">Upload a custom logo or paste a URL. Changes apply across the home page, login screen, headers, and favicon.</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:0.9rem 1rem; border:1px solid var(--geo-border); border-radius:12px; background:var(--geo-surface-alt);">
+                        <div style="width:56px; height:56px; border-radius:12px; overflow:hidden; background:#06130F; border:1px solid var(--geo-border-strong); flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                            <img id="homeLogoPreview" src="/assets/fms-logo.svg" alt="Website logo preview" referrerpolicy="no-referrer" data-logo-ignore="1" style="width:100%; height:100%; object-fit:cover;" />
+                        </div>
+                        <div style="flex:1; min-width:200px; display:flex; flex-direction:column; gap:0.45rem;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                <label for="homeLogoFileInput" class="btn btn-secondary" style="cursor:pointer; font-size:0.78rem; padding:0.42rem 0.78rem; min-height:34px; display:inline-flex; align-items:center;">Upload Logo</label>
+                                <input type="file" id="homeLogoFileInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" />
+                                <button type="button" class="btn btn-secondary" id="homeLogoResetBtn" style="font-size:0.78rem; padding:0.42rem 0.78rem; min-height:34px;">Reset Default</button>
+                            </div>
+                            <input type="url" id="homeLogoUrlInput" placeholder="Or paste image URL (https://...)" maxlength="1500" style="width:100%; padding:0.45rem 0.7rem; border-radius:8px; border:1px solid var(--geo-border-strong); background:var(--geo-surface); color:var(--geo-ink); font-size:0.8rem;" />
+                        </div>
+                    </div>
+
+                    <div style="padding-top:0.85rem; border-top:1px solid var(--geo-border);">
+                        <h2 style="margin:0 0 0.25rem 0; font-size:1.15rem; font-weight:800;">Home Screen Visibility</h2>
+                        <p style="margin:0; font-size:0.84rem; color:var(--geo-ink-muted); line-height:1.5;">Control independently whether the hosted website count and festival directory appear on the public root URL (/).</p>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.9rem 1rem; border:1px solid var(--geo-border); border-radius:12px; background:var(--geo-surface-alt);">
+                        <div>
+                            <div style="font-weight:700; font-size:0.9rem;">Show hosted website count</div>
+                            <div style="font-size:0.78rem; color:var(--geo-ink-muted);">Displays total hosted festivals, programs, and published results.</div>
+                        </div>
+                        <button type="button" class="geo-switch" id="toggleShowHostedCount" role="switch" aria-checked="false" aria-label="Toggle hosted website count on home screen">
+                            <span class="geo-switch-knob"></span>
+                        </button>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.9rem 1rem; border:1px solid var(--geo-border); border-radius:12px; background:var(--geo-surface-alt);">
+                        <div>
+                            <div style="font-weight:700; font-size:0.9rem;">Show public festival directory</div>
+                            <div style="font-size:0.78rem; color:var(--geo-ink-muted);">When off, visitors only see the About overview and Admin Login.</div>
+                        </div>
+                        <button type="button" class="geo-switch" id="toggleShowHostedDirectory" role="switch" aria-checked="false" aria-label="Toggle public directory on home screen">
+                            <span class="geo-switch-knob"></span>
+                        </button>
+                    </div>
+
+                    <div class="form-group" style="margin:0;">
+                        <label for="homeFeaturedSlug" style="display:block;font-weight:700;font-size:0.84rem;margin-bottom:0.35rem;">Pinned Featured Festival</label>
+                        <select id="homeFeaturedSlug" class="toolbar-select" style="width:100%;">
+                            <option value="">None (no spotlight card)</option>
+                        </select>
+                        <div style="font-size:0.76rem;color:var(--geo-ink-muted);margin-top:0.3rem;">Only active, non-hidden festivals can be pinned.</div>
+                    </div>
+
+                    <div class="form-group" style="margin:0;">
+                        <label for="homeHeroTitle" style="display:block;font-weight:700;font-size:0.84rem;margin-bottom:0.35rem;">Home Headline</label>
+                        <input type="text" id="homeHeroTitle" maxlength="90" placeholder="Festival operations, made effortless." style="width:100%;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.9rem;" />
+                    </div>
+
+                    <div class="form-group" style="margin:0;">
+                        <label for="homeHeroSubtitle" style="display:block;font-weight:700;font-size:0.84rem;margin-bottom:0.35rem;">Visitor Guide Subtitle</label>
+                        <textarea id="homeHeroSubtitle" rows="2" maxlength="240" placeholder="Short description under the headline…" style="width:100%;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.88rem;resize:vertical;"></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin:0;">
+                        <label for="homeAboutSummary" style="display:block;font-weight:700;font-size:0.84rem;margin-bottom:0.35rem;">About Platform Summary</label>
+                        <textarea id="homeAboutSummary" rows="3" maxlength="400" placeholder="Shown to visitors when directory is hidden or below listings…" style="width:100%;padding:0.65rem 0.85rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.88rem;resize:vertical;"></textarea>
+                    </div>
+
+                    <div style="padding-top:0.9rem; border-top:1px solid var(--geo-border); display:flex; flex-direction:column; gap:0.95rem;">
+                        <div class="sa-studio-lock-note">
+                            <span data-ui-glyph="lock" data-size="18" data-frame="false" style="color:var(--geo-accent); flex-shrink:0; margin-top:2px;"></span>
+                            <div>
+                                <div style="font-weight:700; color:var(--geo-ink); margin-bottom:0.15rem;">UI Color &amp; Glass Studio (Super Admin Only)</div>
+                                <span>Platform colors, glass depth, and ambient lighting are locked here for every user. Visitors and admins only have access to the Light/Dark theme switcher.</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="font-weight:700; font-size:0.84rem; margin-bottom:0.45rem;">Accent Preset</div>
+                            <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0.5rem;" role="radiogroup" aria-label="Default accent preset">
+                                <button type="button" class="ui-qp-swatch-btn" data-home-accent="emerald" role="radio" aria-checked="true" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#059669;flex-shrink:0;"></span>Emerald
+                                </button>
+                                <button type="button" class="ui-qp-swatch-btn" data-home-accent="teal" role="radio" aria-checked="false" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#0D9488;flex-shrink:0;"></span>Teal
+                                </button>
+                                <button type="button" class="ui-qp-swatch-btn" data-home-accent="cobalt" role="radio" aria-checked="false" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#2563EB;flex-shrink:0;"></span>Cobalt
+                                </button>
+                                <button type="button" class="ui-qp-swatch-btn" data-home-accent="slate" role="radio" aria-checked="false" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#334155;flex-shrink:0;"></span>Slate
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.35rem;">
+                                <label for="homeGlassBlurPx" style="font-weight:700; font-size:0.84rem;">Glass Blur Depth</label>
+                                <span id="homeGlassBlurValue" style="font-family:var(--geo-font-mono); font-size:0.78rem; font-weight:700; color:var(--geo-accent); font-variant-numeric:tabular-nums;">16px</span>
+                            </div>
+                            <input type="range" id="homeGlassBlurPx" min="0" max="28" step="1" value="16" style="width:100%; accent-color:var(--geo-accent); cursor:pointer;" />
+                        </div>
+
+                        <div>
+                            <div style="font-weight:700; font-size:0.84rem; margin-bottom:0.4rem;">Specular Rim Strength</div>
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.45rem;" role="radiogroup" aria-label="Specular rim strength">
+                                <button type="button" data-home-specular="off" role="radio" aria-checked="false" style="padding:0.5rem 0.4rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">Off</button>
+                                <button type="button" data-home-specular="subtle" role="radio" aria-checked="false" style="padding:0.5rem 0.4rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">Subtle</button>
+                                <button type="button" data-home-specular="crisp" role="radio" aria-checked="true" style="padding:0.5rem 0.4rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">Crisp</button>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:0.8rem 0.95rem; border:1px solid var(--geo-border); border-radius:12px; background:var(--geo-surface-alt);">
+                            <div>
+                                <div style="font-weight:700; font-size:0.86rem;">Ambient glass orbs</div>
+                                <div style="font-size:0.76rem; color:var(--geo-ink-muted);">Soft radial tint behind frosted surfaces.</div>
+                            </div>
+                            <button type="button" class="geo-switch" id="toggleHomeAmbientOrbs" role="switch" aria-checked="true" aria-label="Toggle ambient glass orbs by default">
+                                <span class="geo-switch-knob"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; padding-top:0.5rem; border-top:1px solid var(--geo-border);">
+                        <a href="/" target="_blank" rel="noopener" class="btn btn-secondary">Preview Live Home</a>
+                        <button type="button" class="btn btn-primary" id="saveHomeSettingsBtn">Save Home Settings</button>
+                    </div>
+                </div>
+
+                <!-- Real-Time Miniature Preview -->
+                <div class="institutes-toolbar-card sa-home-preview-sticky" style="display:flex; flex-direction:column; gap:1rem;">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                        <h3 style="margin:0; font-size:0.98rem; font-weight:800;">Live Home Preview</h3>
+                        <span id="homePreviewModeLabel" style="font-family:var(--geo-font-mono); font-size:0.76rem; color:var(--geo-accent); font-weight:700;">Private Mode</span>
+                    </div>
+                    <div id="homePreviewFrame" data-ui-accent="emerald" data-ui-specular="crisp" data-ui-orbs="on" style="border:1px solid var(--geo-border-strong); border-radius:16px; padding:1.15rem; background:var(--geo-canvas); display:flex; flex-direction:column; gap:0.85rem; position:relative; overflow:hidden; --ui-glass-blur:16px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:0.6rem; border-bottom:1px solid var(--geo-border);">
+                            <span style="font-weight:800; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                                <img id="previewLogoImg" src="/assets/fms-logo.svg" alt="" width="18" height="18" referrerpolicy="no-referrer" data-logo-ignore="1" style="border-radius:5px; background:#06130F; object-fit:cover;" />
+                                FestSoft
+                            </span>
+                            <span style="font-size:0.72rem; font-weight:700; padding:0.25rem 0.6rem; border-radius:6px; background:var(--geo-accent); color:var(--geo-on-accent, #fff);">Admin Login</span>
+                        </div>
+                        <div>
+                            <div id="previewHeroTitle" style="font-family:var(--geo-font-display); font-size:1.16rem; font-weight:800; line-height:1.18;">Festival operations, made effortless.</div>
+                            <div id="previewHeroSubtitle" style="font-size:0.76rem; color:var(--geo-ink-muted); margin-top:0.3rem; line-height:1.45;"></div>
+                        </div>
+                        <div class="sa-preview-hero-thumb" aria-hidden="true">
+                            <img src="/assets/editorial/hero-stage.jpg" alt="" referrerpolicy="no-referrer" />
+                        </div>
+                        <div id="previewCountBox" class="hidden" style="display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; padding:0.65rem 0; border-top:1px solid var(--geo-border); border-bottom:1px solid var(--geo-border); font-family:var(--geo-font-mono);">
+                            <div><strong id="previewCountNum" style="color:var(--geo-accent); font-size:1.05rem;">0</strong><div style="font-size:0.66rem; color:var(--geo-ink-muted);">Hosted</div></div>
+                            <div><strong style="font-size:1.05rem;">—</strong><div style="font-size:0.66rem; color:var(--geo-ink-muted);">Programs</div></div>
+                            <div><strong style="font-size:1.05rem;">—</strong><div style="font-size:0.66rem; color:var(--geo-ink-muted);">Published</div></div>
+                        </div>
+                        <div id="previewFeaturedBox" class="hidden" style="padding:0.7rem 0.85rem; border:1px solid var(--geo-accent); background:var(--geo-accent-soft); border-radius:10px; font-size:0.78rem;">
+                            <div style="font-size:0.68rem; color:var(--geo-accent-ink); font-weight:700;">Featured</div>
+                            <div id="previewFeaturedName" style="font-weight:800; margin-top:0.1rem;"></div>
+                        </div>
+                        <div id="previewDirBox" class="hidden" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                            <div style="padding:0.65rem; border:1px solid var(--geo-border); background:var(--geo-surface); border-radius:8px; font-size:0.74rem; font-weight:600;">Visible Festival Card</div>
+                            <div style="padding:0.65rem; border:1px solid var(--geo-border); background:var(--geo-surface); border-radius:8px; font-size:0.74rem; font-weight:600;">Visible Festival Card</div>
+                        </div>
+                        <div style="border-top:1px solid var(--geo-border); padding-top:0.65rem;">
+                            <div style="font-size:0.72rem; font-weight:700; margin-bottom:0.2rem;">About the platform</div>
+                            <div id="previewAboutText" style="font-size:0.74rem; color:var(--geo-ink-muted); line-height:1.45;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Bar (One UI Thumb Dock) -->
+    <nav class="bottom-nav">
+        <a href="#institutes" class="bottom-nav-item active" data-sa-nav="institutes">
+            <span class="icon" data-ui-glyph="dashboard" data-size="20"></span><span class="label">Fests</span>
+        </a>
+        <a href="#home" class="bottom-nav-item" data-sa-nav="home">
+            <span class="icon" data-ui-glyph="home" data-size="20"></span><span class="label">Home</span>
+        </a>
+        <a href="#pending" class="bottom-nav-item" data-sa-nav="pending">
+            <span class="icon" data-ui-glyph="pending" data-size="20"></span><span class="label">Requests</span>
+        </a>
+        <a href="#users" class="bottom-nav-item" data-sa-nav="users">
+            <span class="icon" data-ui-glyph="teams" data-size="20"></span><span class="label">Users</span>
+        </a>
+        <a href="#" class="bottom-nav-item" id="mobileSaLogoutBtn">
+            <span class="icon" data-ui-glyph="logout" data-size="20"></span><span class="label">Logout</span>
+        </a>
+    </nav>
+
+    <!-- Add Festival / Institute Modal -->
+    <div class="modal-overlay hidden" id="addModal">
+        <div class="modal liquid-glass liquid-glass-lens">
+            <div class="modal-header">
+                <h3>Create New Festival Website</h3>
+                <button class="close-modal" id="closeAddModalBtn" aria-label="Close modal"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
+            </div>
+            <div class="modal-body">
+                <form id="addInstituteForm">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Festival / Institute Name</label>
+                        <input type="text" id="name" class="form-input" required placeholder="e.g. Annual Arts Festival">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="addPublicSlug">Public URL Path (<span class="mono">/festname</span>)</label>
+                        <input type="text" id="addPublicSlug" class="form-input mono" required placeholder="e.g. annual-arts-fest">
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="type">Type</label>
+                        <input type="text" id="type" class="form-input" required placeholder="e.g. Madrasa, School, College" list="instTypeDatalist">
+                        <datalist id="instTypeDatalist">
+                            <option value="Madrasa">
+                            <option value="School">
+                            <option value="College">
+                            <option value="Arabic College">
+                            <option value="Islamic Center">
+                            <option value="Festival">
+                        </datalist>
+                    </div>
+                    <div class="form-group mb-6">
+                        <label class="form-label" for="expiryDate">Expiry Date (Optional)</label>
+                        <input type="date" id="expiryDate" class="form-input">
+                    </div>
+                    <div id="modalAlert" class="alert hidden"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelAddModalBtn">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="saveInstituteBtn">
+                            <span class="btn-text">Create Festival</span>
+                            <span class="btn-spinner hidden"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Festival / Institute Modal -->
+    <div class="modal-overlay hidden" id="editModal">
+        <div class="modal liquid-glass liquid-glass-lens">
+            <div class="modal-header">
+                <h3>Edit Festival Details</h3>
+                <button class="close-modal" id="closeEditModalBtn" aria-label="Close modal"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
+            </div>
+            <div class="modal-body">
+                <form id="editInstituteForm">
+                    <input type="hidden" id="editInstId">
+                    <input type="hidden" id="editOldSlug">
+                    <div class="form-group">
+                        <label class="form-label" for="editName">Festival / Institute Name</label>
+                        <input type="text" id="editName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="editPublicSlug">Public URL Slug (<span class="mono">/festname</span>)</label>
+                        <input type="text" id="editPublicSlug" class="form-input mono" required>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="editType">Type</label>
+                        <input type="text" id="editType" class="form-input" required>
+                    </div>
+                    <div class="form-group mb-6">
+                        <label class="form-label" for="editExpiryDate">Expiry Date (Optional)</label>
+                        <input type="date" id="editExpiryDate" class="form-input">
+                    </div>
+                    <div id="editModalAlert" class="alert hidden"></div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelEditModalBtn">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="updateInstituteBtn">
+                            <span class="btn-text">Save Changes</span>
+                            <span class="btn-spinner hidden"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approve Google User Modal -->
+    <div class="modal-overlay hidden" id="approveModal">
+        <div class="modal liquid-glass liquid-glass-lens">
+            <div class="modal-header">
+                <h3>Approve &amp; Grant Festival Access</h3>
+                <button class="close-modal" id="closeApproveModalBtn" aria-label="Close modal"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group mb-4">
+                    <label class="form-label">Google User</label>
+                    <div style="padding:0.75rem 1rem; background:var(--bg-main); border:1px solid var(--border-color); border-radius:12px;">
+                        <div id="approveName" style="font-weight:800; color:var(--text-dark);">—</div>
+                        <div id="approveEmail" class="mono" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">—</div>
+                    </div>
+                </div>
+                <input type="hidden" id="approveUid">
+
+                <div class="form-group mb-4">
+                    <label class="form-label" for="approveRole">Assign Role</label>
+                    <select id="approveRole" class="form-input">
+                        <option value="teacher" selected>Teacher (Full access to assigned fest, no Super Admin)</option>
+                        <option value="admin">Admin (Festival Manager)</option>
+                    </select>
+                </div>
+
+                <label class="form-label">Festival Assignment</label>
+                <div class="mode-switch-row">
+                    <label class="mode-radio-card">
+                        <input type="radio" name="approveMode" value="existing" checked>
+                        <span>Assign Existing Fest</span>
+                    </label>
+                    <label class="mode-radio-card">
+                        <input type="radio" name="approveMode" value="new">
+                        <span>Create New Fest</span>
+                    </label>
+                </div>
+
+                <div id="approveExistingBox">
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="approveExistingInstId">Select Festival</label>
+                        <select id="approveExistingInstId" class="form-input"></select>
+                    </div>
+                </div>
+
+                <div id="approveNewBox" class="hidden">
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="approveInstName">New Festival / Institute Name</label>
+                        <input type="text" id="approveInstName" class="form-input" placeholder="e.g. Darul Huda Fest">
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="approveInstSlug">Public URL Path (<span class="mono">/festname</span>)</label>
+                        <input type="text" id="approveInstSlug" class="form-input mono" placeholder="e.g. darul-huda-fest">
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="approveInstType">Type</label>
+                        <select id="approveInstType" class="form-input">
+                            <option value="Madrasa">Madrasa</option>
+                            <option value="School">School</option>
+                            <option value="College">College</option>
+                            <option value="Arabic College">Arabic College</option>
+                            <option value="Islamic Center">Islamic Center</option>
+                            <option value="Festival">Festival</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label class="form-label" for="approvePlanDuration">Plan Duration</label>
+                        <select id="approvePlanDuration" class="form-input">
+                            <option value="30">30 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="180">180 Days</option>
+                            <option value="365" selected>365 Days</option>
+                        </select>
+                    </div>
+                    <div id="approveExpiryPreview" style="margin-bottom:1rem; padding:0.75rem 1rem; background:var(--accent-light); border:1px solid var(--border-hover); border-radius:12px; font-size:0.82rem; font-weight:700; color:var(--primary);">
+                        Expires on: —
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelApproveBtn">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmApproveBtn">
+                        <span class="btn-text">Approve &amp; Grant Access</span>
+                        <span class="btn-spinner hidden"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Festival Details Modal -->
+    <div class="modal-overlay hidden" id="viewModal">
+        <div class="modal details-modal liquid-glass liquid-glass-lens">
+            <div class="modal-header">
+                <h3>Festival Details</h3>
+                <button class="close-modal" id="closeViewModalBtn" aria-label="Close modal"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
+            </div>
+            <div class="modal-body" id="viewModalBody"></div>
+            <div class="modal-actions" style="margin-top: 1.25rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <button type="button" class="btn btn-secondary" id="closeViewModalFooterBtn">Close</button>
+                <button type="button" class="btn btn-primary" id="viewEditQuickBtn">Edit Details</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <script type="module" src="/js/theme-controller.js"></script>
+    <script type="module" src="/js/ui-engine.js"></script>
+    <script type="module" src="/js/speed-engine.js"></script>
+    <script type="module" src="/js/firebase.js"></script>
+    <script type="module" src="/js/auth.js"></script>
+    <script type="module" src="/js/super-admin.js"></script>
+</body>
+
+</html>

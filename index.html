@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fest Management Soft — Festival Platform</title>
+  <meta name="description"
+    content="Multi-institution festival portal and management suite — live standings, stage schedules, judge mark entry, and public results hub." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vast-constant-l3x0l.web.app/" />
+  <meta property="og:title" content="Fest Management Soft — Festival Platform" />
+  <meta property="og:description"
+    content="Festival management platform with live standings, stage schedules, A4 PDF reports, and results archive." />
+  <link rel="canonical" href="https://vast-constant-l3x0l.web.app/" />
+  <meta name="color-scheme" content="only light" />
+  <meta name="theme-color" content="#EDF2F7" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/fms-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("melad:theme:v2");
+        var dark = stored === "dark";
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "only light";
+        var csMeta = document.querySelector('meta[name="color-scheme"]');
+        if (csMeta) csMeta.setAttribute("content", dark ? "dark" : "only light");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#080D1A" : "#EDF2F7");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

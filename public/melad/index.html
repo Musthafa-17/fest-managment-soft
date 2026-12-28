@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fest Management Soft — Festival Platform</title>
+    <meta name="description" content="A precision festival management platform for live public scoreboards, stage judging, and instant result publishing across every device." />
+    <meta name="theme-color" content="#F8FAF9" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        (function () {
+            try {
+                var m = localStorage.getItem('fest_theme_mode') || 'system';
+                var d = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var r = document.documentElement;
+                r.classList.toggle('dark', d);
+                r.classList.toggle('dark-polarity', d);
+                r.classList.toggle('light-polarity', !d);
+                r.setAttribute('data-theme', d ? 'dark' : 'light');
+            } catch (_) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="/css/ui-engine.css" />
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            background: var(--geo-canvas);
+            color: var(--geo-ink);
+        }
+
+        /* ── Clean 3-Zone Header (Brand — Links — Theme Switch + CTA) ── */
+        .home-nav {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--lg-surface);
+            -webkit-backdrop-filter: blur(var(--ui-glass-blur, 16px));
+            backdrop-filter: blur(var(--ui-glass-blur, 16px));
+            border-bottom: 1px solid var(--geo-border);
+        }
+        .home-nav-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+        }
+        .home-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-decoration: none;
+            color: var(--geo-ink);
+            font-family: var(--geo-font-display);
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: -0.025em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .home-brand-short { display: none; }
+        .home-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+        }
+        .home-nav-link {
+            color: var(--geo-ink-muted);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+            position: relative;
+            padding: 0.2rem 0;
+            transition: color 140ms ease;
+        }
+        .home-nav-link:hover { color: var(--geo-ink); }
+        .home-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Primary & Secondary Controls ── */
+        .btn-primary-geo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 40px;
+            padding: 0 1.25rem;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            background: var(--geo-accent);
+            color: var(--geo-on-accent, #FFFFFF);
+            font-family: var(--geo-font-display);
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 150ms ease, transform 140ms ease;
+        }
+        .btn-primary-geo:hover {
+            background: var(--geo-accent-hover);
+            transform: translateY(-1px);
+        }
+        .btn-secondary-geo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            min-height: 40px;
+            padding: 0 1.1rem;
+            border-radius: 10px;
+            border: 1px solid var(--geo-border-strong);
+            background: var(--geo-surface);
+            color: var(--geo-ink);
+            font-family: var(--geo-font-display);
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+        }
+        .btn-secondary-geo:hover {
+            border-color: var(--geo-accent);
+            color: var(--geo-accent);
+        }
+
+        /* ── Main Editorial Canvas ── */
+        .home-main {
+            flex: 1;
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 2.75rem 1.5rem 4.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 3.25rem;
+        }
+
+        /* ── NEW Hero Layout: Command Header Band + Panoramic Stage Artwork ── */
+        .hero-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.85rem;
+        }
+        .hero-header-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+            gap: 2rem;
+            align-items: end;
+        }
+        .hero-headline-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .hero-kicker {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--geo-accent);
+            letter-spacing: 0.015em;
+        }
+        .hero-h1 {
+            margin: 0;
+            font-size: clamp(2.35rem, 4.7vw, 3.85rem);
+            font-weight: 800;
+            line-height: 1.04;
+            letter-spacing: -0.04em;
+            color: var(--geo-ink);
+            text-wrap: balance;
+            max-width: 15ch;
+        }
+        .hero-side-col {
+            display: flex;
+            flex-direction: column;
+            gap: 1.15rem;
+            padding-bottom: 0.25rem;
+        }
+        .hero-sub {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.62;
+            color: var(--geo-ink-muted);
+            max-width: 48ch;
+        }
+        .hero-action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .hero-action-bar .btn-primary-geo,
+        .hero-action-bar .btn-secondary-geo {
+            min-height: 44px;
+            padding: 0 1.3rem;
+            font-size: 0.88rem;
+        }
+
+        /* Panoramic Architectural Stage Visual + Integrated Portal Launcher */
+        .hero-stage-shell {
+            position: relative;
+            border-radius: 26px;
+            overflow: hidden;
+            border: 1px solid var(--geo-border);
+            background: #07100D;
+            aspect-ratio: 21 / 9;
+            min-height: 300px;
+            box-shadow: var(--geo-shadow-lg);
+        }
+        .hero-stage-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 46%;
+            display: block;
+        }
+        .hero-stage-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(6, 12, 10, 0.08) 0%,
+                rgba(6, 12, 10, 0.28) 42%,
+                rgba(5, 10, 9, 0.88) 100%
+            );
+        }
+        .hero-stage-overlay {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            padding: 2rem;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        .hero-stage-caption {
+            max-width: 440px;
+            color: #F4F7F5;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+        .hero-stage-meta {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(244, 247, 245, 0.78);
+            letter-spacing: 0.01em;
+        }
+        .hero-stage-title {
+            margin: 0;
+            font-family: var(--geo-font-display);
+            font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+            font-weight: 700;
+            line-height: 1.22;
+            color: #FFFFFF;
+            text-wrap: balance;
+        }
+
+        /* Sleek Docked Portal Code Launcher inside Stage Card */
+        .hero-launcher-dock {
+            width: min(440px, 100%);
+            padding: 0.85rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(8, 16, 13, 0.76);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            backdrop-filter: blur(18px) saturate(140%);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+        .hero-slug-form {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .hero-slug-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 44px;
+            padding: 0 0.9rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.09);
+            color: #FFFFFF;
+            font-family: var(--geo-font-mono);
+            font-size: 0.84rem;
+            outline: none;
+            transition: border-color 140ms ease, background-color 140ms ease;
+        }
+        .hero-slug-input::placeholder {
+            color: rgba(255, 255, 255, 0.62);
+        }
+        .hero-slug-input:focus {
+            border-color: var(--geo-accent);
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .hero-launcher-btn {
+            min-height: 44px;
+            padding: 0 1.15rem;
+            border-radius: 10px;
+            border: none;
+            background: #FFFFFF;
+            color: #0B120E;
+            font-family: var(--geo-font-display);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 140ms ease, opacity 140ms ease;
+        }
+        .hero-launcher-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.94;
+        }
+        .hero-slug-hint {
+            font-size: 0.74rem;
+            color: rgba(244, 247, 245, 0.74);
+            margin-top: 0.5rem;
+            padding: 0 0.2rem;
+            line-height: 1.4;
+        }
+        .hero-slug-error {
+            font-size: 0.76rem;
+            color: #FCA5A5;
+            margin-top: 0.35rem;
+            padding: 0 0.2rem;
+            display: none;
+        }
+
+        /* ── Hosted Count Strip (Super Admin Controlled) ── */
+        .count-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-top: 1px solid var(--geo-border);
+            border-bottom: 1px solid var(--geo-border);
+            padding: 1.6rem 0;
+            gap: 2rem;
+        }
+        .count-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            padding-right: 1.5rem;
+            border-right: 1px solid var(--geo-border);
+        }
+        .count-cell:last-child { border-right: none; }
+        .count-num {
+            font-family: var(--geo-font-mono);
+            font-size: clamp(1.9rem, 3vw, 2.5rem);
+            font-weight: 700;
+            color: var(--geo-ink);
+            line-height: 1.05;
+            font-variant-numeric: tabular-nums;
+        }
+        .count-num.accent { color: var(--geo-accent); }
+        .count-label {
+            font-size: 0.86rem;
+            color: var(--geo-ink-muted);
+        }
+
+        /* ── Pinned Featured Festival Spotlight (Asymmetric Split Card) ── */
+        .featured-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+            gap: 0;
+            border-radius: 22px;
+            border: 1px solid var(--geo-border-strong);
+            background: var(--geo-surface);
+            overflow: hidden;
+            align-items: stretch;
+        }
+        .featured-body {
+            padding: 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.65rem;
+        }
+        .featured-kicker {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--geo-accent);
+        }
+        .featured-title {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--geo-ink);
+            text-wrap: balance;
+        }
+        .featured-meta {
+            font-size: 0.9rem;
+            color: var(--geo-ink-muted);
+            margin-bottom: 0.6rem;
+        }
+        .featured-media {
+            position: relative;
+            min-height: 190px;
+            background: #08120F;
+        }
+        .featured-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ── Public Directory Grid (Super Admin Controlled) ── */
+        .dir-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.35rem;
+        }
+        .section-h2 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            text-wrap: balance;
+        }
+        .section-meta {
+            font-size: 0.88rem;
+            color: var(--geo-ink-muted);
+            margin-top: 0.25rem;
+        }
+        .dir-search-box {
+            position: relative;
+            width: min(340px, 100%);
+        }
+        .dir-search-box svg {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            color: var(--geo-ink-soft);
+            pointer-events: none;
+        }
+        .dir-search-input {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 0.9rem 0 2.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--geo-border-strong);
+            background: var(--geo-surface);
+            color: var(--geo-ink);
+            font-family: var(--geo-font-body);
+            font-size: 0.88rem;
+            outline: none;
+        }
+        .dir-search-input:focus { border-color: var(--geo-accent); }
+        .fest-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.15rem;
+        }
+        .fest-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.25rem;
+            padding: 1.5rem;
+            border-radius: 18px;
+            border: 1px solid var(--geo-border);
+            background: var(--geo-surface);
+            text-decoration: none;
+            color: var(--geo-ink);
+            transition: border-color 150ms ease, transform 150ms ease;
+        }
+        .fest-card:hover {
+            border-color: var(--geo-accent);
+            transform: translateY(-2px);
+        }
+        .fest-card-title {
+            font-family: var(--geo-font-display);
+            font-size: 1.08rem;
+            font-weight: 700;
+            margin: 0 0 0.3rem 0;
+            line-height: 1.3;
+        }
+        .fest-card-meta {
+            font-size: 0.82rem;
+            color: var(--geo-ink-muted);
+            line-height: 1.45;
+        }
+        .fest-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid var(--geo-border);
+            font-size: 0.8rem;
+            color: var(--geo-ink-muted);
+            font-family: var(--geo-font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+        .fest-card-open {
+            color: var(--geo-accent);
+            font-family: var(--geo-font-display);
+            font-weight: 700;
+        }
+
+        /* ── NEW Staggered Architectural Bento Matrix (#about) ── */
+        .guide-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+            padding-top: 0.5rem;
+        }
+        .guide-intro-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--geo-border);
+        }
+        .guide-summary {
+            font-size: 0.96rem;
+            line-height: 1.6;
+            color: var(--geo-ink-muted);
+            max-width: 58ch;
+            margin: 0;
+        }
+        .bento-matrix {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 1.25rem;
+        }
+        .bento-capability {
+            border-radius: 22px;
+            border: 1px solid var(--geo-border);
+            background: var(--geo-surface);
+            padding: 1.85rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.25rem;
+            overflow: hidden;
+        }
+        .bento-span-8 { grid-column: span 8; }
+        .bento-span-4 { grid-column: span 4; }
+        .bento-lead-split {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+            gap: 1.75rem;
+            align-items: stretch;
+            padding: 0;
+        }
+        .bento-lead-copy {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1.15rem;
+        }
+        .bento-lead-art {
+            position: relative;
+            min-height: 230px;
+            background: #070E0C;
+            overflow: hidden;
+        }
+        .bento-lead-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .bento-cta-band {
+            background: var(--geo-surface-alt);
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+        .pillar-num {
+            font-family: var(--geo-font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--geo-accent);
+        }
+        .pillar-title {
+            margin: 0.35rem 0 0 0;
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--geo-ink);
+        }
+        .pillar-desc {
+            margin: 0;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: var(--geo-ink-muted);
+        }
+
+        /* ── Skeleton & Empty ── */
+        .geo-skel {
+            border-radius: 16px;
+            background: var(--geo-surface-alt);
+            border: 1px solid var(--geo-border);
+            height: 140px;
+            animation: geo-pulse 1.2s ease-in-out infinite alternate;
+        }
+        @keyframes geo-pulse { from { opacity: 0.55; } to { opacity: 1; } }
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            border-radius: 16px;
+            border: 1px dashed var(--geo-border-strong);
+            color: var(--geo-ink-muted);
+            font-size: 0.92rem;
+        }
+        .hidden { display: none !important; }
+
+        /* ── Quiet Footer ── */
+        .home-footer {
+            border-top: 1px solid var(--geo-border);
+            background: var(--geo-surface);
+        }
+        .home-footer-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 1.4rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--geo-ink-muted);
+        }
+        .home-footer a {
+            color: var(--geo-ink);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .home-footer a:hover { color: var(--geo-accent); }
+
+        /* ── Responsive Reflow (Tablet 768–1080px) ── */
+        @media (max-width: 1080px) {
+            .hero-header-grid {
+                grid-template-columns: 1fr;
+                gap: 1.15rem;
+            }
+            .hero-stage-shell {
+                aspect-ratio: 16 / 9;
+                min-height: 320px;
+            }
+            .bento-span-8, .bento-span-4 { grid-column: span 6; }
+            .bento-lead-split {
+                grid-template-columns: 1fr;
+                grid-column: span 12;
+            }
+            .bento-lead-art { min-height: 200px; }
+            .bento-cta-band { grid-column: span 12; }
+            .featured-card { grid-template-columns: 1fr; }
+            .fest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        /* ── Mobile Layout (< 768px) ── */
+        @media (max-width: 767px) {
+            .home-nav-inner {
+                padding: 0.65rem 1rem;
+                gap: 0.75rem;
+            }
+            .home-nav-links { display: none; }
+            .home-brand-full { display: none; }
+            .home-brand-short { display: inline; }
+            .btn-primary-geo {
+                min-height: 36px;
+                padding: 0 0.85rem;
+                font-size: 0.8rem;
+            }
+            .home-main {
+                padding: 1.5rem 1rem 4.75rem;
+                gap: 2.25rem;
+            }
+            .hero-h1 {
+                font-size: clamp(2rem, 8.5vw, 2.55rem);
+                max-width: 100%;
+            }
+            .hero-stage-shell {
+                aspect-ratio: auto;
+                min-height: 370px;
+                border-radius: 20px;
+            }
+            .hero-stage-scrim {
+                background: linear-gradient(
+                    180deg,
+                    rgba(5, 11, 9, 0.58) 0%,
+                    rgba(5, 11, 9, 0.72) 48%,
+                    rgba(5, 10, 9, 0.92) 100%
+                );
+            }
+            .hero-stage-overlay {
+                padding: 1.25rem;
+                gap: 1.25rem;
+            }
+            .hero-slug-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .hero-launcher-btn { width: 100%; }
+            .count-strip {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .count-cell {
+                border-right: none;
+                border-bottom: 1px solid var(--geo-border);
+                padding-right: 0;
+                padding-bottom: 0.85rem;
+            }
+            .count-cell:last-child { border-bottom: none; padding-bottom: 0; }
+            .bento-span-8, .bento-span-4 { grid-column: span 12; }
+            .bento-lead-copy { padding: 1.4rem; }
+            .bento-capability { padding: 1.4rem; }
+            .bento-cta-band .btn-primary-geo { width: 100%; min-height: 44px; }
+            .fest-grid { grid-template-columns: 1fr; }
+            .home-footer-inner {
+                padding: 1.15rem 1rem 5rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="home-nav">
+        <div class="home-nav-inner">
+            <a href="/" class="home-brand" aria-label="Fest Management Soft home">
+                <span class="geo-prism-mark" aria-hidden="true" style="width:36px;height:36px;">
+                    <img src="/assets/fms-logo.svg" alt="FMS" width="36" height="36" referrerpolicy="no-referrer" />
+                </span>
+                <span class="home-brand-full">Fest Management Soft</span>
+                <span class="home-brand-short">FestSoft</span>
+            </a>
+
+            <nav class="home-nav-links" aria-label="Primary navigation">
+                <a href="#overview" class="home-nav-link">Overview</a>
+                <a href="#about" class="home-nav-link">Capabilities</a>
+                <a href="#directorySection" class="home-nav-link hidden" id="navDirectoryLink">Directory</a>
+            </nav>
+
+            <div class="home-nav-actions">
+                <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
+                <a href="/admin" class="btn-primary-geo">Admin Login</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="home-main" id="overview">
+        <!-- Editorial Command Hero + Panoramic Stage Visual -->
+        <section class="hero-stack" aria-label="Platform introduction">
+            <div class="hero-header-grid">
+                <div class="hero-headline-col">
+                    <div class="hero-kicker" id="heroKicker">Festival platform</div>
+                    <h1 class="hero-h1" id="heroTitle">Festival operations, made effortless.</h1>
+                </div>
+                <div class="hero-side-col">
+                    <p class="hero-sub" id="heroSubtitle">A clean, fast workspace for live scoreboards, stage judging, and instant result publishing across every device.</p>
+                    <div class="hero-action-bar">
+                        <a href="/admin" class="btn-primary-geo">Open Admin Login</a>
+                        <a href="#about" class="btn-secondary-geo">Explore capabilities</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-stage-shell hero-visual-card">
+                <img
+                    src="/assets/editorial/hero-stage.jpg"
+                    alt="Modern cultural festival auditorium stage illuminated at blue hour"
+                    class="hero-stage-img"
+                    referrerpolicy="no-referrer"
+                />
+                <div class="hero-stage-scrim" aria-hidden="true"></div>
+                <div class="hero-stage-overlay">
+                    <div class="hero-stage-caption">
+                        <div class="hero-stage-meta">Live results · Stage scoring · Instant publishing</div>
+                        <h2 class="hero-stage-title">Direct entry to any hosted festival scoreboard</h2>
+                    </div>
+
+                    <div class="hero-launcher-dock">
+                        <form id="slugJumpForm" class="hero-slug-form" novalidate>
+                            <input
+                                type="text"
+                                id="slugJumpInput"
+                                class="hero-slug-input"
+                                placeholder="Enter festival code"
+                                aria-label="Enter festival code to open its portal"
+                                autocomplete="off"
+                                spellcheck="false"
+                            />
+                            <button type="submit" class="hero-launcher-btn">Open Portal</button>
+                        </form>
+                        <div class="hero-slug-hint">Jump straight to your festival’s live scoreboard, schedule, and results.</div>
+                        <div class="hero-slug-error" id="slugJumpError" role="alert"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hosted Count Strip (Hidden unless Super Admin enables showHostedCount) -->
+        <section id="countSection" class="count-strip hidden" aria-label="Platform totals">
+            <div class="count-cell">
+                <span class="count-num accent" id="metricHostedCount">0</span>
+                <span class="count-label">Hosted festivals</span>
+            </div>
+            <div class="count-cell">
+                <span class="count-num" id="metricProgramsTotal">0</span>
+                <span class="count-label">Listed programs</span>
+            </div>
+            <div class="count-cell">
+                <span class="count-num" id="metricPublishedTotal">0</span>
+                <span class="count-label">Published results</span>
+            </div>
+        </section>
+
+        <!-- Pinned Featured Festival (Hidden unless Super Admin pins a visible festival) -->
+        <section id="featuredSection" class="featured-card hidden" aria-label="Featured festival">
+            <div class="featured-body">
+                <div class="featured-kicker">Featured festival</div>
+                <h2 class="featured-title" id="featuredTitle">—</h2>
+                <div class="featured-meta" id="featuredMeta"></div>
+                <div>
+                    <a href="/" id="featuredLink" class="btn-primary-geo">Enter Festival</a>
+                </div>
+            </div>
+            <div class="featured-media" aria-hidden="true">
+                <img src="/assets/editorial/portal-fins.jpg" alt="" referrerpolicy="no-referrer" />
+            </div>
+        </section>
+
+        <!-- Public Directory Grid (Hidden unless Super Admin enables showHostedDirectory) -->
+        <section id="directorySection" class="hidden" aria-label="Hosted festival websites">
+            <div class="dir-head">
+                <div>
+                    <h2 class="section-h2">Hosted Festivals</h2>
+                    <div class="section-meta" id="directoryMeta">Loading…</div>
+                </div>
+                <div class="dir-search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+                    </svg>
+                    <input type="search" id="directorySearch" class="dir-search-input" placeholder="Search name or city…" autocomplete="off" />
+                </div>
+            </div>
+            <div class="fest-grid" id="directoryGrid">
+                <div class="geo-skel"></div>
+                <div class="geo-skel"></div>
+                <div class="geo-skel"></div>
+            </div>
+        </section>
+
+        <!-- Staggered Editorial Bento Matrix -->
+        <section id="about" class="guide-section" aria-label="About the platform">
+            <div class="guide-intro-row">
+                <h2 class="section-h2">Built for calm, rapid festival execution</h2>
+                <p class="guide-summary" id="aboutSummary">Designed for organizers, teachers, and judges to score, verify, and publish cultural and arts festivals from one responsive portal—even on slow venue connections.</p>
+            </div>
+
+            <div class="bento-matrix">
+                <article class="bento-capability bento-span-8 bento-lead-split">
+                    <div class="bento-lead-copy">
+                        <div>
+                            <span class="pillar-num">01</span>
+                            <h3 class="pillar-title">Device-native workspaces</h3>
+                        </div>
+                        <p class="pillar-desc">Command studio on desktop, touch clipboard on tablet, and comfortable thumb-zone sheets on mobile—each tuned to how teams actually run live stages and score rooms.</p>
+                    </div>
+                    <div class="bento-lead-art">
+                        <img src="/assets/editorial/portal-fins.jpg" alt="Architectural anodized fins representing structured multi-device festival workflows" referrerpolicy="no-referrer" />
+                    </div>
+                </article>
+
+                <article class="bento-capability bento-span-4">
+                    <div>
+                        <span class="pillar-num">02</span>
+                        <h3 class="pillar-title">Instant offline-first speed</h3>
+                    </div>
+                    <p class="pillar-desc">Smart local caching, optimistic updates with Undo, and keyboard navigation keep judges and admins moving without delays when venue Wi-Fi drops.</p>
+                </article>
+
+                <article class="bento-capability bento-span-4">
+                    <div>
+                        <span class="pillar-num">03</span>
+                        <h3 class="pillar-title">Locked roles &amp; branding</h3>
+                    </div>
+                    <p class="pillar-desc">Google Sign-In routes Teachers, Admins, and Super Admins strictly to their authorized workspace. Platform colors and appearance stay governed exclusively by Super Admin.</p>
+                </article>
+
+                <div class="bento-capability bento-span-8 bento-cta-band">
+                    <div>
+                        <span class="pillar-num">Ready for stage day</span>
+                        <h3 class="pillar-title">Open your festival console in seconds</h3>
+                        <p class="pillar-desc" style="margin-top:0.35rem;">Manage students, judging sheets, certificates, live displays, and official results from one unified dashboard.</p>
+                    </div>
+                    <a href="/admin" class="btn-primary-geo" style="min-height:46px;padding:0 1.4rem;">Sign in with Google</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="home-footer">
+        <div class="home-footer-inner">
+            <span style="display:inline-flex;align-items:center;gap:0.55rem;">
+                <img src="/assets/fms-logo.svg" alt="FMS" width="22" height="22" style="border-radius:6px;" referrerpolicy="no-referrer" />
+                <span>Fest Management Soft</span>
+            </span>
+            <div style="display:flex;align-items:center;gap:1.35rem;">
+                <a href="#about">Capabilities</a>
+                <a href="/admin">Admin Login</a>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="/js/theme-controller.js"></script>
+    <script type="module" src="/js/ui-engine.js"></script>
+    <script type="module">
+        import { db, collection, getDocs, doc, getDoc } from '/js/firebase.js';
+        import {
+            escapeHTML,
+            debounce,
+            slugifyFestName,
+            DEFAULT_PLATFORM_HOME,
+            resolvePlatformHomeConfig,
+            filterPublicDirectory,
+            resolveFeaturedFest
+        } from '/js/core-utils.js?v=4';
+        import { readWithSWR, renderBatchedList } from '/js/speed-engine.js';
+        import { setPlatformUiDefaults, applyPlatformLogo } from '/js/ui-engine.js';
+
+        const heroTitleEl = document.getElementById('heroTitle');
+        const heroSubtitleEl = document.getElementById('heroSubtitle');
+        const aboutSummaryEl = document.getElementById('aboutSummary');
+        const countSection = document.getElementById('countSection');
+        const metricHostedCount = document.getElementById('metricHostedCount');
+        const metricProgramsTotal = document.getElementById('metricProgramsTotal');
+        const metricPublishedTotal = document.getElementById('metricPublishedTotal');
+        const featuredSection = document.getElementById('featuredSection');
+        const featuredTitle = document.getElementById('featuredTitle');
+        const featuredMeta = document.getElementById('featuredMeta');
+        const featuredLink = document.getElementById('featuredLink');
+        const directorySection = document.getElementById('directorySection');
+        const navDirectoryLink = document.getElementById('navDirectoryLink');
+        const directoryMeta = document.getElementById('directoryMeta');
+        const directoryGrid = document.getElementById('directoryGrid');
+        const directorySearch = document.getElementById('directorySearch');
+        const slugJumpForm = document.getElementById('slugJumpForm');
+        const slugJumpInput = document.getElementById('slugJumpInput');
+        const slugJumpError = document.getElementById('slugJumpError');
+
+        let currentConfig = { ...DEFAULT_PLATFORM_HOME };
+        let publicFests = [];
+
+        function applyHeroCopy(cfg) {
+            heroTitleEl.textContent = cfg.heroTitle || DEFAULT_PLATFORM_HOME.heroTitle;
+            heroSubtitleEl.textContent = cfg.heroSubtitle || DEFAULT_PLATFORM_HOME.heroSubtitle;
+            aboutSummaryEl.textContent = cfg.aboutSummary || DEFAULT_PLATFORM_HOME.aboutSummary;
+            setPlatformUiDefaults(cfg);
+            if (typeof applyPlatformLogo === 'function') {
+                applyPlatformLogo(cfg.platformLogoUrl || '');
+            }
+        }
+
+        function renderCountStrip(cfg, visibleFests) {
+            if (!cfg.showHostedCount) {
+                countSection.classList.add('hidden');
+                return;
+            }
+            const programs = visibleFests.reduce((acc, f) => acc + (Number(f.programsCount) || 0), 0);
+            const published = visibleFests.reduce((acc, f) => acc + (Number(f.publishedCount) || 0), 0);
+            metricHostedCount.textContent = String(visibleFests.length);
+            metricProgramsTotal.textContent = String(programs);
+            metricPublishedTotal.textContent = String(published);
+            countSection.classList.remove('hidden');
+        }
+
+        function renderFeatured(cfg, fests) {
+            const feat = (cfg.showHostedDirectory || cfg.featuredSlug)
+                ? resolveFeaturedFest(fests, cfg.featuredSlug)
+                : null;
+            if (!feat) {
+                featuredSection.classList.add('hidden');
+                return;
+            }
+            const name = feat.festivalTitle || feat.name || feat.slug;
+            const metaParts = [feat.location, feat.instituteType, `/${feat.slug}`].filter(Boolean);
+            featuredTitle.textContent = name;
+            featuredMeta.textContent = metaParts.join(' · ');
+            featuredLink.href = `/${encodeURIComponent(feat.slug)}`;
+            featuredSection.classList.remove('hidden');
+        }
+
+        function createFestCard(fest) {
+            const a = document.createElement('a');
+            a.className = 'fest-card';
+            a.href = `/${encodeURIComponent(fest.slug)}`;
+            const title = fest.festivalTitle || fest.name || fest.slug;
+            const metaParts = [fest.name && fest.name !== title ? fest.name : '', fest.location, fest.instituteType].filter(Boolean);
+            const pub = Number(fest.publishedCount) || 0;
+            const prog = Number(fest.programsCount) || 0;
+            a.innerHTML = `
+                <div>
+                    <h3 class="fest-card-title">${escapeHTML(title)}</h3>
+                    <div class="fest-card-meta">${escapeHTML(metaParts.join(' · ') || `/${fest.slug}`)}</div>
+                </div>
+                <div class="fest-card-foot">
+                    <span>${pub}/${prog} published</span>
+                    <span class="fest-card-open">Enter →</span>
+                </div>
+            `;
+            return a;
+        }
+
+        function renderDirectory(cfg, fests) {
+            if (!cfg.showHostedDirectory) {
+                directorySection.classList.add('hidden');
+                navDirectoryLink.classList.add('hidden');
+                return;
+            }
+            directorySection.classList.remove('hidden');
+            navDirectoryLink.classList.remove('hidden');
+
+            const query = directorySearch.value.trim();
+            const allVisible = filterPublicDirectory(fests, '');
+            const filtered = filterPublicDirectory(fests, query);
+
+            directoryMeta.textContent = query
+                ? `Showing ${filtered.length} of ${allVisible.length} visible festival${allVisible.length === 1 ? '' : 's'}`
+                : `${allVisible.length} festival${allVisible.length === 1 ? '' : 's'} currently listed`;
+
+            if (filtered.length === 0) {
+                directoryGrid.innerHTML = `<div class="empty-state">${query ? `No festivals match "${escapeHTML(query)}".` : 'No festivals are currently listed on the home screen.'}</div>`;
+                return;
+            }
+            renderBatchedList(directoryGrid, filtered, createFestCard, { chunkSize: 30 });
+        }
+
+        function renderAll() {
+            applyHeroCopy(currentConfig);
+            const visibleFests = filterPublicDirectory(publicFests, '');
+            renderCountStrip(currentConfig, visibleFests);
+            renderFeatured(currentConfig, publicFests);
+            renderDirectory(currentConfig, publicFests);
+        }
+
+        directorySearch.addEventListener('input', debounce(() => renderDirectory(currentConfig, publicFests), 120));
+
+        slugJumpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const slug = slugifyFestName(slugJumpInput.value);
+            if (!slug) {
+                slugJumpError.textContent = 'Enter a valid festival name or code.';
+                slugJumpError.style.display = 'block';
+                slugJumpInput.focus();
+                return;
+            }
+            slugJumpError.style.display = 'none';
+            window.location.href = `/${encodeURIComponent(slug)}`;
+        });
+
+        async function loadPlatformData() {
+            try {
+                await readWithSWR(
+                    'platform_home_cfg',
+                    async () => {
+                        const snap = await getDoc(doc(db, 'config', 'platformHome'));
+                        return snap.exists() ? snap.data() : { ...DEFAULT_PLATFORM_HOME };
+                    },
+                    (raw) => {
+                        currentConfig = resolvePlatformHomeConfig(raw);
+                        renderAll();
+                    }
+                );
+            } catch (_) {
+                currentConfig = { ...DEFAULT_PLATFORM_HOME };
+                renderAll();
+            }
+
+            if (!currentConfig.showHostedCount && !currentConfig.showHostedDirectory && !currentConfig.featuredSlug) {
+                return;
+            }
+
+            try {
+                await readWithSWR(
+                    'public_fests_list',
+                    async () => {
+                        const snap = await getDocs(collection(db, 'publicFests'));
+                        const rows = [];
+                        snap.forEach(d => rows.push({ id: d.id, slug: d.id, ...d.data() }));
+                        return rows;
+                    },
+                    (rows) => {
+                        publicFests = Array.isArray(rows) ? rows : [];
+                        renderAll();
+                    }
+                );
+            } catch (_) {
+                publicFests = [];
+                renderAll();
+            }
+        }
+
+        loadPlatformData();
+    </script>
+</body>
+</html>

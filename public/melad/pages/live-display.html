@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Championship Broadcast</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="manifest" href="../manifest-live.json">
+    <meta name="theme-color" content="#04060B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Live Display">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/live-display.css">
+</head>
+<body>
+
+    <!-- Architectural Stage Atmosphere -->
+    <div class="live-stage-backdrop" aria-hidden="true">
+        <div class="stage-spotlight-gold"></div>
+        <div class="stage-spotlight-emerald"></div>
+        <div class="stage-horizon-grid"></div>
+    </div>
+
+    <!-- Main Full-Viewport Broadcast Shell -->
+    <div class="live-container">
+
+        <!-- TOP BROADCAST HEADER -->
+        <header class="live-header">
+            <div class="header-left">
+                <div class="header-logo-container" id="headerLogoContainer">
+                    <img id="headerLogoFallback" class="header-logo-img" src="/assets/fms-logo.svg" alt="Championship Logo" referrerpolicy="no-referrer" />
+                    <img id="headerLogoImg" class="header-logo-img" style="display: none;" alt="Logo" referrerpolicy="no-referrer" />
+                </div>
+                <div class="header-title-group">
+                    <h1 class="header-meelad-name" id="liveMeeladName">FESTIVAL CHAMPIONSHIP</h1>
+                    <div class="header-subtitle-wrap">
+                        <span class="live-signal" aria-label="Live broadcast">
+                            <span class="live-dot"></span>
+                            <span>ON AIR</span>
+                        </span>
+                        <span class="header-divider-dot" aria-hidden="true"></span>
+                        <span class="header-tag">LIVE STANDINGS</span>
+                        <button class="btn-install-pwa" id="btnInstallPwa" style="display: none;" type="button">
+                            Install TV App
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right-metrics">
+                <div class="metric-card">
+                    <span class="metric-label">Completed</span>
+                    <span class="metric-val highlight-gold" id="statCompletedProg">- / -</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-card">
+                    <span class="metric-label">Progress</span>
+                    <span class="metric-val highlight-emerald" id="statProgressPct">-</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-card">
+                    <span class="metric-label">Pending</span>
+                    <span class="metric-val" id="statPendingProg">-</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-card metric-card-time">
+                    <span class="metric-label">Updated</span>
+                    <span class="metric-val metric-val-mono" id="statLastUpdated">--:--</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ROTATOR TITLE BAR, DISCRETE CONTROLS & GOLDEN PROGRESS TRACK -->
+        <div class="view-rotator-header">
+            <div class="view-rotator-top">
+                <div class="view-title-wrap">
+                    <span class="view-badge-icon" id="viewIcon" aria-hidden="true"></span>
+                    <h2 class="view-title-text" id="viewTitle">Team Championship</h2>
+                    <span class="view-subtitle-sep" id="viewCategorySep" style="display: none;" aria-hidden="true">/</span>
+                    <span class="view-subtitle-category" id="viewCategoryBadge" style="display: none;"></span>
+                </div>
+
+                <div class="view-controls-bar" role="toolbar" aria-label="Broadcast slide controls">
+                    <span class="slide-counter-mono" id="slideCounter">01 / 01</span>
+                    <button type="button" class="tv-ctrl-btn" id="btnPrevSlide" title="Previous slide (Left Arrow)" aria-label="Previous slide">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="tv-ctrl-btn" id="btnTogglePause" title="Pause or Resume (Space)" aria-label="Pause slide rotation" aria-pressed="false">
+                        <svg id="iconPause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+                        <svg id="iconPlay" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+                    </button>
+                    <button type="button" class="tv-ctrl-btn" id="btnNextSlide" title="Next slide (Right Arrow)" aria-label="Next slide">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="tv-ctrl-btn" id="btnFullscreenToggle" title="Toggle Fullscreen (F)" aria-label="Toggle fullscreen">
+                        <svg id="iconFsEnter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                        <svg id="iconFsExit" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="view-progress-track">
+                <div class="view-progress-fill" id="rotatorProgressFill"></div>
+            </div>
+        </div>
+
+        <!-- MAIN VIEWPORT (ROTATING SCREENS) -->
+        <main class="live-viewport">
+
+            <!-- SCREEN 1: TEAM CHAMPIONSHIP (ARCHITECTURAL PODIUM + STANDINGS) -->
+            <section class="screen-view active" id="screenTeamChampionship" aria-label="Team Championship Standings">
+                <div class="team-championship-stage" id="teamChampionshipGrid">
+                    <div class="live-empty-state">
+                        <div class="live-empty-title">Connecting to Live Standings</div>
+                        <p class="live-empty-sub">Real-time team scores will appear here automatically.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: CATEGORY LEADERS -->
+            <section class="screen-view" id="screenCategoryLeaders" aria-label="Category Leaders">
+                <div class="cat-leaders-container" id="categoryLeadersContainer">
+                    <div class="live-empty-state">
+                        <div class="live-empty-title">Loading Category Leaders</div>
+                        <p class="live-empty-sub">Fetching podium rankings across divisions.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 3: CATEGORY COMPARISON -->
+            <section class="screen-view" id="screenCategoryComparison" aria-label="Category Comparison">
+                <div class="cat-comp-grid" id="categoryComparisonContainer">
+                    <div class="live-empty-state">
+                        <div class="live-empty-title">Loading Category Comparison</div>
+                        <p class="live-empty-sub">Preparing head-to-head point distribution.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- LATEST PUBLISHED RESULTS BROADCAST TICKER -->
+        <footer class="latest-results-section" aria-label="Latest published results">
+            <div class="latest-results-rail">
+                <div class="latest-results-label">
+                    <span class="ticker-pulse" aria-hidden="true"></span>
+                    <span>LATEST<br>RESULTS</span>
+                </div>
+                <div class="ribbon-marquee-wrapper is-empty" id="ribbonWrapper">
+                    <div class="ribbon-marquee-track" id="ribbonTrack">
+                        <div class="latest-result-empty">
+                            Waiting for published competition results...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Kept hidden for compatibility; fullscreen is triggered via button or 'F' key without blocking broadcast -->
+    <div class="fullscreen-overlay" id="fullscreenOverlay" style="display: none;" aria-hidden="true"></div>
+
+    <script type="module" src="../js/live-display.js"></script>
+</body>
+</html>
