@@ -27,7 +27,7 @@ const secondarySuperAdminUser = {
 
 const bootstrapSecondaryUser = {
   uid: "uid-institution",
-  email: "hidayathussibiyanmadarasayenmo@gmail.com",
+  email: "secondary-admin@example.com",
   emailVerified: true,
   providerData: [{ providerId: "google.com" }],
 };

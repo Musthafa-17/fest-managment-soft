@@ -72,8 +72,6 @@ export {
 
 export const BOOTSTRAP_ADMIN_EMAILS = [
   "festmanagementsoft@gmail.com",
-  "hidayathussibiyanmadarasayenmo@gmail.com",
-  "muhammadmusthafa7090@gmail.com",
 ];
 
 export const OperationType = {

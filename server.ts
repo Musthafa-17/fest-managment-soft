@@ -32,8 +32,6 @@ const FIREBASE_CFG: FirebaseClientConfig = (() => {
 const PRIMARY_ADMIN_EMAIL = "festmanagementsoft@gmail.com";
 const BOOTSTRAP_ADMIN_EMAILS = new Set([
   "festmanagementsoft@gmail.com",
-  "hidayathussibiyanmadarasayenmo@gmail.com",
-  "muhammadmusthafa7090@gmail.com",
 ]);
 
 let cachedCerts: { certs: Record<string, string>; expiresAt: number } = {

@@ -3,10 +3,10 @@
   "appId": "1:622757463858:web:dadbb3c78ed6a082f5f92b",
   "apiKey": "AIzaSyDgVmtfXBH3uc0pBgje4_UeOQkQFFSWFzc",
   "authDomain": "fest-management-engine.firebaseapp.com",
-  "firestoreDatabaseId": "(default)",
+  "firestoreDatabaseId": "ai-studio-festmanagmentsof-64333320-450c-4fbc-9144-95f8a47ebccb",
   "storageBucket": "fest-management-engine.firebasestorage.app",
   "messagingSenderId": "622757463858",
   "measurementId": "G-VLL6M7Q7XF",
-  "oAuthClientId": "",
+  "oAuthClientId": "622757463858-fpshc1us48ds0hl7v5hjoumv7mjg2o5k.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

@@ -26,11 +26,9 @@ const firebaseConfig = {
     appId: "1:622757463858:web:dadbb3c78ed6a082f5f92b",
     measurementId: "G-VLL6M7Q7XF"
 };
-export const FIREBASE_DATABASE_ID = "(default)";
+export const FIREBASE_DATABASE_ID = "ai-studio-festmanagmentsof-64333320-450c-4fbc-9144-95f8a47ebccb";
 export const BOOTSTRAP_SUPER_ADMIN_EMAILS = [
-    "festmanagementsoft@gmail.com",
-    "hidayathussibiyanmadarasayenmo@gmail.com",
-    "muhammadmusthafa7090@gmail.com"
+    "festmanagementsoft@gmail.com"
 ];
 
 export const app = initializeApp(firebaseConfig);
