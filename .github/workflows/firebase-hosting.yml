@@ -20,10 +20,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24"
+          cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint Firestore security rules
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
 
       - name: Build production bundle
         run: npm run build
@@ -36,5 +46,7 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FEST_MANAGEMENT_SOFT }}
 
-      - name: Deploy to Firebase Hosting
-        run: npx --yes firebase-tools deploy --only hosting --project fest-management-engine --non-interactive
+      # Rules are part of the deploy: previously only hosting was deployed, so
+      # firestore.rules in the repository quietly drifted from what was live.
+      - name: Deploy hosting and Firestore rules
+        run: npx --yes firebase-tools deploy --only hosting,firestore:rules --project fest-management-engine --non-interactive

@@ -19,7 +19,7 @@ import {
   runConnectionCheck,
 } from '../../public/melad/js/runtime-guard.js';
 
-test('runtime-guard builds structured Firestore error payloads and throws serialized JSON', () => {
+test('runtime-guard builds structured Firestore error payloads and throws a PII-free error', () => {
   const info = buildFirestoreErrorInfo(new Error('Missing permission'), OperationType.UPDATE, 'institutes/a/teams/t1', {
     uid: 'u1',
     email: 'admin@example.com',
@@ -36,12 +36,20 @@ test('runtime-guard builds structured Firestore error payloads and throws serial
   console.error = () => {};
   try {
     assert.throws(
-      () => handleFirestoreError(new Error('Denied'), 'invalid-op', 'x/y', { uid: 'u2' }),
-      (err: Error) => {
-        const parsed = JSON.parse(err.message);
-        assert.equal(parsed.operationType, 'get');
-        assert.equal(parsed.path, 'x/y');
-        assert.equal(parsed.authInfo.userId, 'u2');
+      () =>
+        handleFirestoreError(new Error('Denied'), 'invalid-op', 'x/y', {
+          uid: 'u2',
+          email: 'admin@example.com',
+        }),
+      (err: Error & { details?: any }) => {
+        // The thrown message must be human-readable and must not contain PII.
+        assert.ok(!err.message.includes('admin@example.com'), 'email leaked in message');
+        assert.ok(!err.message.includes('u2'), 'uid leaked in message');
+        assert.match(err.message, /Could not complete the get request/);
+        // Details stay available for logging/diagnostics.
+        assert.equal(err.details.operationType, 'get');
+        assert.equal(err.details.path, 'x/y');
+        assert.equal(err.details.authInfo.userId, 'u2');
         return true;
       },
     );

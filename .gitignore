@@ -48,3 +48,7 @@ pnpm-debug.log*
 *.sln
 *.sw?
 .DS_Store
+# Local source archives / snapshots (do not commit)
+*.zip
+*.7z
+*.tar.gz

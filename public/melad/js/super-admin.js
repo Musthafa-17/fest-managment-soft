@@ -1,4 +1,4 @@
-import { auth, db, updateDashboardMetadata, syncPublicFestEntry } from './firebase.js';
+import { auth, db, updateDashboardMetadata, syncPublicFestEntry, BOOTSTRAP_SUPER_ADMIN_EMAILS } from './firebase.js';
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
 import {
     doc, getDoc, collection, addDoc, deleteDoc, onSnapshot,
@@ -11,7 +11,8 @@ import { optimisticMutate, initCommandPalette, showActionToast, runWithViewTrans
 import { uiIcon } from './icon-registry.js';
 
 const SIDEBAR_COLLAPSE_KEY = 'melad_sidebar_collapsed';
-const PRIMARY_SUPER_ADMIN_EMAIL = 'festmanagementsoft@gmail.com';
+// Bootstrap super admin is configured in firebase.js (single source of truth).
+const PRIMARY_SUPER_ADMIN_EMAIL = BOOTSTRAP_SUPER_ADMIN_EMAILS[0];
 
 // ─────────────────────────────────────────────
 // Route Protection

@@ -69,9 +69,19 @@ export function buildFirestoreErrorInfo(error, operationType = OperationType.GET
 
 export function handleFirestoreError(error, operationType = OperationType.GET, path = null, authUser = null) {
     const info = buildFirestoreErrorInfo(error, operationType, path, authUser);
-    const serialized = JSON.stringify(info);
-    console.error('Firestore Error:', serialized);
-    throw new Error(serialized);
+    // The message ends up in toasts, error banners and third-party logs, so it
+    // must not carry the signed-in user's email/uid. Full (redacted) context is
+    // logged for debugging and attached to the error for callers that want it.
+    const redacted = JSON.stringify({
+        ...info,
+        authInfo: { ...info.authInfo, email: info.authInfo.email ? '[redacted-email]' : null }
+    });
+    console.error('Firestore Error:', redacted);
+    const friendly = `Could not complete the ${info.operationType} request. Please try again, or contact an administrator if it keeps failing.`;
+    const wrapped = new Error(friendly);
+    wrapped.name = 'FirestoreOperationError';
+    wrapped.details = info;
+    throw wrapped;
 }
 
 export function isQuotaError(error) {

@@ -1,5 +1,12 @@
 rules_version = '2';
 
+// NOTE ON THE BOOTSTRAP ADMIN EMAIL
+// The super-admin allowlist below is hard-coded because security rules cannot
+// read environment variables. The server (PRIMARY_ADMIN_EMAIL) and the web apps
+// (VITE_PRIMARY_ADMIN_EMAIL / window.FMS_PRIMARY_ADMIN_EMAIL) are configurable,
+// so when rotating the primary admin you MUST update this file and deploy the
+// rules in the same release. See docs/SECURITY-DECISIONS.md.
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -1042,6 +1049,13 @@ service cloud.firestore {
         );
 
         match /participants/{participantId} {
+          // KNOWN EXPOSURE (tracked in docs/SECURITY-DECISIONS.md): participant
+          // documents carry student names and chest numbers, and they are still
+          // world-readable because the judge portal authenticates with nothing
+          // but a public judge document id in the URL (judge-portal.js reads
+          // judges/{judgeId} and then participants). Tightening this to
+          // isMeladInstituteAdmin()/isMeladLeaderSession() would break judging,
+          // so it needs the judge-session redesign first.
           allow get: if isValidId(participantId);
           allow list: if true;
           allow create, update: if isValidId(participantId)
@@ -1072,8 +1086,17 @@ service cloud.firestore {
       }
 
       match /results/{resultId} {
-        allow get: if isValidId(resultId);
-        allow list: if true;
+        // Draft/unpublished results must not be readable by the public.
+        // Public pages already query with where('status', '==', 'published')
+        // (public-results.js, public-results-hub.js, top-scorers.js), so this
+        // rule is satisfiable for them without leaking drafts; admins and
+        // authenticated leader sessions keep full access.
+        allow get, list: if isValidId(resultId)
+          && (
+            existing().status == 'published'
+            || isMeladInstituteAdmin(instituteId)
+            || isMeladLeaderSession(instituteId)
+          );
         allow create, update, delete: if isValidId(resultId) && isMeladInstituteAdmin(instituteId);
       }
 

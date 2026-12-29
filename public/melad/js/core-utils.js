@@ -33,6 +33,22 @@ export function safeUrl(rawUrl, fallback = '') {
     return fallback;
 }
 
+/**
+ * Absolute URL for a backend endpoint.
+ *
+ * `window.FMS_API_BASE_URL` (set in the page shell, or injected at deploy time)
+ * lets the static-hosted melad pages talk to an API on a different origin.
+ * When unset — the default, and the case for `tsx server.ts` — the original
+ * relative path is returned so same-origin deployments keep working.
+ */
+export function apiUrl(path) {
+    const normalized = String(path || '').startsWith('/') ? String(path) : `/${path || ''}`;
+    const base = typeof globalThis !== 'undefined' && typeof globalThis.FMS_API_BASE_URL === 'string'
+        ? globalThis.FMS_API_BASE_URL.replace(/\/+$/, '')
+        : '';
+    return `${base}${normalized}`;
+}
+
 export function safeJsonParse(raw, fallback = null) {
     if (typeof raw !== 'string' || !raw.trim()) return fallback;
     try {

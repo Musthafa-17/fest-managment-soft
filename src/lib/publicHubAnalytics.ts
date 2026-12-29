@@ -168,7 +168,7 @@ export function filterCascadingHubResults(
     : safeResults;
 
   // 3. Available genders in selected scope
-  const genderSet = new Set();
+  const genderSet = new Set<string>();
   byCategory.forEach((r) => {
     const g = normalizeHubGender(r?.gender || r?.genderCategory);
     if (isPrathibothsava && g === "Girls") return;
@@ -238,7 +238,15 @@ export function buildLiveDisplaySlides(
   { includeStageSlide = false } = {},
 ) {
   const safeCats = Array.isArray(categoryStandings) ? categoryStandings : [];
-  const slides = [
+  interface PublicHubSlide {
+    id: string;
+    type: string;
+    title: string;
+    categoryName: string | null;
+    categoryKey?: string;
+  }
+
+  const slides: PublicHubSlide[] = [
     {
       id: "championship",
       type: "championship",

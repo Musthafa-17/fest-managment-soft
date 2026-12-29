@@ -4,6 +4,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 import { getStorage } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-storage.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-functions.js";
 import { chunkOperations, slugifyFestName, escapeHTML, safeJsonParse, formatErrorMessage } from "./core-utils.js";
+import { installGlobalEscapeHTML } from "./escape-html.js";
 import { uiIcon } from "./icon-registry.js";
 import {
     OperationType,
@@ -27,8 +28,17 @@ const firebaseConfig = {
     measurementId: "G-VLL6M7Q7XF"
 };
 export const FIREBASE_DATABASE_ID = "ai-studio-festmanagmentsof-64333320-450c-4fbc-9144-95f8a47ebccb";
+// Configured through window.FMS_PRIMARY_ADMIN_EMAIL (page shell / deploy env).
+// Keep firestore.rules in sync: rules cannot read runtime config.
+const PRIMARY_ADMIN_EMAIL = (
+    (typeof globalThis !== 'undefined' && typeof globalThis.FMS_PRIMARY_ADMIN_EMAIL === 'string'
+        ? globalThis.FMS_PRIMARY_ADMIN_EMAIL
+        : '')
+    || 'festmanagementsoft@gmail.com'
+).trim().toLowerCase();
+
 export const BOOTSTRAP_SUPER_ADMIN_EMAILS = [
-    "festmanagementsoft@gmail.com"
+    PRIMARY_ADMIN_EMAIL
 ];
 
 export const app = initializeApp(firebaseConfig);
@@ -1373,7 +1383,7 @@ if (typeof document !== 'undefined') {
 }
 
 if (typeof window !== 'undefined') {
-    window.escapeHTML = escapeHTML;
+    installGlobalEscapeHTML();
     window.safeJsonParse = safeJsonParse;
     window.formatErrorMessage = formatErrorMessage;
     window.copyTextToClipboard = async function (text) {
