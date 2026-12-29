@@ -78,6 +78,31 @@ configuration, so rotating it is a coordinated rules + server + client release.
 
 ## Open items that need a decision
 
+### 0. Judging appears to be non-functional against the deployed rules (HIGH)
+
+`public/melad/js/judge-portal.js` authenticates with **no Firebase Auth session at
+all**: it reads `?token=instId_judgeId_suffix`, then `institutes/{instId}/judges/{judgeId}`
+(world-readable), and stores `standaloneJudgeId` in `sessionStorage`.
+
+But every write it performs is gated on an authenticated admin:
+
+* `results` — `allow create, update, delete: if isMeladInstituteAdmin(instituteId)`
+* `markEntries` — `allow create, update: if ... isMeladInstituteAdmin() || isMeladLeaderSession()`
+
+`judge-portal.js` writes marks with `runTransaction()` against
+`institutes/{id}/results/result_<programId>` (line ~524). With the rules above,
+those writes are **denied**, so a judge's save/submit silently fails. Check this
+against production before the next festival — either judging has been failing
+quietly, or the live rules differ from the repository.
+
+Fixing it properly is the same work as item 1: give judges a real session
+(`judgeSessions/{uid}` created from a valid judge id), add
+`isMeladJudgeSession(instituteId)`, and grant that role scoped writes.
+
+Until then, the judge portal's realtime results listener was narrowed to
+`where("status", "==", "published")` so it at least does not spam permission
+errors when the results rule denies drafts.
+
 ### 1. Participant documents are world-readable (HIGH)
 
 `firestore.rules`, `institutes/{id}/programs/{programId}/participants`:
