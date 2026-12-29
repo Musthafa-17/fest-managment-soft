@@ -195,19 +195,136 @@ export function batchAppendFragment(container, nodes = []) {
     container.appendChild(fragment);
 }
 
-export async function runConnectionCheck(db, getDocFromServerFn, docFn) {
+const PLACEHOLDER_PROJECT_IDS = new Set([
+    'remixed-project-id',
+    'your-project-id',
+    'replace-me'
+]);
+
+export function hasValidFirebaseConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    const projectId = typeof cfg.projectId === 'string' ? cfg.projectId.trim() : '';
+    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
+    const dbId = typeof cfg.firestoreDatabaseId === 'string' ? cfg.firestoreDatabaseId.trim() : '';
+    if (!projectId || PLACEHOLDER_PROJECT_IDS.has(projectId)) return false;
+    if (!apiKey || apiKey === 'YOUR_API_KEY') return false;
+    if (!dbId) return false;
+    return true;
+}
+
+export function isOfflineOrUnavailableError(error) {
+    if (!error || typeof error !== 'object') return false;
+    const code = typeof error.code === 'string' ? error.code.toLowerCase() : '';
+    if (code === 'unavailable') return true;
+    const message = typeof error.message === 'string' ? error.message.toLowerCase() : '';
+    return (
+        message.includes('the client is offline') ||
+        message.includes('could not reach cloud firestore backend') ||
+        message.includes('code=unavailable')
+    );
+}
+
+export function classifyFirestoreRestResponse(status, bodyText = '') {
+    if (status === 200) {
+        return { reachable: true, configInvalid: false };
+    }
+    const text = String(bodyText || '').toLowerCase();
+    if (status === 400) {
+        return { reachable: false, configInvalid: true };
+    }
+    if (status === 403) {
+        const isKeyOrProjectInvalid =
+            text.includes('api_key_invalid') ||
+            text.includes('api key not valid') ||
+            text.includes('invalid api key') ||
+            text.includes('api has not been used') ||
+            text.includes('project disabled') ||
+            text.includes('project has been deleted');
+        return isKeyOrProjectInvalid
+            ? { reachable: false, configInvalid: true }
+            : { reachable: true, configInvalid: false };
+    }
+    if (status === 404) {
+        const isMissingDocument =
+            /document\s+"[^"]*\/documents\/[^"]*"\s+not\s+found/.test(text) ||
+            text.includes('document not found');
+        if (isMissingDocument) {
+            return { reachable: true, configInvalid: false };
+        }
+        const isMissingDatabase =
+            text.includes('does not exist') ||
+            /database\s+\(?[^)]*\)?\s+not\s+found/.test(text);
+        const isMissingProject = /project\s+['"]?[a-z0-9-]+['"]?\s+(not found|does not exist)/.test(text);
+        return (isMissingDatabase || isMissingProject)
+            ? { reachable: false, configInvalid: true }
+            : { reachable: true, configInvalid: false };
+    }
+    return { reachable: false, configInvalid: false };
+}
+
+export async function verifyFirestoreRestReachability(firebaseConfig, fetchFn = (typeof fetch === 'function' ? fetch : null)) {
+    if (!hasValidFirebaseConfig(firebaseConfig)) {
+        return { reachable: false, configInvalid: true };
+    }
+    if (typeof fetchFn !== 'function') {
+        return { reachable: true, configInvalid: false };
+    }
+    const dbId = String(firebaseConfig.firestoreDatabaseId || '(default)');
+    const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseConfig.projectId)}/databases/${encodeURIComponent(dbId)}/documents/test/connection?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
     try {
-        if (!db || typeof getDocFromServerFn !== 'function' || typeof docFn !== 'function') {
-            return { ok: false, offline: false };
-        }
-        await getDocFromServerFn(docFn(db, 'test', 'connection'));
-        return { ok: true, offline: false };
-    } catch (error) {
-        const msg = String(error?.message || '').toLowerCase();
-        const isOffline = msg.includes('the client is offline');
-        if (isOffline) {
-            console.error('Please check your Firebase configuration.');
-        }
-        return { ok: false, offline: isOffline, error };
+        const resp = await fetchFn(url, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined
+        });
+        const text = resp.status === 200 ? '' : await resp.text().catch(() => '');
+        return classifyFirestoreRestResponse(resp.status, text);
+    } catch (_) {
+        return { reachable: false, configInvalid: false };
+    } finally {
+        if (timer) clearTimeout(timer);
     }
 }
+
+export async function runConnectionCheck(db, getDocFromServerFn, docFn, options = {}) {
+    const { firebaseConfig = null, fetchFn = (typeof fetch === 'function' ? fetch : null) } = options || {};
+    if (firebaseConfig && !hasValidFirebaseConfig(firebaseConfig)) {
+        console.error('Please check your Firebase configuration.');
+        return { ok: false, offline: true, configInvalid: true, reachable: false };
+    }
+
+    try {
+        if (!db || typeof getDocFromServerFn !== 'function' || typeof docFn !== 'function') {
+            return { ok: false, offline: false, configInvalid: false };
+        }
+        await getDocFromServerFn(docFn(db, 'test', 'connection'));
+        return { ok: true, offline: false, configInvalid: false, reachable: true };
+    } catch (error) {
+        const msg = String(error?.message || '').toLowerCase();
+        const isOffline = isOfflineOrUnavailableError(error) || msg.includes('the client is offline');
+        if (!isOffline) {
+            return { ok: false, offline: false, configInvalid: false, reachable: true, error };
+        }
+        if (!firebaseConfig) {
+            console.error('Please check your Firebase configuration.');
+            return { ok: false, offline: true, configInvalid: true, reachable: false, error };
+        }
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            return { ok: false, offline: true, configInvalid: false, reachable: false, error };
+        }
+        const restCheck = await verifyFirestoreRestReachability(firebaseConfig, fetchFn);
+        if (restCheck.configInvalid) {
+            console.error('Please check your Firebase configuration.');
+        }
+        return {
+            ok: false,
+            offline: true,
+            configInvalid: Boolean(restCheck.configInvalid),
+            reachable: Boolean(restCheck.reachable),
+            error
+        };
+    }
+}
+

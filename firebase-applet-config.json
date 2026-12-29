@@ -1,12 +1,12 @@
 {
-  "projectId": "vast-constant-l3x0l",
-  "appId": "1:650359281855:web:f156b24f35ced2bf238e0a",
-  "apiKey": "AIzaSyBJqlYB1yDgpINoPVjzEFVa34uZOWYmtgU",
-  "authDomain": "vast-constant-l3x0l.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-festmangementsou-47cfec16-a3d7-4e70-9c4f-75491f2bf1b5",
-  "storageBucket": "vast-constant-l3x0l.firebasestorage.app",
-  "messagingSenderId": "650359281855",
-  "measurementId": "",
-  "oAuthClientId": "650359281855-7tfoejlacvs7roma5dtcbsee7aesk3o0.apps.googleusercontent.com",
+  "projectId": "fest-management-engine",
+  "appId": "1:622757463858:web:dadbb3c78ed6a082f5f92b",
+  "apiKey": "AIzaSyDgVmtfXBH3uc0pBgje4_UeOQkQFFSWFzc",
+  "authDomain": "fest-management-engine.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "fest-management-engine.firebasestorage.app",
+  "messagingSenderId": "622757463858",
+  "measurementId": "G-VLL6M7Q7XF",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

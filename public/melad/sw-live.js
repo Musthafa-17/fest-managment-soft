@@ -1,4 +1,4 @@
-const CACHE_NAME = 'live-display-v4';
+const CACHE_NAME = 'live-display-v6';
 
 // Static assets to cache for Live Display PWA
 const STATIC_ASSETS = [

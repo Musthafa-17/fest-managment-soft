@@ -38,4 +38,4 @@ jobs:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FEST_MANAGEMENT_SOFT }}
 
       - name: Deploy to Firebase Hosting
-        run: npx --yes firebase-tools deploy --only hosting --project vast-constant-l3x0l --non-interactive
+        run: npx --yes firebase-tools deploy --only hosting --project fest-management-engine --non-interactive

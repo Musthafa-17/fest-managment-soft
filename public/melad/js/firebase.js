@@ -18,15 +18,15 @@ import {
 } from "./runtime-guard.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBJqlYB1yDgpINoPVjzEFVa34uZOWYmtgU",
-    authDomain: "vast-constant-l3x0l.firebaseapp.com",
-    projectId: "vast-constant-l3x0l",
-    storageBucket: "vast-constant-l3x0l.firebasestorage.app",
-    messagingSenderId: "650359281855",
-    appId: "1:650359281855:web:f156b24f35ced2bf238e0a",
-    measurementId: ""
+    apiKey: "AIzaSyDgVmtfXBH3uc0pBgje4_UeOQkQFFSWFzc",
+    authDomain: "fest-management-engine.firebaseapp.com",
+    projectId: "fest-management-engine",
+    storageBucket: "fest-management-engine.firebasestorage.app",
+    messagingSenderId: "622757463858",
+    appId: "1:622757463858:web:dadbb3c78ed6a082f5f92b",
+    measurementId: "G-VLL6M7Q7XF"
 };
-export const FIREBASE_DATABASE_ID = "ai-studio-festmangementsou-47cfec16-a3d7-4e70-9c4f-75491f2bf1b5";
+export const FIREBASE_DATABASE_ID = "(default)";
 export const BOOTSTRAP_SUPER_ADMIN_EMAILS = [
     "festmanagementsoft@gmail.com",
     "hidayathussibiyanmadarasayenmo@gmail.com",
@@ -46,23 +46,29 @@ export { httpsCallable };
 export { collection, getDocs, doc, writeBatch, setDoc, getDoc, getCountFromServer, serverTimestamp, query, where, addDoc };
 
 let dbInstance;
+const transportSettings = {
+    experimentalForceLongPolling: true,
+    experimentalLongPollingOptions: {
+        timeoutSeconds: 20
+    }
+};
 try {
     dbInstance = initializeFirestore(app, {
         localCache: persistentLocalCache({
             tabManager: persistentMultipleTabManager()
         }),
-        experimentalForceLongPolling: true
+        ...transportSettings
     }, FIREBASE_DATABASE_ID);
 } catch (e) {
     try {
         dbInstance = initializeFirestore(app, {
             localCache: persistentLocalCache(),
-            experimentalForceLongPolling: true
+            ...transportSettings
         }, FIREBASE_DATABASE_ID);
     } catch (e2) {
         dbInstance = initializeFirestore(app, {
             localCache: memoryLocalCache(),
-            experimentalForceLongPolling: true
+            ...transportSettings
         }, FIREBASE_DATABASE_ID);
     }
 }
@@ -76,12 +82,51 @@ export function handleFirestoreError(error, operationType = OperationType.GET, p
     return rawHandleFirestoreError(error, operationType, path, auth?.currentUser || null);
 }
 
-async function testConnection() {
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return;
-    await runConnectionCheck(db, getDocFromServer, doc);
+let onlineRetryBound = false;
+function scheduleOnlineConnectionRetry() {
+    if (typeof window === "undefined" || onlineRetryBound) return;
+    onlineRetryBound = true;
+    const onOnline = () => {
+        onlineRetryBound = false;
+        window.removeEventListener("online", onOnline);
+        void testConnection();
+    };
+    window.addEventListener("online", onOnline);
 }
+
+async function testConnection() {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        scheduleOnlineConnectionRetry();
+        return;
+    }
+    const result = await runConnectionCheck(db, getDocFromServer, doc, {
+        firebaseConfig: {
+            ...firebaseConfig,
+            firestoreDatabaseId: FIREBASE_DATABASE_ID
+        }
+    });
+    if (!result.ok && !result.configInvalid && !result.reachable) {
+        scheduleOnlineConnectionRetry();
+    }
+}
+
 if (typeof window !== "undefined") {
-    setTimeout(() => { void testConnection(); }, 1000);
+    const scheduleConnectionCheck = () => {
+        setTimeout(() => { void testConnection(); }, 1000);
+    };
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        const onVisible = () => {
+            if (document.visibilityState !== "hidden") {
+                document.removeEventListener("visibilitychange", onVisible);
+                scheduleConnectionCheck();
+            }
+        };
+        document.addEventListener("visibilitychange", onVisible);
+    } else if (typeof document !== "undefined" && document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", scheduleConnectionCheck, { once: true });
+    } else {
+        scheduleConnectionCheck();
+    }
 }
 
 export function normalizeCategoryName(name) {

@@ -134,6 +134,68 @@ test('runConnectionCheck reports offline config issues and createLogger stays si
     assert.equal(offRes.ok, false);
     assert.equal(offRes.offline, true);
     assert.match(logged, /Firebase configuration/i);
+
+    // When firebaseConfig is passed and REST confirms the DB exists (404 doc not found),
+    // transient SDK offline errors must NOT emit a false "Please check your Firebase configuration." error.
+    logged = '';
+    const validCfg = {
+      projectId: 'vast-constant-l3x0l',
+      apiKey: 'AIzaSyTestKey',
+      firestoreDatabaseId: 'ai-studio-db',
+    };
+    const transientSdkRes = await runConnectionCheck(
+      {},
+      async () => {
+        throw new Error('Failed to get document because the client is offline.');
+      },
+      () => 'ref',
+      {
+        firebaseConfig: validCfg,
+        fetchFn: async () => ({
+          status: 404,
+          text: async () => 'Document "projects/vast-constant-l3x0l/databases/ai-studio-db/documents/test/connection" not found.',
+        }),
+      },
+    );
+    assert.equal(transientSdkRes.ok, false);
+    assert.equal(transientSdkRes.configInvalid, false);
+    assert.equal(logged, '');
+
+    // When REST fails transiently after SDK offline error (e.g. network drop), do NOT report config error.
+    const netDropRes = await runConnectionCheck(
+      {},
+      async () => {
+        throw new Error('the client is offline');
+      },
+      () => 'ref',
+      {
+        firebaseConfig: validCfg,
+        fetchFn: async () => {
+          throw new Error('network down');
+        },
+      },
+    );
+    assert.equal(netDropRes.reachable, false);
+    assert.equal(netDropRes.configInvalid, false);
+    assert.equal(logged, '');
+
+    // When REST reports missing database after SDK offline error, report Firebase configuration error.
+    const badDbRes = await runConnectionCheck(
+      {},
+      async () => {
+        throw new Error('the client is offline');
+      },
+      () => 'ref',
+      {
+        firebaseConfig: validCfg,
+        fetchFn: async () => ({
+          status: 404,
+          text: async () => 'The database (missing) does not exist for project vast-constant-l3x0l.',
+        }),
+      },
+    );
+    assert.equal(badDbRes.configInvalid, true);
+    assert.match(logged, /Firebase configuration/i);
   } finally {
     console.error = prevErr;
   }

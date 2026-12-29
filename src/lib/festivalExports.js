@@ -20,8 +20,8 @@ import {
 } from "./pdfLayoutMath.ts";
 import { formatProgramNumber } from "./programNumbering.ts";
 
-export const FESTIVAL_DOMAIN = "https://vast-constant-l3x0l.web.app";
-export const FESTIVAL_HOST = "vast-constant-l3x0l.web.app";
+export const FESTIVAL_DOMAIN = "https://fest-management-engine.web.app";
+export const FESTIVAL_HOST = "fest-management-engine.web.app";
 
 let qrDepsPromise = null;
 function loadQrDeps() {
