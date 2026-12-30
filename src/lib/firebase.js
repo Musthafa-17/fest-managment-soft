@@ -9,6 +9,7 @@ import {
   getDocFromServer,
 } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
+import { PRIMARY_SUPER_ADMIN_EMAIL } from "./accessControl.ts";
 import {
   classifyFirestoreRestResponse,
   hasValidFirebaseConfig,
@@ -70,9 +71,7 @@ export {
   isPrimarySuperAdminUser,
 } from "./accessControl.ts";
 
-export const BOOTSTRAP_ADMIN_EMAILS = [
-  "festmanagementsoft@gmail.com",
-];
+export const BOOTSTRAP_ADMIN_EMAILS = [PRIMARY_SUPER_ADMIN_EMAIL];
 
 export const OperationType = {
   CREATE: "create",
@@ -83,27 +82,58 @@ export const OperationType = {
   WRITE: "write",
 };
 
+/**
+ * Error raised for Firestore failures.
+ *
+ * `message` is deliberately short and PII-free, because it is what ends up in
+ * toasts, error boundaries and third-party logs. The full diagnostic context
+ * (operation, path, auth shape) is kept on `details` and only printed to the
+ * console, with the email redacted.
+ */
+export class FirestoreOperationError extends Error {
+  constructor(message, { operationType, path, cause, details } = {}) {
+    super(message);
+    this.name = "FirestoreOperationError";
+    this.operationType = operationType ?? null;
+    this.path = path ?? null;
+    this.cause = cause;
+    this.details = details ?? null;
+  }
+}
+
 export function handleFirestoreError(error, operationType, path) {
   const user = auth.currentUser;
-  const errInfo = {
-    error: error instanceof Error ? error.message : String(error),
+  const rawMessage = error instanceof Error ? error.message : String(error ?? "");
+  const details = {
     operationType,
     path,
+    reason: rawMessage,
     authInfo: {
       userId: user?.uid ?? null,
-      email: user?.email ?? null,
       emailVerified: user?.emailVerified ?? null,
       isAnonymous: user?.isAnonymous ?? null,
       tenantId: user?.tenantId ?? null,
-      providerInfo:
-        user?.providerData?.map((provider) => ({
-          providerId: provider.providerId ?? null,
-          email: provider.email ?? null,
-        })) ?? [],
+      providerIds:
+        user?.providerData?.map((provider) => provider.providerId ?? null) ?? [],
     },
   };
-  console.error("Firestore Error:", JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
+
+  // Never surface the user's email/uid in a thrown, UI-facing message.
+  console.error(
+    `Firestore Error [${operationType || "unknown"}]`,
+    JSON.stringify({
+      ...details,
+      authInfo: {
+        ...details.authInfo,
+        email: user?.email ? "[redacted-email]" : null,
+      },
+    }),
+  );
+
+  throw new FirestoreOperationError(
+    `Could not complete the ${operationType || "database"} request. Please try again, or contact an administrator if it keeps failing.`,
+    { operationType, path, cause: error, details },
+  );
 }
 
 async function verifyFirestoreRestReachability() {

@@ -1,7 +1,8 @@
 {
   "firestore": {
     "database": "ai-studio-festmanagmentsof-64333320-450c-4fbc-9144-95f8a47ebccb",
-    "rules": "firestore.rules"
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
   },
   "hosting": {
     "public": "dist/melad",
@@ -11,25 +12,91 @@
       "**/node_modules/**"
     ],
     "redirects": [
-      { "source": "/pages/login.html", "destination": "/admin", "type": 302 },
-      { "source": "/pages/login", "destination": "/admin", "type": 302 },
-      { "source": "/login", "destination": "/admin", "type": 302 },
-      { "source": "/authorized-by-me/pages/admin", "destination": "/admin", "type": 302 },
-      { "source": "/admin/**", "destination": "/pages/admin-dashboard.html", "type": 302 },
-      { "source": "/super-admin", "destination": "/pages/super-admin.html", "type": 302 },
-      { "source": "/results", "destination": "/pages/public-results.html", "type": 302 },
-      { "source": "/schedule", "destination": "/pages/public-results-hub.html", "type": 302 },
-      { "source": "/announcements", "destination": "/pages/public-results-hub.html", "type": 302 },
-      { "source": "/live-display", "destination": "/pages/live-display.html", "type": 302 },
-      { "source": "/team-point-poster", "destination": "/pages/team-point-poster.html", "type": 302 },
-      { "source": "/certificate-studio", "destination": "/pages/certificate-generator.html", "type": 302 },
-      { "source": "/leader-portal", "destination": "/pages/leader-portal.html", "type": 302 },
-      { "source": "/judge-portal", "destination": "/pages/judge-portal.html", "type": 302 },
-      { "source": "/finance-access", "destination": "/pages/finance-access.html", "type": 302 }
+      {
+        "source": "/pages/login.html",
+        "destination": "/admin",
+        "type": 302
+      },
+      {
+        "source": "/pages/login",
+        "destination": "/admin",
+        "type": 302
+      },
+      {
+        "source": "/login",
+        "destination": "/admin",
+        "type": 302
+      },
+      {
+        "source": "/authorized-by-me/pages/admin",
+        "destination": "/admin",
+        "type": 302
+      },
+      {
+        "source": "/admin/**",
+        "destination": "/pages/admin-dashboard.html",
+        "type": 302
+      },
+      {
+        "source": "/super-admin",
+        "destination": "/pages/super-admin.html",
+        "type": 302
+      },
+      {
+        "source": "/results",
+        "destination": "/pages/public-results.html",
+        "type": 302
+      },
+      {
+        "source": "/schedule",
+        "destination": "/pages/public-results-hub.html",
+        "type": 302
+      },
+      {
+        "source": "/announcements",
+        "destination": "/pages/public-results-hub.html",
+        "type": 302
+      },
+      {
+        "source": "/live-display",
+        "destination": "/pages/live-display.html",
+        "type": 302
+      },
+      {
+        "source": "/team-point-poster",
+        "destination": "/pages/team-point-poster.html",
+        "type": 302
+      },
+      {
+        "source": "/certificate-studio",
+        "destination": "/pages/certificate-generator.html",
+        "type": 302
+      },
+      {
+        "source": "/leader-portal",
+        "destination": "/pages/leader-portal.html",
+        "type": 302
+      },
+      {
+        "source": "/judge-portal",
+        "destination": "/pages/judge-portal.html",
+        "type": 302
+      },
+      {
+        "source": "/finance-access",
+        "destination": "/pages/finance-access.html",
+        "type": 302
+      }
     ],
     "rewrites": [
-      { "source": "/admin", "destination": "/pages/admin-login.html" },
-      { "source": "/*", "destination": "/pages/public-results-hub.html" }
+      {
+        "source": "/admin",
+        "destination": "/pages/admin-login.html"
+      },
+      {
+        "source": "/*",
+        "destination": "/pages/public-results-hub.html"
+      }
     ],
     "headers": [
       {

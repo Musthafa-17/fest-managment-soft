@@ -10,6 +10,7 @@ import {
 import { LiquidGlassPanel } from "./LiquidGlass.jsx";
 import { ConfirmModal, EmptyState } from "./UiPrimitives.jsx";
 import { auth } from "../lib/firebase.js";
+import { API_IS_REMOTE, apiUrl } from "../lib/appConfig.js";
 
 const CATEGORY_LABELS = {
   all: "All Events",
@@ -55,7 +56,7 @@ export default function SecurityMonitorPanel({ compact = false, onSummaryChange 
     try {
       const token = await auth.currentUser?.getIdToken?.();
       if (!token) return;
-      const resp = await fetch("/api/security/events", {
+      const resp = await fetch(apiUrl("/api/security/events"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const payload = await resp.json().catch(() => ({}));
@@ -65,7 +66,11 @@ export default function SecurityMonitorPanel({ compact = false, onSummaryChange 
       setData(payload);
       onSummaryChange?.(payload);
     } catch (err) {
-      setErrorMsg(err?.message || "Unable to load security events.");
+      setErrorMsg(
+        err?.name === "SyntaxError"
+          ? "The security feed returned a non-JSON response. This usually means /api is not routed to the API server on this host (see README: API base URL)."
+          : err?.message || "Unable to load security events.",
+      );
     } finally {
       setLoading(false);
     }
@@ -83,7 +88,7 @@ export default function SecurityMonitorPanel({ compact = false, onSummaryChange 
     try {
       const token = await auth.currentUser?.getIdToken?.();
       if (!token) throw new Error("Admin session expired.");
-      const resp = await fetch("/api/security/clear", {
+      const resp = await fetch(apiUrl("/api/security/clear"), {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -126,9 +131,17 @@ export default function SecurityMonitorPanel({ compact = false, onSummaryChange 
             </h3>
             <p className="text-xs text-[var(--color-ink-soft)] truncate">
               {hasAlerts
-                ? `${data.totalBlocked} blocked attempt${data.totalBlocked === 1 ? "" : "s"} recorded · Last alert ${formatEventTime(data.lastAttackAt)}`
+                ? `${data.totalBlocked} blocked attempt${data.totalBlocked === 1 ? "" : "s"} recorded · Last alert ${formatEventTime(data.lastAttackAt)}${
+                    data.scope === "process" ? " · this server process only" : ""
+                  }`
                 : "No hostile probes, injection attempts, or rate-limit triggers detected."}
             </p>
+            {!API_IS_REMOTE && data.scope !== "process" && (
+              <p className="text-[11px] text-[var(--color-ink-soft)]">
+                Counters are per server process — they reset on deploy and are not
+                shared between instances.
+              </p>
+            )}
           </div>
         </div>
 

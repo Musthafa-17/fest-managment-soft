@@ -1,0 +1,399 @@
+/* ═══════════════════════════════════════════════════════════════
+   Stage & Ledger — De-Congested Architectural UI Layer
+   Flat single-elevation daylight surfaces, calm spacing, zero
+   stacked navigation clutter, strict tabular numerals, full
+   light/dark parity.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+    --sidebar-width: 244px;
+    --geo-canvas: #F7F9F8;
+    --geo-surface: #FFFFFF;
+    --geo-surface-alt: #F1F5F3;
+    --geo-border: #E2E8E5;
+    --geo-border-strong: #C9D5CF;
+    --geo-ink: #0F1A15;
+    --geo-ink-muted: #506158;
+    --geo-ink-soft: #6F8077;
+    --geo-shadow-sm: 0 1px 2px rgba(15, 26, 21, 0.04);
+    --geo-shadow-md: 0 6px 18px rgba(15, 26, 21, 0.06);
+}
+
+html.dark,
+html.dark-polarity {
+    --geo-canvas: #0B100E;
+    --geo-surface: #111815;
+    --geo-surface-alt: #17211C;
+    --geo-border: #222F29;
+    --geo-border-strong: #32453C;
+    --geo-ink: #EFF5F2;
+    --geo-ink-muted: #98ABA1;
+    --geo-ink-soft: #6D8277;
+}
+
+/* Remove distracting floating chrome on data dashboards */
+body.dashboard-body::before {
+    background: none !important;
+    display: none !important;
+}
+
+.geo-speed-bar,
+.geo-floating-dock,
+.geo-dual-rail,
+.topbar-center-dock,
+#geoTopSwipeHandle {
+    display: none !important;
+}
+
+/* Hide workspace tab bar unless user has at least 2 active tabs */
+.workspace-tab-bar:empty {
+    display: none !important;
+}
+
+/* Spacious calm Sidebar */
+body.dashboard-body .sidebar {
+    width: var(--sidebar-width);
+    background: var(--geo-surface);
+    border-right: 1px solid var(--geo-border);
+    box-shadow: none;
+    padding: 0;
+}
+
+body.dashboard-body .sidebar-brand {
+    height: 64px;
+    padding: 0 1rem 0 1.2rem;
+    border-bottom: 1px solid var(--geo-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+body.dashboard-body .sidebar-nav {
+    padding: 0.9rem 0.75rem 1.5rem;
+    gap: 0.15rem;
+}
+
+body.dashboard-body .sidebar-section-label {
+    font-family: var(--geo-font-body);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--geo-ink-soft);
+    padding: 0.9rem 0.75rem 0.35rem;
+    margin: 0;
+}
+
+body.dashboard-body .sidebar-section-label:first-child {
+    padding-top: 0.25rem;
+}
+
+body.dashboard-body .sidebar .nav-item {
+    min-height: 40px;
+    padding: 0.45rem 0.75rem;
+    border-radius: 10px;
+    gap: 0.68rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--geo-ink-muted);
+    border: 1px solid transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+    box-shadow: none;
+}
+
+body.dashboard-body .sidebar .nav-item .icon {
+    opacity: 0.82;
+    flex-shrink: 0;
+}
+
+body.dashboard-body .sidebar .nav-item:hover {
+    background: var(--geo-surface-alt);
+    color: var(--geo-ink);
+}
+
+body.dashboard-body .sidebar .nav-item.active {
+    background: var(--geo-accent-soft);
+    color: var(--geo-accent-ink);
+    font-weight: 600;
+    border-color: rgba(var(--geo-accent-rgb), 0.18);
+    box-shadow: none;
+}
+
+body.dashboard-body .sidebar .nav-item.active .icon {
+    opacity: 1;
+    color: var(--geo-accent);
+}
+
+/* Main workspace shell — single crisp topbar & generous breathing room */
+body.dashboard-body .main-content {
+    margin-left: var(--sidebar-width);
+    background: var(--geo-canvas);
+    min-height: 100vh;
+}
+
+html.sidebar-pre-collapsed body.dashboard-body .main-content,
+body.dashboard-body.sidebar-collapsed .main-content {
+    margin-left: var(--sidebar-collapsed-width, 68px);
+}
+
+body.dashboard-body header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: 64px;
+    min-height: 64px;
+    margin: 0 !important;
+    padding: 0 clamp(1.25rem, 2.5vw, 2rem) !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid var(--geo-border) !important;
+    background: var(--geo-surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: nowrap;
+}
+
+body.dashboard-body header.topbar .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    flex: 1;
+}
+
+body.dashboard-body header.topbar .page-title {
+    margin: 0;
+    font-size: clamp(1.08rem, 1.4vw, 1.28rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--geo-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.dashboard-body header.topbar .topbar-right-controls,
+body.dashboard-body header.topbar .topbar-right-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+body.dashboard-body header.topbar .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+body.dashboard-body header.topbar .topbar-actions:empty {
+    display: none;
+}
+
+body.dashboard-body .cmd-trigger-btn {
+    min-height: 36px;
+    padding: 0 0.7rem;
+    border-radius: 9px;
+    border: 1px solid var(--geo-border);
+    background: var(--geo-surface-alt);
+    color: var(--geo-ink-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+body.dashboard-body .cmd-trigger-btn:hover {
+    border-color: var(--geo-border-strong);
+    color: var(--geo-ink);
+    background: var(--geo-surface);
+}
+
+body.dashboard-body .cmd-trigger-kbd {
+    font-family: var(--geo-font-mono);
+    font-size: 0.68rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 5px;
+    border: 1px solid var(--geo-border);
+    background: var(--geo-surface);
+    color: var(--geo-ink-soft);
+}
+
+body.dashboard-body .theme-toggle-btn {
+    min-height: 36px;
+    padding: 0 0.65rem;
+    border-radius: 9px;
+    border: 1px solid var(--geo-border);
+    background: var(--geo-surface);
+    color: var(--geo-ink-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+body.dashboard-body .theme-toggle-btn:hover {
+    border-color: var(--geo-border-strong);
+    color: var(--geo-ink);
+}
+
+/* Spacious, flat, single-elevation content area */
+body.dashboard-body .content-area {
+    padding: clamp(1.35rem, 2.5vw, 2.15rem) clamp(1.25rem, 2.5vw, 2.25rem) 4rem !important;
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+body.dashboard-body .card,
+body.dashboard-body .stat-card,
+body.dashboard-body .bento-stat-tile,
+body.dashboard-body .institutes-toolbar-card,
+body.dashboard-body .institutes-table-card,
+body.dashboard-body .chart-card,
+body.dashboard-body .panel-card {
+    background: var(--geo-surface);
+    border: 1px solid var(--geo-border);
+    border-radius: 14px;
+    box-shadow: var(--geo-shadow-sm);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.dashboard-body .institutes-toolbar-card {
+    padding: 1rem 1.15rem;
+    margin-bottom: 1.15rem;
+}
+
+body.dashboard-body .bento-telemetry-shell {
+    gap: 1.15rem;
+    margin-bottom: 1.35rem;
+}
+
+body.dashboard-body .bento-mini-grid {
+    gap: 1rem;
+}
+
+body.dashboard-body .bento-stat-tile {
+    padding: 1.15rem 1.25rem;
+}
+
+body.dashboard-body .bento-tile-value,
+body.dashboard-body .stat-value,
+body.dashboard-body .dash-editorial-metric {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Clean airy data tables */
+body.dashboard-body .premium-table th,
+body.dashboard-body table th {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--geo-ink-soft);
+    background: var(--geo-surface-alt);
+    border-bottom: 1px solid var(--geo-border);
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+}
+
+body.dashboard-body .premium-table td,
+body.dashboard-body table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--geo-border);
+    font-size: 0.875rem;
+    color: var(--geo-ink);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+}
+
+body.dashboard-body .premium-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body.dashboard-body .premium-table tbody tr:hover td {
+    background: var(--geo-surface-alt);
+}
+
+/* Impersonation banner sits neatly inside the spacious layout */
+body.dashboard-body #impersonationBanner {
+    margin: 1rem clamp(1.25rem, 2.5vw, 2.25rem) 0 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+}
+
+/* Quiet shared footer for public scoreboard pages */
+.quiet-site-footer {
+    max-width: 1180px;
+    margin: 3rem auto 0;
+    padding: 1.5rem clamp(1rem, 3vw, 1.5rem) 5.25rem;
+    border-top: 1px solid var(--geo-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.8125rem;
+    color: var(--geo-ink-soft);
+}
+
+.quiet-site-footer-links {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+}
+
+.quiet-site-footer a {
+    color: var(--geo-ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.quiet-site-footer a:hover {
+    color: var(--geo-ink);
+}
+
+/* Crisp mobile/tablet overrides */
+@media (max-width: 1024px) {
+    body.dashboard-body .main-content {
+        margin-left: 0 !important;
+    }
+    body.dashboard-body header.topbar {
+        padding: 0 0.9rem !important;
+        height: 58px;
+        min-height: 58px;
+    }
+    body.dashboard-body .cmd-trigger-label,
+    body.dashboard-body .cmd-trigger-kbd {
+        display: none;
+    }
+    body.dashboard-body .theme-toggle-btn [data-theme-label] {
+        display: none;
+    }
+    body.dashboard-body .content-area {
+        padding: 1rem 0.9rem 5.5rem !important;
+    }
+    body.dashboard-body .bottom-nav {
+        background: var(--geo-surface);
+        border-top: 1px solid var(--geo-border);
+        box-shadow: 0 -2px 12px rgba(15, 26, 21, 0.05);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (min-width: 769px) {
+    .quiet-site-footer {
+        padding-bottom: 2.25rem;
+    }
+}

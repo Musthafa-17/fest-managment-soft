@@ -205,105 +205,11 @@ function refreshQuickChips() {
 
 function injectAdminSpeedChrome() {
     if (document.body.classList.contains('standalone-mode')) return;
-    const topbar = document.querySelector('.main-content .topbar');
-    if (!topbar || document.getElementById('geoSpeedBar')) return;
 
-    const speedBar = document.createElement('div');
-    speedBar.id = 'geoSpeedBar';
-    speedBar.className = 'geo-speed-bar';
-    speedBar.setAttribute('aria-label', 'Workspace speed controls');
-    speedBar.innerHTML = `
-        <div class="geo-speed-group">
-            <div class="geo-mode-switcher" role="group" aria-label="Desktop workspace mode">
-                <button type="button" class="geo-mode-btn" data-ws-mode="split" title="Split Master-Detail (Alt+1)">Split</button>
-                <button type="button" class="geo-mode-btn" data-ws-mode="tabs" title="Multi-Tab Workspace (Alt+2)">Tabs</button>
-                <button type="button" class="geo-mode-btn" data-ws-mode="focus" title="Focus Canvas with Floating Dock (Alt+3)">Focus</button>
-                <button type="button" class="geo-mode-btn" data-ws-mode="dual" title="Dual Panel with Quick Rail (Alt+4)">Dual</button>
-            </div>
-            <button type="button" class="geo-chip-btn" id="geoFavToggleBtn" title="Pin current view">${ICON_STAR}<span>Pin</span></button>
-            <div class="geo-speed-group" id="geoQuickStrip"></div>
-        </div>
-        <div class="geo-speed-group">
-            <button type="button" class="geo-chip-btn" id="geoNextQueueBtn" title="Jump to next unscored program">${ICON_QUEUE}<span>Next Unscored</span></button>
-            <button type="button" class="geo-chip-btn" id="geoShortcutsBtn" title="Keyboard shortcuts (?)">${ICON_KEYS}<span>Keys</span></button>
-        </div>
-    `;
-    topbar.insertAdjacentElement('afterend', speedBar);
-    window.uiEngine?.syncTopSwipeHandle?.();
+    // Keep workspace in clean standard split layout without stacked extra toolbars
+    applyWorkspaceMode('split', { animate: false });
 
-    const dock = document.createElement('nav');
-    dock.className = 'geo-floating-dock';
-    dock.setAttribute('aria-label', 'Focus mode quick dock');
-    dock.innerHTML = `
-        <button type="button" class="geo-chip-btn" data-dock-view="dashboard">Home</button>
-        <button type="button" class="geo-chip-btn" data-dock-view="students">Students</button>
-        <button type="button" class="geo-chip-btn" data-dock-view="programs">Programs</button>
-        <button type="button" class="geo-chip-btn" data-dock-view="mark-entry">Marks</button>
-        <button type="button" class="geo-chip-btn" data-dock-view="results">Results</button>
-        <button type="button" class="geo-chip-btn active" id="geoDockNextBtn">${ICON_QUEUE}<span>Next</span></button>
-        <button type="button" class="geo-chip-btn" id="geoDockExitBtn">Exit Focus</button>
-    `;
-    document.body.appendChild(dock);
-
-    const rail = document.createElement('aside');
-    rail.className = 'geo-dual-rail';
-    rail.setAttribute('aria-label', 'Quick-action sidebar');
-    rail.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-            <span style="font-family:var(--geo-font-mono);font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--geo-ink-soft);font-weight:600;">Quick Rail</span>
-            <button type="button" class="geo-chip-btn" id="geoDualCloseBtn" style="min-height:26px;padding:0 0.5rem;font-size:0.72rem;">Hide</button>
-        </div>
-        <button type="button" class="geo-chip-btn active" id="geoDualCmdBtn" style="width:100%;justify-content:space-between;">
-            <span>Quick Jump</span>
-            <kbd class="geo-kbd">Ctrl+K</kbd>
-        </button>
-        <div style="display:flex;flex-direction:column;gap:0.4rem;">
-            <span style="font-family:var(--geo-font-mono);font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--geo-ink-soft);">Fast Actions</span>
-            <button type="button" class="geo-chip-btn" data-dock-view="mark-entry" style="width:100%;justify-content:flex-start;">Enter Marks</button>
-            <button type="button" class="geo-chip-btn" data-dock-view="results" style="width:100%;justify-content:flex-start;">Publish Results</button>
-            <button type="button" class="geo-chip-btn" data-dock-view="announcements" style="width:100%;justify-content:flex-start;">Post Notice</button>
-            <button type="button" class="geo-chip-btn" data-dock-view="exports" style="width:100%;justify-content:flex-start;">Certificates</button>
-            <button type="button" class="geo-chip-btn" id="geoDualNextBtn" style="width:100%;justify-content:space-between;">
-                <span>Next Unscored</span>${ICON_QUEUE}
-            </button>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:0.4rem;">
-            <span style="font-family:var(--geo-font-mono);font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--geo-ink-soft);">Pinned &amp; Recent</span>
-            <div id="geoDualQuickList" style="display:flex;flex-direction:column;gap:0.35rem;"></div>
-        </div>
-        <div style="margin-top:auto;padding-top:0.75rem;border-top:1px solid var(--geo-border);display:flex;flex-direction:column;gap:0.4rem;">
-            <button type="button" class="geo-chip-btn" id="geoDualKeysBtn" style="width:100%;justify-content:space-between;">
-                <span>Shortcuts Guide</span><kbd class="geo-kbd">?</kbd>
-            </button>
-        </div>
-    `;
-    document.body.appendChild(rail);
-
-    speedBar.querySelectorAll('[data-ws-mode]').forEach(btn => {
-        btn.addEventListener('click', () => applyWorkspaceMode(btn.getAttribute('data-ws-mode'), { animate: true }));
-    });
-    document.getElementById('geoFavToggleBtn')?.addEventListener('click', () => {
-        const view = getActiveView();
-        toggleFavoriteItem({ id: view, label: VIEW_LABELS[view] || view, section: view });
-        refreshQuickChips();
-        const pinned = getFavoriteItems().some(f => f.id === view);
-        showActionToast(pinned ? `Pinned ${VIEW_LABELS[view] || view}` : `Unpinned ${VIEW_LABELS[view] || view}`, { durationMs: 2000 });
-    });
-    document.getElementById('geoNextQueueBtn')?.addEventListener('click', jumpToNextUnscored);
-    document.getElementById('geoDockNextBtn')?.addEventListener('click', jumpToNextUnscored);
-    document.getElementById('geoDualNextBtn')?.addEventListener('click', jumpToNextUnscored);
-    document.getElementById('geoShortcutsBtn')?.addEventListener('click', openShortcutsInspector);
-    document.getElementById('geoDualKeysBtn')?.addEventListener('click', openShortcutsInspector);
-    document.getElementById('geoDockExitBtn')?.addEventListener('click', () => applyWorkspaceMode('split', { animate: true }));
-    document.getElementById('geoDualCloseBtn')?.addEventListener('click', () => applyWorkspaceMode('split', { animate: true }));
-    document.getElementById('geoDualCmdBtn')?.addEventListener('click', () => {
-        document.getElementById('btnOpenCmdPalette')?.click();
-    });
-    document.querySelectorAll('[data-dock-view]').forEach(btn => {
-        btn.addEventListener('click', () => jumpToView(btn.getAttribute('data-dock-view')));
-    });
-
-    // Track navigation changes to keep Recents fresh automatically
+    // Track navigation changes to keep Recents fresh automatically for number-key jumps
     document.querySelectorAll('.sidebar .nav-item[data-view], .bottom-nav-item[data-view], .drawer-item[data-view]').forEach(link => {
         link.addEventListener('click', () => {
             const v = link.getAttribute('data-view');
@@ -325,14 +231,6 @@ function injectAdminSpeedChrome() {
         const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable;
         if (typing) return;
 
-        if (e.altKey && !e.ctrlKey && !e.metaKey) {
-            if (e.key === '1') { e.preventDefault(); applyWorkspaceMode('split', { animate: true }); }
-            else if (e.key === '2') { e.preventDefault(); applyWorkspaceMode('tabs', { animate: true }); }
-            else if (e.key === '3') { e.preventDefault(); applyWorkspaceMode('focus', { animate: true }); }
-            else if (e.key === '4') { e.preventDefault(); applyWorkspaceMode('dual', { animate: true }); }
-            return;
-        }
-
         if (!e.ctrlKey && !e.metaKey && !e.altKey) {
             if (e.key === '?') {
                 e.preventDefault();
@@ -350,7 +248,6 @@ function injectAdminSpeedChrome() {
         }
     });
 
-    applyWorkspaceMode(getWorkspaceMode(), { animate: false });
     const initial = getActiveView();
     recordRecentItem({ id: initial, label: VIEW_LABELS[initial] || initial, section: initial });
     refreshQuickChips();

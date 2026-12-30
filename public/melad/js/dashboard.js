@@ -1,4 +1,5 @@
 import { auth, db, updateDashboardMetadata, getCachedTeams, getCachedCategories, getCachedPrograms, getCachedStudentsMap, setCachedStudents, createLogger } from './firebase.js';
+import { installGlobalEscapeHTML } from './escape-html.js';
 const log = createLogger('dashboard');
 import { getUserProfile, validateInstituteAccess, logoutUser, safeSessionClear } from './auth.js';
 import { uiIcon } from './icon-registry.js';
@@ -913,18 +914,9 @@ window.showToast = function (message, type = 'success') {
     }, 4000);
 };
 
-window.escapeHTML = function (str) {
-    if (!str) return '';
-    return str.toString().replace(/[&<>'"]/g,
-        tag => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            "'": '&#39;',
-            '"': '&quot;'
-        }[tag] || tag)
-    );
-};
+// escapeHTML is defined once in core-utils.js and published globally below.
+// Do not re-implement it here (this used to be one of four divergent copies).
+installGlobalEscapeHTML();
 
 // ─────────────────────────────────────────────
 // Dashboard Overview Logic (Upgraded Real-time Analytics System)

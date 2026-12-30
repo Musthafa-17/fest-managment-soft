@@ -24,6 +24,7 @@ import {
   OperationType,
   sanitizeId,
 } from "./firebase.js";
+import { apiUrl } from "./appConfig.js";
 import {
   enforceClientActionQuota,
   guardPayloadObject,
@@ -3241,7 +3242,7 @@ export async function notifyPrimaryAdminByEmail({
     throw new Error("Strict policy: Please sign in with a verified Google account first.");
   }
   const idToken = await user.getIdToken();
-  const resp = await fetch("/api/admin-requests/notify", {
+  const resp = await fetch(apiUrl("/api/admin-requests/notify"), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${idToken}`,

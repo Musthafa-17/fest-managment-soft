@@ -1,6 +1,7 @@
 import { db, computeDenseRanking, getCachedStudentsMap, getCachedPointsConfig, DEFAULT_POINTS, getGradeAndPoints, getGradePointsForGrade, isValidManualGrade, resolveEffectiveGrade, aggregateManualGrades, calculateResultData, resolveProgramScoringType } from './firebase.js';
+import { installGlobalEscapeHTML } from './escape-html.js';
 import {
-    collection, doc, getDoc, getDocs, setDoc, onSnapshot, serverTimestamp, writeBatch, runTransaction
+    collection, doc, getDoc, getDocs, setDoc, onSnapshot, serverTimestamp, writeBatch, runTransaction, query, where
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
 
 // Point Systems & Grading Mapping
@@ -33,15 +34,9 @@ window.showToast = function (message, type = 'success') {
     }, 3000);
 };
 
-window.escapeHTML = function (str) {
-    if (!str) return '';
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-};
+// escapeHTML is defined once in core-utils.js and published globally below.
+// Do not re-implement it here (this used to be one of four divergent copies).
+installGlobalEscapeHTML();
 
 // Initialize Portal on Load
 document.addEventListener('DOMContentLoaded', async () => {
@@ -119,8 +114,12 @@ function renderError(title, msg) {
 
 function setupRealtimeSync() {
     const resultsRef = collection(db, "institutes", currentInstituteId, "results");
-    
-    unsubscribeResultsListener = onSnapshot(resultsRef, async (snapshot) => {
+    // Only published results are readable without an admin session (see the
+    // institutes/**/results rule), and Firestore rules are not filters, so the
+    // constraint has to be in the query itself.
+    const publishedResultsRef = query(resultsRef, where("status", "==", "published"));
+
+    unsubscribeResultsListener = onSnapshot(publishedResultsRef, async (snapshot) => {
         resultsMap.clear();
         snapshot.docs.forEach(d => {
             resultsMap.set(d.data().programId || d.id.replace('result_', ''), { id: d.id, ...d.data() });

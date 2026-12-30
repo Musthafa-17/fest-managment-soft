@@ -1,7 +1,7 @@
 import { db, computeDenseRanking, getCachedCategories, getNormalizedCategoryFilterOptions, resolveProgramScoringType } from './firebase.js';
 import { uiIcon } from './icon-registry.js';
 import {
-    collection, doc, getDoc, getDocs, onSnapshot, setDoc
+    collection, doc, getDoc, getDocs, onSnapshot, setDoc, query, where
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
 import { normalizeClasses } from './categories.js';
 
@@ -298,7 +298,12 @@ function subscribeResultsLive() {
     const instId = window.currentInstituteId;
     const resultsRef = collection(db, "institutes", instId, "results");
 
-    unsubscribeResults = onSnapshot(resultsRef, (snapshot) => {
+    // The `status == 'published'` filter must live in the QUERY, not just in the
+    // client-side filter below: Firestore rules are not filters, and the results
+    // rule only allows reading published documents for non-admins.
+    const publishedRef = query(resultsRef, where("status", "==", "published"));
+
+    unsubscribeResults = onSnapshot(publishedRef, (snapshot) => {
         const publishedResults = snapshot.docs
             .map(d => ({ id: d.id, ...d.data() }))
             .filter(r => r.status === 'published');

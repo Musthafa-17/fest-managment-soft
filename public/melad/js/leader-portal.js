@@ -1,4 +1,5 @@
 import { auth, db, classifyProgram, resolveEffectiveParticipationLimits, checkStudentParticipationEligibility, normalizeCategoryName, invalidateStudentsCache } from './firebase.js';
+import { installGlobalEscapeHTML } from './escape-html.js';
 import {
     signInAnonymously,
     onAuthStateChanged
@@ -37,18 +38,9 @@ function normalizeText(s) {
     return (s || '').toString().trim().toLowerCase();
 }
 
-window.escapeHTML = function (str) {
-    if (!str) return '';
-    return str.toString().replace(/[&<>'"]/g,
-        tag => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            "'": '&#39;',
-            '"': '&quot;'
-        }[tag] || tag)
-    );
-};
+// escapeHTML is defined once in core-utils.js and published globally below.
+// Do not re-implement it here (this used to be one of four divergent copies).
+installGlobalEscapeHTML();
 
 // UI Toast (XSS-safe)
 window.showToast = function (message, type = 'success') {

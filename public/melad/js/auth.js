@@ -7,7 +7,7 @@ import {
 import {
     doc, getDoc, setDoc, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
-import { hasFestAccess, normalizeRole } from './core-utils.js';
+import { apiUrl, hasFestAccess, normalizeRole } from './core-utils.js';
 
 let pendingUnsubUsers = null;
 let pendingUnsubTeacher = null;
@@ -272,7 +272,7 @@ async function submitAutomaticAccessRequest(user) {
     if (shouldNotifyServer) {
         try {
             const idToken = await user.getIdToken();
-            fetch('/api/admin-requests/notify', {
+            fetch(apiUrl('/api/admin-requests/notify'), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

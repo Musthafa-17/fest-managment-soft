@@ -1,17 +1,14 @@
-export const loadPublicResults = () => import("../pages/PublicResultsPage.jsx");
-export const loadPublicSchedule = () => import("../pages/PublicSchedulePage.jsx");
-export const loadPublicAnnouncements = () =>
-  import("../pages/PublicAnnouncementsPage.jsx");
+export const loadResultsPage = () => import("../pages/PublicResultsPage.jsx");
+export const loadSchedulePage = () => import("../pages/PublicSchedulePage.jsx");
+export const loadNoticesPage = () => import("../pages/PublicAnnouncementsPage.jsx");
 
-export function prefetchPublicRoute(path) {
-  if (path === "/results") return loadPublicResults().catch(() => {});
-  if (path === "/schedule") return loadPublicSchedule().catch(() => {});
-  if (path === "/announcements") return loadPublicAnnouncements().catch(() => {});
-  return Promise.resolve();
-}
-
+/** Warm the public routes after first paint so navigation feels instant. */
 export function prefetchAllPublicRoutes() {
-  loadPublicResults().catch(() => {});
-  loadPublicSchedule().catch(() => {});
-  loadPublicAnnouncements().catch(() => {});
+  const warm = () => {
+    loadResultsPage().catch(() => {});
+    loadSchedulePage().catch(() => {});
+    loadNoticesPage().catch(() => {});
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(warm, { timeout: 2500 });
+  else setTimeout(warm, 1200);
 }

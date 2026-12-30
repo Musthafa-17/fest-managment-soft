@@ -40,6 +40,7 @@ import {
 } from "../../lib/adminNavigation.ts";
 import { useAuth } from "../../lib/authContext.jsx";
 import { auth } from "../../lib/firebase.js";
+import { apiUrl } from "../../lib/appConfig.js";
 import {
   FESTIVAL_EDITIONS,
   subscribeAdminRequests,
@@ -181,7 +182,7 @@ function PortalLayoutShell() {
       try {
         const token = await auth.currentUser?.getIdToken?.();
         if (!token) return;
-        const resp = await fetch("/api/security/events", {
+        const resp = await fetch(apiUrl("/api/security/events"), {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!resp.ok) return;

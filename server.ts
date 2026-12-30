@@ -4,6 +4,10 @@ import express, { type NextFunction, type Request, type Response } from "express
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+// Deterministic scoring audit. Lives in src/lib so it can be unit tested, and it
+// delegates to the shared scoring engine so the audit can never disagree with
+// the real leaderboard (see src/lib/auditScoring.ts / src/lib/scoringEngine.js).
+import { computeDeterministicAudit } from "./src/lib/auditScoring.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -29,10 +33,16 @@ const FIREBASE_CFG: FirebaseClientConfig = (() => {
   }
 })();
 
-const PRIMARY_ADMIN_EMAIL = "festmanagementsoft@gmail.com";
-const BOOTSTRAP_ADMIN_EMAILS = new Set([
-  "festmanagementsoft@gmail.com",
-]);
+// Configurable bootstrap admin. The default keeps current behaviour; deploy it as
+// PRIMARY_ADMIN_EMAIL to rotate without touching code. NOTE: firestore.rules
+// cannot read env vars, so the same address must be updated there too.
+const DEFAULT_PRIMARY_ADMIN_EMAIL = "festmanagementsoft@gmail.com";
+const PRIMARY_ADMIN_EMAIL = (
+  process.env.PRIMARY_ADMIN_EMAIL || DEFAULT_PRIMARY_ADMIN_EMAIL
+)
+  .trim()
+  .toLowerCase();
+const BOOTSTRAP_ADMIN_EMAILS = new Set([PRIMARY_ADMIN_EMAIL]);
 
 let cachedCerts: { certs: Record<string, string>; expiresAt: number } = {
   certs: {},
@@ -286,6 +296,7 @@ interface SecurityEvent {
   statusCode: number;
 }
 
+const processStartedAt = new Date().toISOString();
 const MAX_SECURITY_EVENTS = 150;
 const securityEvents: SecurityEvent[] = [];
 const securityCounts: Record<SecurityCategory, number> = {
@@ -374,8 +385,13 @@ const BLOCKED_PROBE_PATHS = [
   "/server-status",
   "/etc/passwd",
 ];
+// Signature used for *payload values* (body/query content). Path traversal is
+// intentionally NOT part of this list: "../" inside a free-text admin note is
+// legitimate, and traversal is enforced separately on the request path below.
 const ATTACK_SIGNATURE_RE =
-  /(<\s*script\b|javascript:|vbscript:|on(?:error|load|click|mouseover)\s*=|\bunion\s+all?\s+select\b|\bdrop\s+table\b|__proto__|constructor\.prototype|\.\.\/|\.\.\\|%00)/i;
+  /(<\s*script\b|javascript:|vbscript:|on(?:error|load|click|mouseover)\s*=|\bunion\s+all?\s+select\b|\bdrop\s+table\b|__proto__|constructor\.prototype)/i;
+// Only ever applied to the URL path.
+const PATH_TRAVERSAL_RE = /\.\.[/\\]/;
 
 interface RateBucket {
   count: number;
@@ -383,12 +399,17 @@ interface RateBucket {
 }
 const ipRateBuckets = new Map<string, RateBucket>();
 
+/**
+ * Resolves the client address for rate limiting and telemetry.
+ *
+ * Uses Express' `req.ip`, which honours `trust proxy` and therefore takes the
+ * *right-most* untrusted hop. Reading `x-forwarded-for[0]` directly (the old
+ * behaviour) trusts a header the client controls, which let anyone bypass the
+ * rate limiter by sending a fresh fake IP per request.
+ */
 function getClientIp(req: Request): string {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string" && fwd.trim()) {
-    return fwd.split(",")[0].trim().slice(0, 64);
-  }
-  return (req.ip || req.socket.remoteAddress || "unknown").slice(0, 64);
+  const resolved = req.ip || req.socket?.remoteAddress || "unknown";
+  return String(resolved).replace(/^::ffff:/, "").slice(0, 64);
 }
 
 function checkRateLimit(
@@ -431,7 +452,6 @@ function hasMaliciousPayload(value: unknown, depth = 0): boolean {
         k === "__proto__" ||
         k === "constructor" ||
         k === "prototype" ||
-        k.startsWith("$") ||
         ATTACK_SIGNATURE_RE.test(k)
       ) {
         return true;
@@ -467,7 +487,11 @@ function firewallHeadersMiddleware(
     "Content-Security-Policy",
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://accounts.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
+      // 'unsafe-inline' is required by the inline theme bootstrap in index.html
+      // and the melad page templates. 'unsafe-eval' was removed: no first-party
+      // code uses eval/new Function, and vendored libs (html2pdf, html2canvas,
+      // chart.js, xlsx, jsPDF) do not need it.
+      "script-src 'self' 'unsafe-inline' https://apis.google.com https://accounts.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
@@ -488,7 +512,17 @@ function firewallHeadersMiddleware(
   next();
 }
 
-function firewallInspectionMiddleware(
+// Static assets are exempt from the per-IP rate limit: a single school NAT can
+// legitimately fetch hundreds of modules/images per minute during a festival.
+const STATIC_ASSET_RE =
+  /\.(?:js|mjs|css|map|png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf|otf|eot|webmanifest|json|txt|xml|pdf)$/i;
+
+/**
+ * Path/method guard. Deliberately runs BEFORE express.json() so that no request
+ * body is parsed until the request has passed the method check, the URI length
+ * check, the traversal/probe check and the rate limiter.
+ */
+function firewallRequestGuard(
   req: Request,
   res: Response,
   next: NextFunction,
@@ -557,30 +591,83 @@ function firewallInspectionMiddleware(
     return;
   }
 
-  const ip = getClientIp(req);
+  if (!passesRateLimit(req, res, lowerPath)) return;
+
+  next();
+}
+
+/**
+ * Per-IP rate limiting. Static assets are exempt, and authenticated API calls
+ * are additionally bucketed per route so one noisy client cannot consume the
+ * whole allowance for every endpoint.
+ */
+function passesRateLimit(
+  req: Request,
+  res: Response,
+  lowerPath: string,
+): boolean {
   const isApi = lowerPath.startsWith("/api/");
+  if (!isApi && STATIC_ASSET_RE.test(lowerPath)) return true;
+
+  const ip = getClientIp(req);
   const limitCheck = checkRateLimit(
     `${ip}:${isApi ? "api" : "web"}`,
     isApi ? 120 : 360,
     60_000,
   );
-  if (!limitCheck.allowed) {
-    recordSecurityEvent({
-      req,
-      category: "rate_limit",
-      severity: "medium",
-      reason: `Exceeded ${isApi ? "API (120/min)" : "Web (360/min)"} rate limit`,
-      statusCode: 429,
-    });
-    res.setHeader("Retry-After", String(limitCheck.retryAfterSec));
-    res.status(429).json({ error: "Too many requests" });
+  if (limitCheck.allowed) return true;
+
+  recordSecurityEvent({
+    req,
+    category: "rate_limit",
+    severity: "medium",
+    reason: `Exceeded ${isApi ? "API (120/min)" : "Web (360/min)"} rate limit`,
+    statusCode: 429,
+  });
+  res.setHeader("Retry-After", String(limitCheck.retryAfterSec));
+  res.status(429).json({ error: "Too many requests" });
+  return false;
+}
+
+/**
+ * Payload signature inspection. Runs AFTER express.json() so it can inspect the
+ * parsed body, and only for /api/* — a normal page URL or query string that
+ * happens to contain "../" or "100%" is no longer rejected.
+ */
+function firewallPayloadGuard(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const rawUrl = String(req.originalUrl || req.url || "/");
+  const [rawPath, rawQuery = ""] = rawUrl.split("?");
+  const lowerPath = rawPath.toLowerCase();
+  if (!lowerPath.startsWith("/api/")) {
+    next();
     return;
   }
 
+  const isReadOnlyMethod = req.method === "GET" || req.method === "HEAD";
+  let pathHasSignature = false;
+  let queryHasSignature = false;
+  let pathHasTraversal = false;
+  try {
+    const decodedPath = decodeURIComponent(rawPath);
+    pathHasSignature = ATTACK_SIGNATURE_RE.test(decodedPath);
+    pathHasTraversal = PATH_TRAVERSAL_RE.test(decodedPath);
+    if (!isReadOnlyMethod) {
+      queryHasSignature = ATTACK_SIGNATURE_RE.test(decodeURIComponent(rawQuery));
+    }
+  } catch {
+    // Malformed encodings were already rejected by firewallRequestGuard.
+  }
+
   if (
-    hasMaliciousPayload(req.query) ||
+    pathHasSignature ||
+    pathHasTraversal ||
+    queryHasSignature ||
     hasMaliciousPayload(req.body) ||
-    ATTACK_SIGNATURE_RE.test(decodedUrl)
+    (!isReadOnlyMethod && hasMaliciousPayload(req.query))
   ) {
     recordSecurityEvent({
       req,
@@ -596,130 +683,16 @@ function firewallInspectionMiddleware(
   next();
 }
 
-// =====================================================
-// DETERMINISTIC SCORING ENGINE VERIFICATION (ZERO-PII)
-// =====================================================
-function roundTwo(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-function computeDeterministicAudit(params: {
-  maxMarks: number;
-  programType: string;
-  entries: Array<{
-    slotCode: string;
-    score: number;
-    manualGrade?: string;
-    memberCount?: number;
-  }>;
-}) {
-  const safeMax = Math.max(1, Math.min(100, Number(params.maxMarks || 100)));
-  const isGroup = params.programType === "group";
-  const normalized = params.entries.map((entry, idx) => {
-    const raw = Number(entry.score || 0);
-    const outOfRange = Number.isNaN(raw) || raw < 0 || raw > safeMax;
-    const clamped = Number.isNaN(raw) ? 0 : Math.max(0, Math.min(safeMax, raw));
-    const slotCode = String(entry.slotCode || `Slot-${idx + 1}`)
-      .replace(/[^a-zA-Z0-9_-]/g, "")
-      .slice(0, 12) || `Slot-${idx + 1}`;
-    const memberCount = Math.max(1, Math.min(40, Number(entry.memberCount || 1)));
-    return {
-      slotCode,
-      score: clamped,
-      outOfRange,
-      manualGrade: String(entry.manualGrade || "").slice(0, 6),
-      memberCount,
-    };
-  });
-
-  const sorted = [...normalized].sort((a, b) => b.score - a.score);
-  let currentRank = 0;
-  let lastScore: number | null = null;
-
-  const computed = sorted.map((entry) => {
-    if (entry.score <= 0) {
-      return {
-        ...entry,
-        rank: 0,
-        grade: entry.manualGrade || "None",
-        points: 0,
-        dividedIndividualPoints: 0,
-      };
-    }
-    if (lastScore === null || entry.score < lastScore) {
-      currentRank += 1;
-      lastScore = entry.score;
-    }
-    const pct = (entry.score / safeMax) * 100;
-    const autoGrade =
-      pct >= 90 ? "A+" : pct >= 80 ? "A" : pct >= 70 ? "B" : pct >= 60 ? "C" : "None";
-    const grade = entry.manualGrade || autoGrade;
-    const rank = currentRank <= 3 ? currentRank : 0;
-    const points = rank === 1 ? 10 : rank === 2 ? 7 : rank === 3 ? 4 : 0;
-    const dividedIndividualPoints = isGroup
-      ? roundTwo(points / entry.memberCount)
-      : points;
-
-    return {
-      ...entry,
-      rank,
-      grade,
-      points,
-      dividedIndividualPoints,
-    };
-  });
-
-  // Detect ties among ranked placements (1st/2nd/3rd)
-  const scoreBuckets = new Map<number, string[]>();
-  computed.forEach((c) => {
-    if (c.score > 0 && c.rank >= 1 && c.rank <= 3) {
-      const list = scoreBuckets.get(c.score) || [];
-      list.push(c.slotCode);
-      scoreBuckets.set(c.score, list);
-    }
-  });
-  const tieGroups = Array.from(scoreBuckets.entries())
-    .filter(([, codes]) => codes.length > 1)
-    .map(([score, codes]) => ({ score, slots: codes }));
-
-  const outOfRangeSlots = computed
-    .filter((c) => c.outOfRange)
-    .map((c) => c.slotCode);
-  const scoredEntries = computed.filter((c) => c.score > 0);
-  const avgScore =
-    scoredEntries.length > 0
-      ? roundTwo(
-          scoredEntries.reduce((s, e) => s + e.score, 0) / scoredEntries.length,
-        )
-      : 0;
-
-  return {
-    maxMarks: safeMax,
-    programType: isGroup ? "group" : params.programType,
-    totalEntries: computed.length,
-    scoredCount: scoredEntries.length,
-    averageScore: avgScore,
-    tieGroups,
-    outOfRangeSlots,
-    rankedSlots: computed.map((c) => ({
-      slotCode: c.slotCode,
-      score: c.score,
-      rank: c.rank,
-      grade: c.grade,
-      points: c.points,
-      dividedIndividualPoints: c.dividedIndividualPoints,
-    })),
-  };
-}
-
 async function startServer() {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
 
+  // Order matters: guard the request line/headers first, only then parse a
+  // body, then inspect the parsed payload (API routes only).
   app.use(firewallHeadersMiddleware);
+  app.use(firewallRequestGuard);
   app.use(express.json({ limit: "512kb" }));
-  app.use(firewallInspectionMiddleware);
 
   app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
     if (err instanceof SyntaxError) {
@@ -735,6 +708,8 @@ async function startServer() {
     }
     next(err);
   });
+
+  app.use(firewallPayloadGuard);
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, firewall: "active", aiModel: GEMINI_MODEL });
@@ -899,6 +874,11 @@ async function startServer() {
       recentHighCount,
       counts: { ...securityCounts },
       events: securityEvents.slice(0, 80),
+      // These counters live in this process only: they reset on restart and are
+      // not shared between instances. Surfaced so the UI can say so instead of
+      // implying a cluster-wide total.
+      scope: "process",
+      processStartedAt: processStartedAt,
     });
   });
 
@@ -1074,6 +1054,7 @@ async function startServer() {
       stageZone?: unknown;
       entries?: unknown;
       standingsSummary?: unknown;
+      settings?: unknown;
     };
 
     const mode = body.mode === "results_audit" ? "results_audit" : "program_marks";
@@ -1100,6 +1081,7 @@ async function startServer() {
       const metrics = computeDeterministicAudit({
         maxMarks: Number(body.maxMarks ?? 100),
         programType: typeof body.programType === "string" ? body.programType : "individual",
+        settings: body.settings,
         entries: cleanEntries,
       });
 

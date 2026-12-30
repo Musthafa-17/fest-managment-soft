@@ -19,7 +19,7 @@ import {
   runConnectionCheck,
 } from '../../public/melad/js/runtime-guard.js';
 
-test('runtime-guard builds structured Firestore error payloads and throws serialized JSON', () => {
+test('runtime-guard builds structured Firestore error payloads and throws a PII-free error', () => {
   const info = buildFirestoreErrorInfo(new Error('Missing permission'), OperationType.UPDATE, 'institutes/a/teams/t1', {
     uid: 'u1',
     email: 'admin@example.com',
@@ -36,12 +36,20 @@ test('runtime-guard builds structured Firestore error payloads and throws serial
   console.error = () => {};
   try {
     assert.throws(
-      () => handleFirestoreError(new Error('Denied'), 'invalid-op', 'x/y', { uid: 'u2' }),
-      (err: Error) => {
-        const parsed = JSON.parse(err.message);
-        assert.equal(parsed.operationType, 'get');
-        assert.equal(parsed.path, 'x/y');
-        assert.equal(parsed.authInfo.userId, 'u2');
+      () =>
+        handleFirestoreError(new Error('Denied'), 'invalid-op', 'x/y', {
+          uid: 'u2',
+          email: 'admin@example.com',
+        }),
+      (err: Error & { details?: any }) => {
+        // The thrown message must be human-readable and must not contain PII.
+        assert.ok(!err.message.includes('admin@example.com'), 'email leaked in message');
+        assert.ok(!err.message.includes('u2'), 'uid leaked in message');
+        assert.match(err.message, /Could not complete the get request/);
+        // Details stay available for logging/diagnostics.
+        assert.equal(err.details.operationType, 'get');
+        assert.equal(err.details.path, 'x/y');
+        assert.equal(err.details.authInfo.userId, 'u2');
         return true;
       },
     );
@@ -201,36 +209,61 @@ test('runConnectionCheck reports offline config issues and createLogger stays si
   }
 });
 
-test('upgraded FMS logo asset exists and is wired across portals with zero leftover console.log in melad JS', () => {
+test('brand system ships hand-authored SVG marks, raster icons and no remote image dependencies', () => {
   const root = process.cwd();
-  const svgLogoPath = path.join(root, 'public/assets/fms-logo.svg');
-  const pngLogoPath = path.join(root, 'public/assets/fms-logo.png');
-  assert.ok(fs.existsSync(svgLogoPath), 'Missing public/assets/fms-logo.svg');
-  assert.ok(fs.existsSync(pngLogoPath), 'Missing public/assets/fms-logo.png');
-  assert.ok(fs.statSync(svgLogoPath).size > 1_000, 'FMS SVG logo asset looks unexpectedly small');
-  assert.ok(fs.statSync(pngLogoPath).size > 20_000, 'FMS PNG logo asset looks unexpectedly small');
+  const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-  const expectedStaticViews = [
+  // Inline SVG marks (no network assets, `currentColor` driven)
+  const mark = read('public/brand/mark.svg');
+  assert.ok(mark.includes('viewBox="0 0 64 64"'), 'mark.svg should use the 64px design grid');
+  assert.ok(mark.includes('currentColor'), 'mark.svg should inherit colour from the UI');
+  assert.ok(fs.existsSync(path.join(root, 'public/brand/mark-tile.svg')), 'Missing tiled brand mark');
+  assert.equal(read('public/favicon.svg'), read('public/brand/mark-tile.svg'), 'favicon.svg should match the brand tile');
+
+  // Raster icons exist and are real images
+  for (const rel of [
+    'public/brand/icon-192.png',
+    'public/brand/icon-512.png',
+    'public/brand/icon-maskable-512.png',
+    'public/apple-touch-icon.png',
+    'public/favicon-16x16.png',
+    'public/favicon-32x32.png',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing ${rel}`);
+    assert.ok(fs.statSync(path.join(root, rel)).size > 150, `${rel} looks unexpectedly small`);
+  }
+
+  // The public shell embeds the mark and never hotlinks imagery
+  const brand = read('src/components/brand/Brand.jsx');
+  assert.ok(brand.includes('viewBox="0 0 64 64"'), 'BrandMark should render the inline SVG mark');
+  const indexHtml = read('index.html');
+  for (const needle of ['/favicon.svg', '/manifest.webmanifest', '/apple-touch-icon.png']) {
+    assert.ok(indexHtml.includes(needle), `index.html should reference ${needle}`);
+  }
+  assert.equal(/<img[^>]+src="https?:/.test(indexHtml), false, 'index.html should not hotlink remote images');
+
+  // PWA manifest stays in sync with the shipped icons
+  const manifest = JSON.parse(read('public/manifest.webmanifest'));
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, 'manifest should declare the icon set');
+  for (const icon of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(root, `public${icon.src}`)), `manifest icon ${icon.src} is missing from public/`);
+  }
+
+  // The untouched melad admin app keeps using its own logo asset
+  for (const rel of [
     'public/melad/index.html',
     'src/lib/platformHome.js',
     'public/melad/pages/admin-dashboard.html',
     'public/melad/pages/super-admin.html',
     'public/melad/pages/admin-login.html',
     'public/melad/pages/live-display.html',
-  ];
-  for (const rel of expectedStaticViews) {
-    const content = fs.readFileSync(path.join(root, rel), 'utf8');
-    assert.ok(content.includes('/assets/fms-logo.svg'), `${rel} should reference upgraded /assets/fms-logo.svg`);
+  ]) {
+    assert.ok(read(rel).includes('/assets/fms-logo.svg'), `${rel} should reference /assets/fms-logo.svg`);
   }
-  for (const rel of ['src/components/PublicHeader.jsx', 'src/pages/LoginPage.jsx']) {
-    const content = fs.readFileSync(path.join(root, rel), 'utf8');
-    assert.ok(
-      content.includes('/assets/fms-logo.svg') || content.includes('usePlatformLogo'),
-      `${rel} should use upgraded /assets/fms-logo.svg or dynamic usePlatformLogo()`
-    );
-  }
-  assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('/assets/fms-logo.png'), 'index.html should reference /assets/fms-logo.png');
+  assert.ok(fs.existsSync(path.join(root, 'public/assets/fms-logo.svg')), 'Missing public/assets/fms-logo.svg');
+  assert.ok(fs.statSync(path.join(root, 'public/assets/fms-logo.svg')).size > 1_000, 'FMS SVG logo looks unexpectedly small');
 
+  // No raw console.log left in the deployed melad JS
   const jsDir = path.join(root, 'public/melad/js');
   for (const file of fs.readdirSync(jsDir).filter((f) => f.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(jsDir, file), 'utf8');

@@ -1,4 +1,10 @@
-export const PRIMARY_SUPER_ADMIN_EMAIL = "festmanagementsoft@gmail.com";
+import { PRIMARY_ADMIN_EMAIL } from "./appConfig.js";
+
+/**
+ * Configurable via VITE_PRIMARY_ADMIN_EMAIL (see src/lib/appConfig.js).
+ * Firestore rules must be kept in sync — they cannot read env vars.
+ */
+export const PRIMARY_SUPER_ADMIN_EMAIL = PRIMARY_ADMIN_EMAIL;
 
 export interface AuthUserLike {
   uid?: string | null;

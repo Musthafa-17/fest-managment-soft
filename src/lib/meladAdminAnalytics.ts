@@ -570,7 +570,7 @@ export function recomputeProgramMarksAndWinners({
   students = [],
   settings = {},
   teams = [],
-} = {}) {
+}: any = {}) {
   const programType =
     program?.type || existingResult?.programType || "individual";
   const maxMarks = Math.max(
@@ -757,7 +757,7 @@ export function computeFestivalActionQueue({
   schedules = [],
   markEntries = [],
   results = [],
-} = {}) {
+}: any = {}) {
   const safePrograms = Array.isArray(programs) ? programs : [];
   const regCounts = new Map();
   (Array.isArray(registrations) ? registrations : []).forEach((r) => {
@@ -951,7 +951,7 @@ export function detectScheduleStudentConflicts(
 /**
  * Formats a clean WhatsApp-ready winner announcement block for any program result.
  */
-export function formatProgramResultWhatsAppText(result, settings = {}) {
+export function formatProgramResultWhatsAppText(result: any, settings: any = {}) {
   if (!result) return "";
   const lines = [];
   const header = [settings.festivalTitle, settings.instituteName]
@@ -1387,9 +1387,9 @@ export function computeFinanceCategoryBreakdown(records = []) {
   const safeRecords = Array.isArray(records) ? records : [];
   let totalIncome = 0;
   let totalExpense = 0;
-  const incomeMap = new Map();
-  const expenseMap = new Map();
-  const categoriesSet = new Set();
+  const incomeMap = new Map<string, any>();
+  const expenseMap = new Map<string, any>();
+  const categoriesSet = new Set<string>();
 
   safeRecords.forEach((rec) => {
     const amount = Math.max(0, Number(rec?.amount || 0));
@@ -1414,7 +1414,7 @@ export function computeFinanceCategoryBreakdown(records = []) {
     }
   });
 
-  const toSortedRows = (map, total) =>
+  const toSortedRows = (map: Map<string, any>, total: number) =>
     Array.from(map.values())
       .map((item) => ({
         ...item,
@@ -1518,7 +1518,7 @@ export function filterEntriesDeskStudents(
  * Returns sorted unique class names present in a student list.
  */
 export function extractUniqueStudentClasses(students = []) {
-  const set = new Set();
+  const set = new Set<string>();
   (Array.isArray(students) ? students : []).forEach((s) => {
     if (s?.className) set.add(String(s.className).trim());
   });
@@ -1533,7 +1533,7 @@ export function extractUniqueStudentClasses(students = []) {
 /**
  * Formats deterministic official certificate serial codes.
  */
-export function formatCertificateSerial(item = {}, festivalId = "") {
+export function formatCertificateSerial(item: any = {}, festivalId = "") {
   const prefix = festivalId === "prathibothsava" ? "PRT" : "JRB";
   const prog = String(item?.programCode || "GEN")
     .replace(/[^A-Z0-9]/gi, "")
@@ -1616,7 +1616,7 @@ export function buildJudgeQueueWhatsAppInvite({
   festivalTitle = "Festival Portal",
   instituteName = "",
   assignedPrograms = [],
-} = {}) {
+}: any = {}) {
   const safeJudge = judge?.name || "Hon. Judge";
   const header = `*${festivalTitle}${instituteName ? ` · ${instituteName}` : ""}*`;
   const lines = [
@@ -1646,7 +1646,7 @@ export function buildTeamLeaderBrief({
   entriesUrl = "",
   festivalTitle = "Festival Portal",
   isPrathibothsava = false,
-} = {}) {
+}: any = {}) {
   const lines = [
     `*${team?.name || "Team"}${team?.code ? ` (${team.code})` : ""} — ${festivalTitle}*`,
   ];
@@ -1718,7 +1718,7 @@ export function computeStudentRegisteredPrograms(
  * Builds canonical deep-linked admin routes so every clickable entity (Program, Team,
  * Category, Judge, Student) navigates directly to its pre-filtered destination.
  */
-export function buildAdminEntityLink(target, params = {}) {
+export function buildAdminEntityLink(target: string, params: any = {}) {
   const baseMap = {
     participants: "/admin/programs",
     programs: "/admin/programs",

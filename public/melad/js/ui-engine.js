@@ -261,7 +261,6 @@ function ensureQuickPanel() {
             <button type="button" class="geo-chip-btn" id="uiQpResetBtn">Reset default</button>
             <div style="display:flex;gap:6px;">
                 <a href="/" class="geo-chip-btn" style="text-decoration:none;">Home</a>
-                <a href="/admin" class="geo-chip-btn" style="text-decoration:none;">Admin</a>
             </div>
         </div>
     `;
@@ -367,22 +366,21 @@ function initOneUiThumbBar() {
     if (document.getElementById('uiThumbBar')) return;
     if (document.querySelector('.bottom-nav, .hub-bottom-nav, .mobile-bottom-nav')) return;
     if (document.body.classList.contains('standalone-mode')) return;
+    const p = window.location.pathname;
+    if (p === '/' || p === '/index.html' || p.startsWith('/admin')) return;
 
     const searchTarget = document.querySelector('#slugJumpInput, #slugInput, #directorySearch, #searchInput, #cmdPaletteInput');
     const bar = document.createElement('nav');
     bar.id = 'uiThumbBar';
     bar.className = 'ui-thumb-bar ui-thumb-active';
     bar.setAttribute('aria-label', 'Quick thumb controls');
-    const isAdminPage = window.location.pathname.startsWith('/admin');
     bar.innerHTML = `
         <button type="button" class="ui-thumb-search" id="uiThumbSearchBtn">
             ${ICON_SEARCH}
             <span>${searchTarget ? 'Find festival…' : 'Search & jump'}</span>
         </button>
         <button type="button" class="ui-thumb-btn" id="uiThumbThemeBtn" aria-label="Switch color theme" title="Switch Light/Dark theme"></button>
-        ${isAdminPage
-            ? '<a href="/" class="ui-thumb-btn">Home</a>'
-            : '<a href="/admin" class="ui-thumb-btn primary">Admin</a>'}
+        <a href="/" class="ui-thumb-btn">Home</a>
     `;
     document.body.appendChild(bar);
     document.body.classList.add('has-ui-thumb-bar');
