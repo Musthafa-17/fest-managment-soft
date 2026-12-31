@@ -582,12 +582,14 @@
         }
         @media (max-width: 640px) {
             .home-nav-inner {
-                grid-template-columns: auto 1fr auto;
+                display: flex;
+                justify-content: space-between;
                 height: 60px;
+                padding: 0 1rem;
             }
             .home-brand-full { display: none; }
             .home-brand-short { display: inline; }
-            .home-nav-links { gap: 0.9rem; }
+            .home-nav-links { display: none; }
             .hero-slug-form { flex-direction: column; }
             .pillars-grid,
             .fest-grid {
