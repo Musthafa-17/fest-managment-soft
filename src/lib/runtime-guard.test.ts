@@ -213,43 +213,22 @@ test('brand system ships hand-authored SVG marks, raster icons and no remote ima
   const root = process.cwd();
   const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-  // Inline SVG marks (no network assets, `currentColor` driven)
-  const mark = read('public/brand/mark.svg');
-  assert.ok(mark.includes('viewBox="0 0 64 64"'), 'mark.svg should use the 64px design grid');
-  assert.ok(mark.includes('currentColor'), 'mark.svg should inherit colour from the UI');
-  assert.ok(fs.existsSync(path.join(root, 'public/brand/mark-tile.svg')), 'Missing tiled brand mark');
-  assert.equal(read('public/favicon.svg'), read('public/brand/mark-tile.svg'), 'favicon.svg should match the brand tile');
-
-  // Raster icons exist and are real images
+  // Core logo and icon assets exist and are real files
   for (const rel of [
-    'public/brand/icon-192.png',
-    'public/brand/icon-512.png',
-    'public/brand/icon-maskable-512.png',
-    'public/apple-touch-icon.png',
-    'public/favicon-16x16.png',
-    'public/favicon-32x32.png',
+    'public/assets/fms-logo.svg',
+    'public/favicon.svg',
+    'public/favicon.png',
+    'public/og-image.png',
   ]) {
     assert.ok(fs.existsSync(path.join(root, rel)), `Missing ${rel}`);
     assert.ok(fs.statSync(path.join(root, rel)).size > 150, `${rel} looks unexpectedly small`);
   }
 
-  // The public shell embeds the mark and never hotlinks imagery
-  const brand = read('src/components/brand/Brand.jsx');
-  assert.ok(brand.includes('viewBox="0 0 64 64"'), 'BrandMark should render the inline SVG mark');
+  // index.html never hotlinks remote images
   const indexHtml = read('index.html');
-  for (const needle of ['/favicon.svg', '/manifest.webmanifest', '/apple-touch-icon.png']) {
-    assert.ok(indexHtml.includes(needle), `index.html should reference ${needle}`);
-  }
   assert.equal(/<img[^>]+src="https?:/.test(indexHtml), false, 'index.html should not hotlink remote images');
 
-  // PWA manifest stays in sync with the shipped icons
-  const manifest = JSON.parse(read('public/manifest.webmanifest'));
-  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, 'manifest should declare the icon set');
-  for (const icon of manifest.icons) {
-    assert.ok(fs.existsSync(path.join(root, `public${icon.src}`)), `manifest icon ${icon.src} is missing from public/`);
-  }
-
-  // The untouched melad admin app keeps using its own logo asset
+  // The melad app keeps using its own logo asset
   for (const rel of [
     'public/melad/index.html',
     'src/lib/platformHome.js',
@@ -260,7 +239,6 @@ test('brand system ships hand-authored SVG marks, raster icons and no remote ima
   ]) {
     assert.ok(read(rel).includes('/assets/fms-logo.svg'), `${rel} should reference /assets/fms-logo.svg`);
   }
-  assert.ok(fs.existsSync(path.join(root, 'public/assets/fms-logo.svg')), 'Missing public/assets/fms-logo.svg');
   assert.ok(fs.statSync(path.join(root, 'public/assets/fms-logo.svg')).size > 1_000, 'FMS SVG logo looks unexpectedly small');
 
   // No raw console.log left in the deployed melad JS

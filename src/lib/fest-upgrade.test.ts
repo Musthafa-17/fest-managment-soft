@@ -544,10 +544,10 @@ test('Default runtime files do not hardcode hidayathussibiyan institution regist
     'metadata.json',
     'src/lib/headerFormatting.ts',
     'src/lib/festivalService.js',
-    'src/pages/HomePage.jsx',
-    'src/pages/ResultsPage.jsx',
-    'src/components/SiteShell.jsx',
-    'src/components/brand/Brand.jsx',
+    'src/pages/PublicFestivalHub.jsx',
+    'src/pages/PublicResultsPage.jsx',
+    'src/components/PublicHeader.jsx',
+    'src/components/PublicLayout.jsx',
   ];
   for (const rel of checkedFiles) {
     const text = fs.readFileSync(path.resolve(rel), 'utf8').toLowerCase();
