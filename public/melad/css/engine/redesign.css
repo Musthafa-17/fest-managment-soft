@@ -369,9 +369,11 @@ body.dashboard-body #impersonationBanner {
         margin-left: 0 !important;
     }
     body.dashboard-body header.topbar {
-        padding: 0 0.9rem !important;
-        height: 58px;
+        padding: 0.6rem 0.9rem !important;
+        height: auto;
         min-height: 58px;
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
     }
     body.dashboard-body .cmd-trigger-label,
     body.dashboard-body .cmd-trigger-kbd {
