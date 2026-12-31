@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<title>Complete Screenshot Gallery — Fest Management Soft</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #F7F9F8; color: #0F1A15; }
+  header { position: sticky; top: 0; z-index: 20; background: #FFFFFF; border-bottom: 1px solid #E2E8E5; padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 0.85rem; }
+  .h-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .sub { margin: 0.15rem 0 0; font-size: 0.84rem; color: #506158; }
+  .h-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 0.95rem; border-radius: 9px; background: #059669; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 0.85rem; border: 0; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: #047857; }
+  .btn-sec { background: #FFFFFF; color: #0F1A15; border: 1px solid #C9D5CF; }
+  .btn-sec:hover { background: #F1F5F3; }
+  .h-filters { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+  .tabs { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .tab { font: inherit; font-size: 0.8rem; font-weight: 600; color: #506158; background: #F1F5F3; border: 1px solid #E2E8E5; border-radius: 8px; padding: 0.35rem 0.75rem; cursor: pointer; white-space: nowrap; }
+  .tab.active { background: #059669; border-color: #059669; color: #FFFFFF; }
+  .search { height: 34px; padding: 0 0.75rem; border-radius: 8px; border: 1px solid #C9D5CF; font-size: 0.84rem; min-width: 220px; outline: none; }
+  .search:focus { border-color: #059669; }
+  main { max-width: 1400px; margin: 0 auto; padding: 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; }
+  .card { background: #FFFFFF; border: 1px solid #E2E8E5; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.hidden { display: none; }
+  .thumb { display: block; background: #EEF2F0; aspect-ratio: 16 / 10; overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .meta { padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-top: 1px solid #E2E8E5; }
+  .cat { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #059669; margin-bottom: 0.15rem; }
+  .name { font-size: 0.86rem; font-weight: 600; line-height: 1.3; }
+  .size { font-size: 0.75rem; color: #6F8077; font-variant-numeric: tabular-nums; margin-top: 0.1rem; }
+  .actions { display: flex; align-items: center; gap: 0.55rem; flex-shrink: 0; }
+  .link-btn { font: inherit; font-size: 0.76rem; font-weight: 600; color: #0F1A15; background: #F1F5F3; border: 1px solid #D7E0DC; border-radius: 7px; padding: 0.3rem 0.55rem; cursor: pointer; white-space: nowrap; }
+  .link-btn:hover { border-color: #059669; color: #059669; }
+  .dl { font-size: 0.78rem; font-weight: 600; color: #059669; text-decoration: none; white-space: nowrap; }
+  .dl:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="h-top">
+    <div>
+      <h1>Complete Screenshot Gallery (53 PNGs · 10.8 MB total)</h1>
+      <p class="sub">Every public page, scoreboard, Admin section, Super Admin screen, modal, and mobile view.</p>
+    </div>
+    <div class="h-actions">
+      <button type="button" class="btn btn-sec" id="copyAllBtn">Copy All Links</button>
+      <a class="btn" href="/stitch-screenshots/fest-screenshots-stitch.zip" download>Download All (.zip)</a>
+    </div>
+  </div>
+  <div class="h-filters">
+    <div class="tabs">
+    <button type="button" class="tab active" data-tab="All">All</button>
+    <button type="button" class="tab" data-tab="Public Pages">Public Pages</button>
+    <button type="button" class="tab" data-tab="Scoreboards">Scoreboards</button>
+    <button type="button" class="tab" data-tab="Auth & Tools">Auth & Tools</button>
+    <button type="button" class="tab" data-tab="Admin Workspace">Admin Workspace</button>
+    <button type="button" class="tab" data-tab="Super Admin">Super Admin</button>
+    <button type="button" class="tab" data-tab="Mobile">Mobile</button>
+    </div>
+    <input type="search" class="search" id="searchInput" placeholder="Filter screenshots..." />
+  </div>
+</header>
+<main id="grid">
+  <article class="card" data-cat="Public Pages" data-name="homepage desktop light 01-homepage-desktop-light.png">
+    <a class="thumb" href="/stitch-screenshots/01-homepage-desktop-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/01-homepage-desktop-light.png" alt="Homepage Desktop Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Public Pages</div>
+        <div class="name">Homepage Desktop Light</div>
+        <div class="size">390 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/01-homepage-desktop-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/01-homepage-desktop-light.png" download="01-homepage-desktop-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Public Pages" data-name="homepage desktop light full 02-homepage-desktop-light-full.png">
+    <a class="thumb" href="/stitch-screenshots/02-homepage-desktop-light-full.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/02-homepage-desktop-light-full.png" alt="Homepage Desktop Light Full" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Public Pages</div>
+        <div class="name">Homepage Desktop Light Full</div>
+        <div class="size">437 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/02-homepage-desktop-light-full.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/02-homepage-desktop-light-full.png" download="02-homepage-desktop-light-full.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Public Pages" data-name="homepage desktop dark 03-homepage-desktop-dark.png">
+    <a class="thumb" href="/stitch-screenshots/03-homepage-desktop-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/03-homepage-desktop-dark.png" alt="Homepage Desktop Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Public Pages</div>
+        <div class="name">Homepage Desktop Dark</div>
+        <div class="size">359 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/03-homepage-desktop-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/03-homepage-desktop-dark.png" download="03-homepage-desktop-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Public Pages" data-name="homepage directory full 04-homepage-directory-full.png">
+    <a class="thumb" href="/stitch-screenshots/04-homepage-directory-full.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/04-homepage-directory-full.png" alt="Homepage Directory Full" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Public Pages</div>
+        <div class="name">Homepage Directory Full</div>
+        <div class="size">612 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/04-homepage-directory-full.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/04-homepage-directory-full.png" download="04-homepage-directory-full.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="login desktop light 05-login-desktop-light.png">
+    <a class="thumb" href="/stitch-screenshots/05-login-desktop-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/05-login-desktop-light.png" alt="Login Desktop Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Login Desktop Light</div>
+        <div class="size">447 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/05-login-desktop-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/05-login-desktop-light.png" download="05-login-desktop-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="login desktop dark 06-login-desktop-dark.png">
+    <a class="thumb" href="/stitch-screenshots/06-login-desktop-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/06-login-desktop-dark.png" alt="Login Desktop Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Login Desktop Dark</div>
+        <div class="size">403 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/06-login-desktop-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/06-login-desktop-dark.png" download="06-login-desktop-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="login pending light 07-login-pending-light.png">
+    <a class="thumb" href="/stitch-screenshots/07-login-pending-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/07-login-pending-light.png" alt="Login Pending Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Login Pending Light</div>
+        <div class="size">465 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/07-login-pending-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/07-login-pending-light.png" download="07-login-pending-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Scoreboards" data-name="results hub desktop light 08-results-hub-desktop-light.png">
+    <a class="thumb" href="/stitch-screenshots/08-results-hub-desktop-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/08-results-hub-desktop-light.png" alt="Results Hub Desktop Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Scoreboards</div>
+        <div class="name">Results Hub Desktop Light</div>
+        <div class="size">123 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/08-results-hub-desktop-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/08-results-hub-desktop-light.png" download="08-results-hub-desktop-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Scoreboards" data-name="results hub desktop light full 09-results-hub-desktop-light-full.png">
+    <a class="thumb" href="/stitch-screenshots/09-results-hub-desktop-light-full.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/09-results-hub-desktop-light-full.png" alt="Results Hub Desktop Light Full" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Scoreboards</div>
+        <div class="name">Results Hub Desktop Light Full</div>
+        <div class="size">123 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/09-results-hub-desktop-light-full.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/09-results-hub-desktop-light-full.png" download="09-results-hub-desktop-light-full.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Scoreboards" data-name="results hub desktop dark 10-results-hub-desktop-dark.png">
+    <a class="thumb" href="/stitch-screenshots/10-results-hub-desktop-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/10-results-hub-desktop-dark.png" alt="Results Hub Desktop Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Scoreboards</div>
+        <div class="name">Results Hub Desktop Dark</div>
+        <div class="size">77 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/10-results-hub-desktop-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/10-results-hub-desktop-dark.png" download="10-results-hub-desktop-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Scoreboards" data-name="public results desktop light 11-public-results-desktop-light.png">
+    <a class="thumb" href="/stitch-screenshots/11-public-results-desktop-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/11-public-results-desktop-light.png" alt="Public Results Desktop Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Scoreboards</div>
+        <div class="name">Public Results Desktop Light</div>
+        <div class="size">169 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/11-public-results-desktop-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/11-public-results-desktop-light.png" download="11-public-results-desktop-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Scoreboards" data-name="public results desktop dark 12-public-results-desktop-dark.png">
+    <a class="thumb" href="/stitch-screenshots/12-public-results-desktop-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/12-public-results-desktop-dark.png" alt="Public Results Desktop Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Scoreboards</div>
+        <div class="name">Public Results Desktop Dark</div>
+        <div class="size">117 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/12-public-results-desktop-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/12-public-results-desktop-dark.png" download="12-public-results-desktop-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Scoreboards" data-name="live display desktop 13-live-display-desktop.png">
+    <a class="thumb" href="/stitch-screenshots/13-live-display-desktop.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/13-live-display-desktop.png" alt="Live Display Desktop" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Scoreboards</div>
+        <div class="name">Live Display Desktop</div>
+        <div class="size">226 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/13-live-display-desktop.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/13-live-display-desktop.png" download="13-live-display-desktop.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="certificate studio desktop 14-certificate-studio-desktop.png">
+    <a class="thumb" href="/stitch-screenshots/14-certificate-studio-desktop.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/14-certificate-studio-desktop.png" alt="Certificate Studio Desktop" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Certificate Studio Desktop</div>
+        <div class="size">170 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/14-certificate-studio-desktop.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/14-certificate-studio-desktop.png" download="14-certificate-studio-desktop.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="leader portal desktop 15-leader-portal-desktop.png">
+    <a class="thumb" href="/stitch-screenshots/15-leader-portal-desktop.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/15-leader-portal-desktop.png" alt="Leader Portal Desktop" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Leader Portal Desktop</div>
+        <div class="size">37 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/15-leader-portal-desktop.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/15-leader-portal-desktop.png" download="15-leader-portal-desktop.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="team point poster desktop 16-team-point-poster-desktop.png">
+    <a class="thumb" href="/stitch-screenshots/16-team-point-poster-desktop.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/16-team-point-poster-desktop.png" alt="Team Point Poster Desktop" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Team Point Poster Desktop</div>
+        <div class="size">98 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/16-team-point-poster-desktop.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/16-team-point-poster-desktop.png" download="16-team-point-poster-desktop.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Auth & Tools" data-name="registration complete desktop 17-registration-complete-desktop.png">
+    <a class="thumb" href="/stitch-screenshots/17-registration-complete-desktop.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/17-registration-complete-desktop.png" alt="Registration Complete Desktop" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Auth & Tools</div>
+        <div class="name">Registration Complete Desktop</div>
+        <div class="size">257 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/17-registration-complete-desktop.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/17-registration-complete-desktop.png" download="17-registration-complete-desktop.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Public Pages" data-name="404 desktop light 18-404-desktop-light.png">
+    <a class="thumb" href="/stitch-screenshots/18-404-desktop-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/18-404-desktop-light.png" alt="404 Desktop Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Public Pages</div>
+        <div class="name">404 Desktop Light</div>
+        <div class="size">21 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/18-404-desktop-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/18-404-desktop-light.png" download="18-404-desktop-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin dashboard desktop light 19-admin-dashboard-desktop-light.png">
+    <a class="thumb" href="/stitch-screenshots/19-admin-dashboard-desktop-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/19-admin-dashboard-desktop-light.png" alt="Admin Dashboard Desktop Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Dashboard Desktop Light</div>
+        <div class="size">199 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/19-admin-dashboard-desktop-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/19-admin-dashboard-desktop-light.png" download="19-admin-dashboard-desktop-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin dashboard desktop light full 20-admin-dashboard-desktop-light-full.png">
+    <a class="thumb" href="/stitch-screenshots/20-admin-dashboard-desktop-light-full.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/20-admin-dashboard-desktop-light-full.png" alt="Admin Dashboard Desktop Light Full" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Dashboard Desktop Light Full</div>
+        <div class="size">190 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/20-admin-dashboard-desktop-light-full.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/20-admin-dashboard-desktop-light-full.png" download="20-admin-dashboard-desktop-light-full.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin dashboard desktop dark 21-admin-dashboard-desktop-dark.png">
+    <a class="thumb" href="/stitch-screenshots/21-admin-dashboard-desktop-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/21-admin-dashboard-desktop-dark.png" alt="Admin Dashboard Desktop Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Dashboard Desktop Dark</div>
+        <div class="size">280 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/21-admin-dashboard-desktop-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/21-admin-dashboard-desktop-dark.png" download="21-admin-dashboard-desktop-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin festivals light 22-super-admin-festivals-light.png">
+    <a class="thumb" href="/stitch-screenshots/22-super-admin-festivals-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/22-super-admin-festivals-light.png" alt="Super Admin Festivals Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Festivals Light</div>
+        <div class="size">164 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/22-super-admin-festivals-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/22-super-admin-festivals-light.png" download="22-super-admin-festivals-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin festivals dark 23-super-admin-festivals-dark.png">
+    <a class="thumb" href="/stitch-screenshots/23-super-admin-festivals-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/23-super-admin-festivals-dark.png" alt="Super Admin Festivals Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Festivals Dark</div>
+        <div class="size">212 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/23-super-admin-festivals-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/23-super-admin-festivals-dark.png" download="23-super-admin-festivals-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin home studio 24-super-admin-home-studio.png">
+    <a class="thumb" href="/stitch-screenshots/24-super-admin-home-studio.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/24-super-admin-home-studio.png" alt="Super Admin Home Studio" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Home Studio</div>
+        <div class="size">265 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/24-super-admin-home-studio.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/24-super-admin-home-studio.png" download="24-super-admin-home-studio.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin requests 25-super-admin-requests.png">
+    <a class="thumb" href="/stitch-screenshots/25-super-admin-requests.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/25-super-admin-requests.png" alt="Super Admin Requests" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Requests</div>
+        <div class="size">182 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/25-super-admin-requests.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/25-super-admin-requests.png" download="25-super-admin-requests.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin users 26-super-admin-users.png">
+    <a class="thumb" href="/stitch-screenshots/26-super-admin-users.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/26-super-admin-users.png" alt="Super Admin Users" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Users</div>
+        <div class="size">106 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/26-super-admin-users.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/26-super-admin-users.png" download="26-super-admin-users.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile homepage light 27-mobile-homepage-light.png">
+    <a class="thumb" href="/stitch-screenshots/27-mobile-homepage-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/27-mobile-homepage-light.png" alt="Mobile Homepage Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Homepage Light</div>
+        <div class="size">345 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/27-mobile-homepage-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/27-mobile-homepage-light.png" download="27-mobile-homepage-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile login light 28-mobile-login-light.png">
+    <a class="thumb" href="/stitch-screenshots/28-mobile-login-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/28-mobile-login-light.png" alt="Mobile Login Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Login Light</div>
+        <div class="size">140 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/28-mobile-login-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/28-mobile-login-light.png" download="28-mobile-login-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile results hub light 29-mobile-results-hub-light.png">
+    <a class="thumb" href="/stitch-screenshots/29-mobile-results-hub-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/29-mobile-results-hub-light.png" alt="Mobile Results Hub Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Results Hub Light</div>
+        <div class="size">98 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/29-mobile-results-hub-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/29-mobile-results-hub-light.png" download="29-mobile-results-hub-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile admin dashboard light 30-mobile-admin-dashboard-light.png">
+    <a class="thumb" href="/stitch-screenshots/30-mobile-admin-dashboard-light.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/30-mobile-admin-dashboard-light.png" alt="Mobile Admin Dashboard Light" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Admin Dashboard Light</div>
+        <div class="size">224 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/30-mobile-admin-dashboard-light.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/30-mobile-admin-dashboard-light.png" download="30-mobile-admin-dashboard-light.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile homepage dark 31-mobile-homepage-dark.png">
+    <a class="thumb" href="/stitch-screenshots/31-mobile-homepage-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/31-mobile-homepage-dark.png" alt="Mobile Homepage Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Homepage Dark</div>
+        <div class="size">295 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/31-mobile-homepage-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/31-mobile-homepage-dark.png" download="31-mobile-homepage-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin announcements 32-admin-announcements.png">
+    <a class="thumb" href="/stitch-screenshots/32-admin-announcements.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/32-admin-announcements.png" alt="Admin Announcements" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Announcements</div>
+        <div class="size">175 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/32-admin-announcements.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/32-admin-announcements.png" download="32-admin-announcements.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin teams categories 33-admin-teams-categories.png">
+    <a class="thumb" href="/stitch-screenshots/33-admin-teams-categories.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/33-admin-teams-categories.png" alt="Admin Teams Categories" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Teams Categories</div>
+        <div class="size">112 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/33-admin-teams-categories.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/33-admin-teams-categories.png" download="33-admin-teams-categories.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin students 34-admin-students.png">
+    <a class="thumb" href="/stitch-screenshots/34-admin-students.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/34-admin-students.png" alt="Admin Students" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Students</div>
+        <div class="size">110 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/34-admin-students.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/34-admin-students.png" download="34-admin-students.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin programs 35-admin-programs.png">
+    <a class="thumb" href="/stitch-screenshots/35-admin-programs.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/35-admin-programs.png" alt="Admin Programs" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Programs</div>
+        <div class="size">139 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/35-admin-programs.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/35-admin-programs.png" download="35-admin-programs.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin judges 36-admin-judges.png">
+    <a class="thumb" href="/stitch-screenshots/36-admin-judges.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/36-admin-judges.png" alt="Admin Judges" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Judges</div>
+        <div class="size">171 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/36-admin-judges.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/36-admin-judges.png" download="36-admin-judges.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin mark entry 37-admin-mark-entry.png">
+    <a class="thumb" href="/stitch-screenshots/37-admin-mark-entry.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/37-admin-mark-entry.png" alt="Admin Mark Entry" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Mark Entry</div>
+        <div class="size">161 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/37-admin-mark-entry.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/37-admin-mark-entry.png" download="37-admin-mark-entry.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin results 38-admin-results.png">
+    <a class="thumb" href="/stitch-screenshots/38-admin-results.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/38-admin-results.png" alt="Admin Results" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Results</div>
+        <div class="size">164 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/38-admin-results.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/38-admin-results.png" download="38-admin-results.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin top scorers 39-admin-top-scorers.png">
+    <a class="thumb" href="/stitch-screenshots/39-admin-top-scorers.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/39-admin-top-scorers.png" alt="Admin Top Scorers" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Top Scorers</div>
+        <div class="size">145 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/39-admin-top-scorers.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/39-admin-top-scorers.png" download="39-admin-top-scorers.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin schedule 40-admin-schedule.png">
+    <a class="thumb" href="/stitch-screenshots/40-admin-schedule.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/40-admin-schedule.png" alt="Admin Schedule" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Schedule</div>
+        <div class="size">162 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/40-admin-schedule.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/40-admin-schedule.png" download="40-admin-schedule.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin exports 41-admin-exports.png">
+    <a class="thumb" href="/stitch-screenshots/41-admin-exports.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/41-admin-exports.png" alt="Admin Exports" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Exports</div>
+        <div class="size">186 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/41-admin-exports.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/41-admin-exports.png" download="41-admin-exports.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin finance 42-admin-finance.png">
+    <a class="thumb" href="/stitch-screenshots/42-admin-finance.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/42-admin-finance.png" alt="Admin Finance" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Finance</div>
+        <div class="size">176 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/42-admin-finance.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/42-admin-finance.png" download="42-admin-finance.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin audit backup 43-admin-audit-backup.png">
+    <a class="thumb" href="/stitch-screenshots/43-admin-audit-backup.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/43-admin-audit-backup.png" alt="Admin Audit Backup" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Audit Backup</div>
+        <div class="size">176 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/43-admin-audit-backup.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/43-admin-audit-backup.png" download="43-admin-audit-backup.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin settings 44-admin-settings.png">
+    <a class="thumb" href="/stitch-screenshots/44-admin-settings.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/44-admin-settings.png" alt="Admin Settings" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Settings</div>
+        <div class="size">189 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/44-admin-settings.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/44-admin-settings.png" download="44-admin-settings.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin cmd palette open 45-admin-cmd-palette-open.png">
+    <a class="thumb" href="/stitch-screenshots/45-admin-cmd-palette-open.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/45-admin-cmd-palette-open.png" alt="Admin Cmd Palette Open" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Cmd Palette Open</div>
+        <div class="size">159 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/45-admin-cmd-palette-open.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/45-admin-cmd-palette-open.png" download="45-admin-cmd-palette-open.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Admin Workspace" data-name="admin modal open 46-admin-modal-open.png">
+    <a class="thumb" href="/stitch-screenshots/46-admin-modal-open.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/46-admin-modal-open.png" alt="Admin Modal Open" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Admin Workspace</div>
+        <div class="name">Admin Modal Open</div>
+        <div class="size">270 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/46-admin-modal-open.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/46-admin-modal-open.png" download="46-admin-modal-open.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin add modal 47-super-admin-add-modal.png">
+    <a class="thumb" href="/stitch-screenshots/47-super-admin-add-modal.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/47-super-admin-add-modal.png" alt="Super Admin Add Modal" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Add Modal</div>
+        <div class="size">211 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/47-super-admin-add-modal.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/47-super-admin-add-modal.png" download="47-super-admin-add-modal.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Super Admin" data-name="super admin home studio dark 48-super-admin-home-studio-dark.png">
+    <a class="thumb" href="/stitch-screenshots/48-super-admin-home-studio-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/48-super-admin-home-studio-dark.png" alt="Super Admin Home Studio Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Super Admin</div>
+        <div class="name">Super Admin Home Studio Dark</div>
+        <div class="size">204 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/48-super-admin-home-studio-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/48-super-admin-home-studio-dark.png" download="48-super-admin-home-studio-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile super admin festivals 49-mobile-super-admin-festivals.png">
+    <a class="thumb" href="/stitch-screenshots/49-mobile-super-admin-festivals.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/49-mobile-super-admin-festivals.png" alt="Mobile Super Admin Festivals" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Super Admin Festivals</div>
+        <div class="size">236 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/49-mobile-super-admin-festivals.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/49-mobile-super-admin-festivals.png" download="49-mobile-super-admin-festivals.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile admin drawer open 50-mobile-admin-drawer-open.png">
+    <a class="thumb" href="/stitch-screenshots/50-mobile-admin-drawer-open.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/50-mobile-admin-drawer-open.png" alt="Mobile Admin Drawer Open" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Admin Drawer Open</div>
+        <div class="size">112 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/50-mobile-admin-drawer-open.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/50-mobile-admin-drawer-open.png" download="50-mobile-admin-drawer-open.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile public results 51-mobile-public-results.png">
+    <a class="thumb" href="/stitch-screenshots/51-mobile-public-results.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/51-mobile-public-results.png" alt="Mobile Public Results" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Public Results</div>
+        <div class="size">115 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/51-mobile-public-results.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/51-mobile-public-results.png" download="51-mobile-public-results.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Mobile" data-name="mobile results hub dark 52-mobile-results-hub-dark.png">
+    <a class="thumb" href="/stitch-screenshots/52-mobile-results-hub-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/52-mobile-results-hub-dark.png" alt="Mobile Results Hub Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Mobile</div>
+        <div class="name">Mobile Results Hub Dark</div>
+        <div class="size">176 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/52-mobile-results-hub-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/52-mobile-results-hub-dark.png" download="52-mobile-results-hub-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+  <article class="card" data-cat="Public Pages" data-name="404 desktop dark 53-404-desktop-dark.png">
+    <a class="thumb" href="/stitch-screenshots/53-404-desktop-dark.png" target="_blank" rel="noopener"><img src="/stitch-screenshots/53-404-desktop-dark.png" alt="404 Desktop Dark" loading="lazy" /></a>
+    <div class="meta">
+      <div style="min-width:0;">
+        <div class="cat">Public Pages</div>
+        <div class="name">404 Desktop Dark</div>
+        <div class="size">230 KB</div>
+      </div>
+      <div class="actions">
+        <button type="button" class="link-btn" data-copy="/stitch-screenshots/53-404-desktop-dark.png">Copy URL</button>
+        <a class="dl" href="/stitch-screenshots/53-404-desktop-dark.png" download="53-404-desktop-dark.png">PNG</a>
+      </div>
+    </div>
+  </article>
+</main>
+<script>
+  const files = ["01-homepage-desktop-light.png", "02-homepage-desktop-light-full.png", "03-homepage-desktop-dark.png", "04-homepage-directory-full.png", "05-login-desktop-light.png", "06-login-desktop-dark.png", "07-login-pending-light.png", "08-results-hub-desktop-light.png", "09-results-hub-desktop-light-full.png", "10-results-hub-desktop-dark.png", "11-public-results-desktop-light.png", "12-public-results-desktop-dark.png", "13-live-display-desktop.png", "14-certificate-studio-desktop.png", "15-leader-portal-desktop.png", "16-team-point-poster-desktop.png", "17-registration-complete-desktop.png", "18-404-desktop-light.png", "19-admin-dashboard-desktop-light.png", "20-admin-dashboard-desktop-light-full.png", "21-admin-dashboard-desktop-dark.png", "22-super-admin-festivals-light.png", "23-super-admin-festivals-dark.png", "24-super-admin-home-studio.png", "25-super-admin-requests.png", "26-super-admin-users.png", "27-mobile-homepage-light.png", "28-mobile-login-light.png", "29-mobile-results-hub-light.png", "30-mobile-admin-dashboard-light.png", "31-mobile-homepage-dark.png", "32-admin-announcements.png", "33-admin-teams-categories.png", "34-admin-students.png", "35-admin-programs.png", "36-admin-judges.png", "37-admin-mark-entry.png", "38-admin-results.png", "39-admin-top-scorers.png", "40-admin-schedule.png", "41-admin-exports.png", "42-admin-finance.png", "43-admin-audit-backup.png", "44-admin-settings.png", "45-admin-cmd-palette-open.png", "46-admin-modal-open.png", "47-super-admin-add-modal.png", "48-super-admin-home-studio-dark.png", "49-mobile-super-admin-festivals.png", "50-mobile-admin-drawer-open.png", "51-mobile-public-results.png", "52-mobile-results-hub-dark.png", "53-404-desktop-dark.png"];
+  const abs = (f) => new URL(f.startsWith('/') ? f : '/stitch-screenshots/' + f, window.location.origin).href;
+  let activeCat = 'All';
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const search = document.getElementById('searchInput');
+  function applyFilter() {
+    const q = search.value.trim().toLowerCase();
+    cards.forEach(c => {
+      const matchCat = activeCat === 'All' || c.dataset.cat === activeCat;
+      const matchQ = !q || c.dataset.name.includes(q);
+      c.classList.toggle('hidden', !(matchCat && matchQ));
+    });
+  }
+  document.querySelectorAll('[data-tab]').forEach(t => {
+    t.addEventListener('click', () => {
+      activeCat = t.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('active', x === t));
+      applyFilter();
+    });
+  });
+  search.addEventListener('input', applyFilter);
+  document.querySelectorAll('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(abs(btn.getAttribute('data-copy')));
+      const orig = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => btn.textContent = orig, 1400);
+    });
+  });
+  document.getElementById('copyAllBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const visible = cards.filter(c => !c.classList.contains('hidden')).map(c => c.querySelector('[data-copy]').getAttribute('data-copy'));
+    await navigator.clipboard.writeText(visible.map(abs).join('\n'));
+    const orig = btn.textContent;
+    btn.textContent = 'Copied ' + visible.length + ' links';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+</script>
+</body>
+</html>
