@@ -279,7 +279,6 @@ test('Admin & Super Admin HTML and JS modules reference only valid icons and con
     'certificate-testing.js',
     'public-results.js',
     'public-results-hub.js',
-    'judge-portal.js',
     'leader-portal.js',
     'live-display.js',
   ]);

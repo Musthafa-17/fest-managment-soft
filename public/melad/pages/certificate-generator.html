@@ -4,18 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Certificate Studio — Festival Management</title>
+    <meta name="theme-color" content="#F3FAFF">
     
     <!-- Favicon Package -->
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts (Stitch UI + Print Serif) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cinzel:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Certificate Stylesheet & Print Engine -->
+    <!-- Stitch Design Tokens + Certificate Stylesheet & Print Engine -->
+    <link rel="stylesheet" href="../css/engine/tokens.css">
     <link rel="stylesheet" href="../css/certificate.css">
 
     <!-- html2canvas for High-Res Image Export -->
@@ -26,23 +28,23 @@
            STUDIO CONTROLLER LAYOUT & MODERN UI STYLES
            ========================================================== */
         body {
-            background-color: #070B14;
-            color: #E2E8F0;
+            background-color: var(--geo-canvas, #F3FAFF);
+            color: var(--geo-ink, #041E28);
             margin: 0;
             padding: 0;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
             overflow-x: hidden;
         }
 
         /* Top Action / Navigation Bar */
         .studio-navbar {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: color-mix(in srgb, var(--geo-surface, #FFFFFF) 88%, transparent);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
             height: 64px;
             display: flex;
             align-items: center;
@@ -63,37 +65,38 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            color: #94A3B8;
+            color: var(--geo-ink-muted, #3E494A);
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
             padding: 6px 12px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            transition: all 0.2s;
+            border-radius: 9999px;
+            background: var(--geo-surface-alt, #E6F6FF);
+            border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
+            transition: all 0.16s ease-out;
         }
 
         .back-link:hover {
-            color: #FFF;
-            background: rgba(255, 255, 255, 0.08);
+            color: var(--geo-ink, #041E28);
+            border-color: var(--geo-accent, #006972);
         }
 
         .brand-badge {
-            background: linear-gradient(135deg, #C5A059, #8A651E);
-            color: #0A192F;
+            background: var(--geo-accent-soft, #CDF9FF);
+            color: var(--geo-accent-ink, #00363C);
             font-weight: 800;
             font-size: 11px;
-            padding: 4px 8px;
-            border-radius: 6px;
-            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            letter-spacing: 0.8px;
         }
 
         .brand-title {
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', sans-serif);
             font-size: 16px;
             font-weight: 700;
-            color: #F8FAFC;
-            letter-spacing: 0.3px;
+            color: var(--geo-ink, #041E28);
+            letter-spacing: -0.02em;
         }
 
         .studio-nav-actions {
@@ -107,35 +110,35 @@
             align-items: center;
             gap: 8px;
             padding: 8px 16px;
-            border-radius: 8px;
+            border-radius: 9999px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.16s ease-out;
             border: none;
             text-decoration: none;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #C5A059 0%, #D4AF37 50%, #996515 100%);
-            color: #0A192F;
-            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+            background: var(--geo-accent, #006972);
+            color: var(--geo-on-accent, #FFFFFF);
+            box-shadow: 0 4px 12px rgba(var(--geo-accent-rgb, 0, 105, 114), 0.24);
         }
 
         .btn-primary:hover {
+            background: var(--geo-accent-hover, #00545C);
             transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.45);
         }
 
         .btn-secondary {
-            background: rgba(255, 255, 255, 0.08);
-            color: #E2E8F0;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: var(--geo-surface, #FFFFFF);
+            color: var(--geo-ink, #041E28);
+            border: 1px solid var(--geo-border-strong, #BEC8CA);
         }
 
         .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.14);
-            color: #FFF;
+            background: var(--geo-surface-alt, #E6F6FF);
+            border-color: var(--geo-accent, #006972);
         }
 
         /* Workspace Grid */
@@ -147,8 +150,8 @@
 
         /* Control Sidebar */
         .control-sidebar {
-            background: #0B1322;
-            border-right: 1px solid rgba(255, 255, 255, 0.07);
+            background: var(--geo-surface, #FFFFFF);
+            border-right: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
             padding: 20px 18px 80px 18px;
             overflow-y: auto;
             max-height: calc(100vh - 64px);
@@ -159,15 +162,15 @@
         }
 
         .control-sidebar::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.15);
+            background: var(--geo-border-strong, #BEC8CA);
             border-radius: 4px;
         }
 
         .sidebar-section {
-            margin-bottom: 20px;
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 12px;
+            margin-bottom: 16px;
+            background: var(--geo-surface-alt, #E6F6FF);
+            border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
+            border-radius: 16px;
             padding: 14px;
         }
 
@@ -175,14 +178,15 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', sans-serif);
             font-size: 12.5px;
             font-weight: 700;
-            color: #C5A059;
+            color: var(--geo-accent, #006972);
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
             margin-bottom: 12px;
             padding-bottom: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            border-bottom: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
         }
 
         .form-group {
@@ -193,17 +197,17 @@
             display: block;
             font-size: 11.5px;
             font-weight: 600;
-            color: #94A3B8;
+            color: var(--geo-ink-muted, #3E494A);
             margin-bottom: 4px;
         }
 
         .form-control {
             width: 100%;
-            background: #060D17;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #F8FAFC;
+            background: var(--geo-surface, #FFFFFF);
+            border: 1px solid var(--geo-border-strong, #BEC8CA);
+            color: var(--geo-ink, #041E28);
             padding: 8px 10px;
-            border-radius: 7px;
+            border-radius: 12px;
             font-size: 12.5px;
             font-family: inherit;
             transition: all 0.2s ease;
@@ -223,11 +227,11 @@
         }
 
         .btn-preset {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #CBD5E1;
+            background: var(--geo-surface-2, #E9F2F8);
+            border: 1px solid var(--geo-border, #CBD8DC);
+            color: var(--geo-ink, #041E28);
             padding: 7px 8px;
-            border-radius: 6px;
+            border-radius: 10px;
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
@@ -236,9 +240,9 @@
         }
 
         .btn-preset:hover {
-            background: rgba(197, 160, 89, 0.15);
-            border-color: #C5A059;
-            color: #FFF;
+            background: var(--geo-accent-soft, rgba(0, 105, 114, 0.12));
+            border-color: var(--geo-accent, #006972);
+            color: var(--geo-accent, #006972);
         }
 
         .file-upload-btn {
@@ -247,24 +251,24 @@
             justify-content: center;
             gap: 6px;
             padding: 7px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: var(--geo-surface-2, #E9F2F8);
+            border: 1px dashed var(--geo-border-strong, #BEC8CA);
             font-size: 11px;
-            color: #94A3B8;
+            color: var(--geo-ink-muted, #3E494A);
             cursor: pointer;
             transition: all 0.2s;
         }
 
         .file-upload-btn:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: #C5A059;
-            color: #F8FAFC;
+            background: var(--geo-accent-soft, rgba(0, 105, 114, 0.1));
+            border-color: var(--geo-accent, #006972);
+            color: var(--geo-ink, #041E28);
         }
 
         /* Certificate Stage Area */
         .stage-area {
-            background: #040711;
+            background: var(--geo-canvas, #F3FAFF);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -284,7 +288,7 @@
         }
 
         .stage-header-hint {
-            color: #64748B;
+            color: var(--geo-ink-muted, #3E494A);
             font-size: 12.5px;
             display: flex;
             align-items: center;
@@ -292,42 +296,42 @@
         }
 
         .stage-header-hint span {
-            background: rgba(255, 255, 255, 0.06);
+            background: var(--geo-accent-soft, rgba(0, 105, 114, 0.12));
             padding: 3px 8px;
-            border-radius: 4px;
+            border-radius: 6px;
             font-weight: 600;
-            color: #C5A059;
+            color: var(--geo-accent, #006972);
         }
 
         .zoom-toolbar {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: rgba(255, 255, 255, 0.05);
+            background: var(--geo-surface, #FFFFFF);
             padding: 3px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            border: 1px solid var(--geo-border, #CBD8DC);
         }
 
         .zoom-btn {
             background: transparent;
             border: none;
-            color: #94A3B8;
+            color: var(--geo-ink-muted, #3E494A);
             font-size: 11.5px;
             font-weight: 600;
             padding: 4px 10px;
-            border-radius: 5px;
+            border-radius: 7px;
             cursor: pointer;
             transition: all 0.2s;
         }
 
         .zoom-btn:hover {
-            color: #FFF;
+            color: var(--geo-ink, #041E28);
         }
 
         .zoom-btn.active {
-            background: #C5A059;
-            color: #0A192F;
+            background: var(--geo-accent, #006972);
+            color: var(--geo-on-accent, #FFFFFF);
         }
 
         /* Scale Wrapper for Desktop Screen */
@@ -352,6 +356,7 @@
         </div>
 
         <div class="studio-nav-actions">
+            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
             <button class="btn-action btn-secondary" id="btnDownloadSvg" title="Download pure vector master template">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Master SVG
@@ -421,9 +426,9 @@
                 <div class="form-group">
                     <label for="selectPosition">Select Position Tier</label>
                     <select id="selectPosition" class="form-control">
-                        <option value="FIRST" selected>🥇 FIRST POSITION (Regal Gold)</option>
-                        <option value="SECOND">🥈 SECOND POSITION (Sterling Silver)</option>
-                        <option value="THIRD">🥉 THIRD POSITION (Antique Bronze)</option>
+                        <option value="FIRST" selected>1st Position (Regal Gold)</option>
+                        <option value="SECOND">2nd Position (Sterling Silver)</option>
+                        <option value="THIRD">3rd Position (Antique Bronze)</option>
                     </select>
                 </div>
             </div>
@@ -688,7 +693,9 @@
 
     </main>
 
-    <!-- Certificate Generator Logic -->
+    <!-- Certificate Generator Logic & Shared Engines -->
+    <script type="module" src="../js/theme-controller.js"></script>
+    <script type="module" src="../js/fms-engine.js"></script>
     <script src="../js/certificate-generator.js"></script>
 </body>
 </html>

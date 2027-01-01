@@ -1313,11 +1313,6 @@ async function startServer() {
     res.sendFile(path.join(meladDir, "pages", "admin-login.html"));
   });
 
-  app.get(["/screenshot", "/screenshot/"], (_req, res) => {
-    res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
-    res.sendFile(path.join(meladDir, "stitch-screenshots", "index.html"));
-  });
-
   const staticCacheHeaders = (res: Response, filePath: string) => {
     const base = path.basename(filePath);
     if (base === "sw-app.js") {

@@ -88,7 +88,7 @@ export async function initResultsView(container, topActions) {
             </div>
             <div class="filter-item res-btn-wrapper">
                 <button class="btn btn-primary btn-sm filter-btn" id="btnPublishAll" style="font-weight:700; display:inline-flex; align-items:center; gap:0.35rem;">${uiIcon('bolt', { size: 14 })} Publish All</button>
-                <button class="btn btn-secondary btn-sm filter-btn" id="btnPublishPublic" style="font-weight:700; margin-left: 0.5rem; background: #10b981; color: white; display:inline-flex; align-items:center; gap:0.35rem;">${uiIcon('globe', { size: 14 })} Publish Public</button>
+                <button class="btn btn-secondary btn-sm filter-btn" id="btnPublishPublic" style="font-weight:700; margin-left: 0.5rem; background: var(--geo-success, #006C4A); color: var(--geo-on-accent, #FFFFFF); border: none; display:inline-flex; align-items:center; gap:0.35rem;">${uiIcon('globe', { size: 14 })} Publish Public</button>
             </div>
         </div>
     `;
@@ -1066,7 +1066,7 @@ async function initClassAwardsUI(container) {
                     display: flex;
                     flex-direction: column;
                     gap: 1.5rem;
-                    font-family: 'Inter', sans-serif;
+                    font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
                     width: 100%;
                     box-sizing: border-box;
                 }

@@ -220,16 +220,16 @@ function updateTeamChampionship() {
         if (rank === 1) {
             cardModifier = 'podium-card-1st';
             rankBadgeClass = 'podium-rank-1st';
-            rankContent = '🥇';
-            crownHTML = '<span class="podium-crown">👑</span>';
+            rankContent = '1st';
+            crownHTML = '<span class="podium-crown" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm0 2h14v2H5v-2z"/></svg></span>';
         } else if (rank === 2) {
             cardModifier = 'podium-card-2nd';
             rankBadgeClass = 'podium-rank-2nd';
-            rankContent = '🥈';
+            rankContent = '2nd';
         } else if (rank === 3) {
             cardModifier = 'podium-card-3rd';
             rankBadgeClass = 'podium-rank-3rd';
-            rankContent = '🥉';
+            rankContent = '3rd';
         }
 
         const prevPoints = previousTeamPoints[t.name] || 0;
@@ -303,9 +303,9 @@ function updateTeamChampionship() {
             const rank = t.rank;
             let rankClass = '';
             let rankBadgeText = `${rank}`;
-            if (rank === 1) { rankClass = 'rank-1st'; rankBadgeText = '🥇'; }
-            else if (rank === 2) { rankClass = 'rank-2nd'; rankBadgeText = '🥈'; }
-            else if (rank === 3) { rankClass = 'rank-3rd'; rankBadgeText = '🥉'; }
+            if (rank === 1) { rankClass = 'rank-1st'; rankBadgeText = '1st'; }
+            else if (rank === 2) { rankClass = 'rank-2nd'; rankBadgeText = '2nd'; }
+            else if (rank === 3) { rankClass = 'rank-3rd'; rankBadgeText = '3rd'; }
 
             const pct = Math.min((t.points / maxPoints) * 100, 100);
             const prevPoints = previousTeamPoints[t.name] || 0;
@@ -562,7 +562,7 @@ function updateCategoryPerformance() {
         desktopHTML += `
             <div class="cat-perf-card">
                 <div class="cat-perf-title">
-                    <span>📁</span> ${escapeHTML(catName)}
+                    <span aria-hidden="true" style="display:inline-flex;align-items:center;color:var(--geo-accent);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span> ${escapeHTML(catName)}
                 </div>
                 <div class="cat-perf-bars">
                     ${teams.map(t => `
@@ -581,7 +581,7 @@ function updateCategoryPerformance() {
         mobHTML += `
             <div class="app-cat-perf-card">
                 <div class="app-cat-perf-title">
-                    <span>📁</span> ${escapeHTML(catName)}
+                    <span aria-hidden="true" style="display:inline-flex;align-items:center;color:var(--geo-accent);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span> ${escapeHTML(catName)}
                 </div>
                 <div class="app-cat-perf-bars">
                     ${teams.map(t => `
@@ -1262,7 +1262,7 @@ function setupFilters() {
         if (btn.classList.contains('loading')) return;
 
         if (!selectedCategory || !selectedGender || !selectedProgramId) {
-            showToast("⚠️ Please select Category, Gender, and Program!");
+            showToast("Please select Category, Gender, and Program.");
             return;
         }
 
@@ -1295,7 +1295,7 @@ function setupFilters() {
         setTimeout(() => circle.remove(), 600);
 
         // Add loading state
-        btn.innerHTML = `<span>⏳ Searching...</span>`;
+        btn.innerHTML = `<span>Searching...</span>`;
         btn.classList.add('loading');
 
         // Unsubscribe previous listener
@@ -1362,7 +1362,7 @@ function setupFilters() {
                 activeResultUnsubscribe = null;
             }
             activeResultKey = "";
-            showToast("⚠️ Failed to retrieve results. Please try again.");
+            showToast("Failed to retrieve results. Please try again.");
         });
     };
 
@@ -1488,7 +1488,7 @@ function getMiniPosterHTML(r, bgId, templateId, resultNumber, madrasaName) {
             <div style="position: absolute; top: 10px; bottom: 10px; left: 10px; right: 10px; background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; z-index: 2; box-sizing: border-box;">
                 <div style="text-align: center; line-height: 1.1;">
                     <span style="font-size: 4px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">${getCategoryWithGenderHTML(r.categoryName, r.genderCategory || r.gender, true)}</span>
-                    <div style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 6.5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;">${escapeHTML(r.programName)}</div>
+                    <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 6.5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;">${escapeHTML(r.programName)}</div>
                     <div style="display: inline-block; background: rgba(255,255,255,0.08); border: 0.25px solid rgba(255,255,255,0.15); border-radius: 4px; padding: 1px 3px; font-size: 3.5px; font-weight: 700; color: white; margin-top: 2px;">RESULT ${resultNumber}</div>
                 </div>
 
@@ -1542,7 +1542,7 @@ function getMiniPosterHTML(r, bgId, templateId, resultNumber, madrasaName) {
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
                     <div style="display: flex; flex-direction: column; text-align: left; max-width: 70px; line-height: 1;">
                         <span style="font-size: 3px; font-weight: 700; color: rgba(255, 255, 255, 0.45); letter-spacing: 0.5px;">STANDINGS</span>
-                        <div style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; margin-top: 1px;">${escapeHTML(r.programName)}</div>
+                        <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; margin-top: 1px;">${escapeHTML(r.programName)}</div>
                         <span style="font-size: 3.5px; font-weight: 700; color: #fbbf24; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 1px;">${getCategoryWithGenderHTML(r.categoryName, r.genderCategory || r.gender, true)}</span>
                     </div>
                     <div style="display: flex; flex-direction: column; align-items: center; gap: 1px;">
@@ -1607,7 +1607,7 @@ function getMiniPosterHTML(r, bgId, templateId, resultNumber, madrasaName) {
                     <div style="width: 35%; display: flex; flex-direction: column; justify-content: space-between; border-right: 0.25px solid rgba(255, 255, 255, 0.15); padding-right: 4px; box-sizing: border-box; text-align: left; line-height: 1.1;">
                         <div>
                             <span style="font-size: 3px; font-weight: 700; color: rgba(255, 255, 255, 0.45); letter-spacing: 0.3px; display: block;">OFFICIAL RESULT</span>
-                            <div style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; margin-top: 1px;">${escapeHTML(r.programName)}</div>
+                            <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase; margin-top: 1px;">${escapeHTML(r.programName)}</div>
                             <span style="font-size: 3.5px; font-weight: 700; color: #fbbf24; letter-spacing: 0.5px; text-transform: uppercase; margin-top: 1px; display: block;">${getCategoryWithGenderHTML(r.categoryName, r.genderCategory || r.gender, true)}</span>
                             <div style="display: inline-block; border: 0.25px solid rgba(255, 255, 255, 0.25); border-radius: 2px; padding: 1px 3px; font-size: 3px; font-weight: 800; color: rgba(255, 255, 255, 0.85); letter-spacing: 0.5px; text-transform: uppercase; margin-top: 2px;">R-${resultNumber}</div>
                         </div>
@@ -1665,7 +1665,7 @@ function getMiniPosterHTML(r, bgId, templateId, resultNumber, madrasaName) {
                         <span style="font-size: 4px; color: #fbbf24; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">${getCategoryWithGenderHTML(r.categoryName, r.genderCategory || r.gender, true)}</span>
                         <span style="background: rgba(255,255,255,0.08); border: 0.25px solid rgba(255,255,255,0.15); border-radius: 4px; padding: 1px 3px; font-size: 3.5px; font-weight: 700; color: white;">R${resultNumber}</span>
                     </div>
-                    <div style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-size: 6.5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;">${escapeHTML(r.programName)}</div>
+                    <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 6.5px; font-weight: 800; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: uppercase;">${escapeHTML(r.programName)}</div>
                 </div>
                 
                 <div style="display: flex; flex-direction: column; gap: 4px; margin: 4px 0;">
@@ -2052,13 +2052,13 @@ async function renderSingleResult(r) {
             </div>
 
             <!-- Dynamic Template Selection Picker -->
-            <div class="template-picker-card" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(16, 120, 80, 0.15); border-radius: 28px; padding: 24px 20px; margin: 30px auto 10px auto; max-width: 500px; width: 100%; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.04); box-sizing: border-box; text-align: center;">
-                <button type="button" class="btn-action-primary btn-change-template" data-id="${r.id}" style="width: 100%; padding: 14px; border-radius: 18px; font-weight: 800; font-size: 15px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">📐 Change Template</button>
+            <div class="template-picker-card" style="background: var(--lg-surface); backdrop-filter: blur(22px) saturate(155%); -webkit-backdrop-filter: blur(22px) saturate(155%); border: 1px solid var(--lg-border); border-radius: 24px; padding: 20px; margin: 28px auto 10px auto; max-width: 500px; width: 100%; box-shadow: var(--lg-shadow); box-sizing: border-box; text-align: center;">
+                <button type="button" class="btn-action-primary btn-change-template" data-id="${r.id}" style="width: 100%; padding: 14px; border-radius: 16px; font-weight: 800; font-size: 15px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Change Template</button>
             </div>
 
             <!-- Background Image Selection Thumbnail Strip (□ □ □ □) -->
             <div class="bg-picker-card">
-                <span class="bg-picker-title">🎨 BACKGROUND DESIGN</span>
+                <span class="bg-picker-title">Background Design</span>
                 <div class="thumbnail-list">
                     <div class="thumb ${bgId === 1 ? 'active' : ''}" data-id="${r.id}" data-bg="1">
                         <img src="../assets/poster-backgrounds/bg1.jpg" alt="Bg 1">
@@ -2094,7 +2094,7 @@ async function renderSingleResult(r) {
                         ${hasCustomImage ? `
                             <img src="${storedCustom}" alt="Custom Bg" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">
                         ` : `
-                            <span class="upload-btn-icon">➕</span>
+                            <span class="upload-btn-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
                             <span class="upload-btn-label">UPLOAD</span>
                         `}
                     </div>
@@ -2104,8 +2104,8 @@ async function renderSingleResult(r) {
 
             <!-- Balanced Actions Buttons Row -->
             <div class="poster-actions" style="margin-top: clamp(20px, 4vw, 30px); display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 500px; margin-inline: auto; box-sizing: border-box;">
-                <button class="btn-action-primary btn-download" data-id="${r.id}" style="width: 100%; padding: 14px; border-radius: 18px; font-weight: 800; font-size: 15px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">📥 Download Poster Image</button>
-                <button type="button" class="btn-action-secondary btn-back-leaderboard" style="width: 100%; padding: 14px; border-radius: 18px; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">🏆 View Live Standings</button>
+                <button class="btn-action-primary btn-download" data-id="${r.id}" style="width: 100%; padding: 14px; border-radius: 16px; font-weight: 800; font-size: 15px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download Poster Image</button>
+                <button type="button" class="btn-action-secondary btn-back-leaderboard" style="width: 100%; padding: 14px; border-radius: 16px; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>View Live Standings</button>
             </div>
 
         </div>
@@ -2293,11 +2293,11 @@ function renderError(title, msg) {
     const mobPosterRoot = document.getElementById('mobPosterRoot');
 
     const emptyHTML = `
-        <div class="empty-state" style="text-align: center; padding: 3rem 1.5rem; max-width: 500px; margin: 30px auto; background: rgba(255,255,255,0.85); border-radius: 28px; border: 1px solid rgba(220,38,38,0.15); box-shadow: 0 15px 35px rgba(0,0,0,0.02);">
-            <div class="empty-icon" style="font-size: 3rem; margin-bottom: 1rem;">❌</div>
-            <h2 style="color:#dc2626; margin-bottom:0.5rem; font-family:'Playfair Display', serif; font-weight:700;">${escapeHTML(title)}</h2>
-            <p style="color:#64748b; font-weight:500; margin-bottom: 1.5rem;">${escapeHTML(msg)}</p>
-            <button type="button" class="btn-action-secondary btn-back-leaderboard" style="width: 100%; padding: 14px; border-radius: 18px; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">🏆 View Live Standings</button>
+        <div class="empty-state" style="text-align: center; padding: 3rem 1.5rem; max-width: 500px; margin: 30px auto; background: var(--lg-surface); border-radius: 24px; border: 1px solid var(--lg-border); box-shadow: var(--lg-shadow);">
+            <div class="empty-icon" style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--geo-danger-soft);color:var(--geo-danger);margin-bottom: 1rem;" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></div>
+            <h2 style="color:var(--geo-danger); margin-bottom:0.5rem; font-family:var(--geo-font-display,'Bricolage Grotesque',sans-serif); font-weight:800;">${escapeHTML(title)}</h2>
+            <p style="color:var(--geo-ink-muted); font-weight:500; margin-bottom: 1.5rem;">${escapeHTML(msg)}</p>
+            <button type="button" class="btn-action-secondary btn-back-leaderboard" style="width: 100%; padding: 14px; border-radius: 16px; font-weight: 800; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>View Live Standings</button>
         </div>
     `;
 
@@ -2813,7 +2813,7 @@ async function generatePosterCanvas(r) {
 
         // 10. Wait for CSS and layout calculations to stabilize via requestAnimationFrame and small timeout
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        await new Promise(resolve => setTimeout(resolve, 350));
+        await new Promise(resolve => setTimeout(resolve, 80));
 
         // 11. Run html2canvas on the poster element inside the iframe
         const scaleFactor = 1200 / 450;
@@ -2855,7 +2855,7 @@ async function downloadPosterAsImage(cardId) {
     showToast("Generating image download...");
     const canvas = await generatePosterCanvas(r);
     if (!canvas) {
-        showToast("⚠️ Image download failed. Please try again.");
+        showToast("Image download failed. Please try again.");
         return;
     }
 
@@ -2909,12 +2909,12 @@ async function sharePosterContent(cardId) {
     const r2Label = sorted[1] ? ordinalLabel(sorted[1].rank) : '2nd';
     const r3Label = sorted[2] ? ordinalLabel(sorted[2].rank) : '3rd';
 
-    const medal1 = sorted[0] && sorted[0].rank === 1 ? '🥇' : (sorted[0] && sorted[0].rank === 2 ? '🥈' : (sorted[0] && sorted[0].rank === 3 ? '🥉' : '🏅'));
-    const medal2 = sorted[1] && sorted[1].rank === 1 ? '🥇' : (sorted[1] && sorted[1].rank === 2 ? '🥈' : (sorted[1] && sorted[1].rank === 3 ? '🥉' : '🏅'));
-    const medal3 = sorted[2] && sorted[2].rank === 1 ? '🥇' : (sorted[2] && sorted[2].rank === 2 ? '🥈' : (sorted[2] && sorted[2].rank === 3 ? '🥉' : '🏅'));
+    const medal1 = sorted[0] && sorted[0].rank === 1 ? '[1st]' : (sorted[0] && sorted[0].rank === 2 ? '[2nd]' : (sorted[0] && sorted[0].rank === 3 ? '[3rd]' : '[Rank]'));
+    const medal2 = sorted[1] && sorted[1].rank === 1 ? '[1st]' : (sorted[1] && sorted[1].rank === 2 ? '[2nd]' : (sorted[1] && sorted[1].rank === 3 ? '[3rd]' : '[Rank]'));
+    const medal3 = sorted[2] && sorted[2].rank === 1 ? '[1st]' : (sorted[2] && sorted[2].rank === 2 ? '[2nd]' : (sorted[2] && sorted[2].rank === 3 ? '[3rd]' : '[Rank]'));
 
     const portalUrl = window.location.href;
-    const shareText = `🏆 *${r.programName.toUpperCase()}* Result Published!\n\n*${madrasaName}*\nCategory: *${r.categoryName}*\n\n${medal1} *${r1Label}:* ${w1}\n${medal2} *${r2Label}:* ${w2}\n${medal3} *${r3Label}:* ${w3}\n\nCheck official standings on the portal:\n${portalUrl}`;
+    const shareText = `*${r.programName.toUpperCase()}* Result Published!\n\n*${madrasaName}*\nCategory: *${r.categoryName}*\n\n${medal1} *${r1Label}:* ${w1}\n${medal2} *${r2Label}:* ${w2}\n${medal3} *${r3Label}:* ${w3}\n\nCheck official standings on the portal:\n${portalUrl}`;
 
     // Helper function for clipboard text copy fallback
     const copyToClipboardFallback = () => {

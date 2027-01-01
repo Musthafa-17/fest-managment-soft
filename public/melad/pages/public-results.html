@@ -12,7 +12,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#F8FAF9">
+    <meta name="theme-color" content="#F3FAFF">
     <script>
         (function () {
             try {
@@ -29,7 +29,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="../css/ui-engine.css">
     <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -49,7 +49,7 @@
 
         body {
             background-color: var(--geo-canvas);
-            font-family: var(--geo-font-body, 'Inter', sans-serif);
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             margin: 0;
             padding: 0;
             color: var(--geo-ink);
@@ -80,12 +80,12 @@
            ───────────────────────────────────────────────────────────── */
         .public-header {
             text-align: center;
-            background: linear-gradient(135deg, #012c22, #04543d, #0a6d52);
+            background: var(--accent-gradient);
             border-radius: 35px;
-            box-shadow: 0 25px 50px -15px rgba(1, 44, 34, 0.4);
-            color: white;
+            box-shadow: var(--geo-shadow-lg);
+            color: var(--geo-on-accent, #ffffff);
             position: relative;
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
 
             /* HERO SECTION RESPONSIVE FIX */
             width: 100%;
@@ -711,16 +711,16 @@
            BACKGROUND THUMBNAIL STRIP SWITCHER
            ───────────────────────────────────────────────────────────── */
         .bg-picker-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid rgba(16, 120, 80, 0.15);
-            border-radius: 28px;
+            background: var(--lg-surface);
+            backdrop-filter: blur(22px) saturate(155%);
+            -webkit-backdrop-filter: blur(22px) saturate(155%);
+            border: 1px solid var(--lg-border);
+            border-radius: 24px;
             padding: 24px 20px;
             margin: 30px auto 10px auto;
             max-width: 450px;
             width: 100%;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.04);
+            box-shadow: var(--lg-shadow);
             box-sizing: border-box;
             text-align: center;
         }
@@ -1195,18 +1195,24 @@
             bottom: 2rem;
             left: 50%;
             transform: translate(-50%, 100px);
-            background: #0f172a;
-            color: white;
+            background: var(--geo-ink);
+            color: var(--geo-surface);
             padding: 0.85rem 1.75rem;
             border-radius: 999px;
             font-size: 0.9rem;
             font-weight: 600;
             z-index: 2000;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            box-shadow: var(--geo-shadow-lg);
             opacity: 0;
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
             pointer-events: none;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--geo-border-strong);
+        }
+
+        html.dark .toast {
+            background: var(--geo-surface-alt);
+            color: var(--geo-ink);
+            border-color: var(--geo-border-strong);
         }
 
         .toast.show {
@@ -1218,10 +1224,10 @@
             grid-column: 1 / -1;
             text-align: center;
             padding: 5rem 2rem;
-            background: white;
+            background: var(--geo-surface);
             border-radius: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
-            border: 1px solid #e2e8f0;
+            box-shadow: var(--geo-shadow-sm);
+            border: 1px solid var(--geo-border);
             box-sizing: border-box;
         }
 
@@ -1234,6 +1240,7 @@
 
         .empty-state h3 {
             font-size: 1.25rem;
+            color: var(--geo-ink);
             margin: 0 0 0.5rem 0;
             font-weight: 800;
         }
@@ -1461,7 +1468,7 @@
         }
 
         .poster-brand-event-name {
-            font-family: 'Poppins', sans-serif;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(13px, 2.6vw, 18px);
             font-weight: 700;
             color: #f7df8a;
@@ -1475,7 +1482,7 @@
         }
 
         .poster-brand-madrasa-name {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(11px, 2.2vw, 14px);
             font-weight: 700;
             color: rgba(255, 255, 255, 0.9);
@@ -1488,7 +1495,7 @@
         }
 
         .poster-brand-tagline {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(9px, 1.8vw, 10px);
             font-weight: 400;
             color: rgba(255, 255, 255, 0.75);
@@ -1567,7 +1574,7 @@
             font-weight: 900;
             color: #f7df8a;
             line-height: 1;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             text-shadow: 0 0 18px rgba(247, 223, 138, 0.25);
         }
 
@@ -1586,7 +1593,7 @@
         }
 
         .t1-title {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(16px, 3.2vw, 22px);
             font-weight: 800;
             color: #ffffff;
@@ -1629,7 +1636,7 @@
         .t1-rank-num {
             font-size: 26px;
             font-weight: 800;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             min-width: 42px;
             text-align: center;
         }
@@ -1815,7 +1822,7 @@
         }
 
         .t2-program-title {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(16px, 3.2vw, 22px);
             font-weight: 800;
             color: #ffffff;
@@ -1947,7 +1954,7 @@
         .t2-rank-large {
             font-size: 48px;
             font-weight: 900;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             line-height: 1;
             user-select: none;
             pointer-events: none;
@@ -2092,7 +2099,7 @@
         }
 
         .t3-program-title {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(18px, 3.5vw, 24px);
             font-weight: 800;
             color: #ffffff;
@@ -2178,7 +2185,7 @@
         }
 
         .t3-rank-num-edit {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-weight: 800;
             font-size: 38px;
             letter-spacing: -1px;
@@ -2384,7 +2391,7 @@
         }
 
         .t4-program-title {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(16px, 3.2vw, 22px);
             font-weight: 800;
             color: #ffffff;
@@ -2490,7 +2497,7 @@
         }
 
         .t4-rank-num {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-weight: 800;
             font-size: 32px;
         }
@@ -2699,7 +2706,7 @@
         }
 
         .event-tagline {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(12px, 1.8vw, 16px);
             font-weight: 500;
             color: rgba(255, 255, 255, 0.9);
@@ -2739,7 +2746,7 @@
         }
 
         .meta-text {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             letter-spacing: 0.3px;
         }
 
@@ -2865,7 +2872,7 @@
         }
 
         .championship-subtitle {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(12px, 1.8vw, 15px);
             color: #475569;
             margin: 0;
@@ -2984,7 +2991,7 @@
         }
 
         .podium-team-title {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: 1.25rem;
             font-weight: 850;
             color: #0f172a;
@@ -3009,7 +3016,7 @@
         }
 
         .podium-points-label {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: 11px;
             color: #64748b;
             text-transform: uppercase;
@@ -3074,7 +3081,7 @@
             font-weight: 800;
             position: relative;
             flex-shrink: 0;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
         }
 
@@ -3092,7 +3099,7 @@
         }
 
         .team-title {
-            font-family: var(--geo-font-body, 'Inter', sans-serif);
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             font-size: clamp(14px, 2.2vw, 17px);
             font-weight: 800;
             color: var(--geo-ink);
@@ -4137,7 +4144,7 @@
             overflow-x: clip !important;
             background-color: var(--geo-canvas) !important;
             color: var(--text-dark) !important;
-            font-family: var(--geo-font-body, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif) !important;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif) !important;
         }
 
         .pr-topbar {
@@ -4239,6 +4246,7 @@
         .public-header {
             background: var(--lg-surface) !important;
             border: 1px solid var(--lg-border) !important;
+            border-top: 3px solid var(--geo-accent) !important;
             border-radius: 22px !important;
             box-shadow: var(--lg-shadow) !important;
             color: var(--text-dark) !important;
@@ -4274,7 +4282,7 @@
 
         .event-name,
         .app-event-name {
-            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif) !important;
             font-weight: 800 !important;
             letter-spacing: -0.03em !important;
             color: var(--text-dark) !important;
@@ -4373,7 +4381,7 @@
             color: var(--geo-on-accent, #ffffff) !important;
             border: none !important;
             border-radius: 12px !important;
-            font-family: var(--geo-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif) !important;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif) !important;
             font-weight: 700 !important;
             letter-spacing: -0.01em !important;
             box-shadow: 0 8px 20px -10px rgba(var(--geo-accent-rgb), 0.45) !important;
@@ -4419,7 +4427,7 @@
             padding: 0 !important;
             border-radius: 0 !important;
             color: var(--primary) !important;
-            font-family: var(--geo-font-body, 'Inter', sans-serif) !important;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif) !important;
             font-size: 0.72rem !important;
             font-weight: 800 !important;
             letter-spacing: 0.08em !important;
@@ -4444,7 +4452,7 @@
         .championship-title,
         .category-performance-title,
         .app-championship-title {
-            font-family: var(--geo-font-display, 'Plus Jakarta Sans', 'Inter', sans-serif) !important;
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif) !important;
             font-weight: 800 !important;
             letter-spacing: -0.025em !important;
             color: var(--text-dark) !important;
@@ -4652,6 +4660,7 @@
                 <span class="pr-brand-text-short">Fests</span>
             </a>
             <div class="pr-topbar-actions">
+                <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
                 <a href="/pages/live-display.html" id="prLiveLink" class="pr-top-link primary">Live Board</a>
             </div>
         </div>
@@ -4700,7 +4709,7 @@
                 <div class="glass-select-container" id="catFilterContainer">
                     <div class="glass-select-trigger" id="catSelectTrigger">
                         <span class="glass-select-text" id="catSelectedVal">Select Category</span>
-                        <span class="glass-select-arrow">▼</span>
+                        <span class="glass-select-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                     </div>
                     <div class="glass-select-panel" id="catSelectPanel">
                         <!-- Dynamic List Items -->
@@ -4711,7 +4720,7 @@
                 <div class="glass-select-container disabled" id="genderFilterContainer">
                     <div class="glass-select-trigger" id="genderSelectTrigger">
                         <span class="glass-select-text" id="genderSelectedVal">Select Gender</span>
-                        <span class="glass-select-arrow">▼</span>
+                        <span class="glass-select-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                     </div>
                     <div class="glass-select-panel" id="genderSelectPanel">
                         <!-- Dynamic List Items -->
@@ -4722,7 +4731,7 @@
                 <div class="glass-select-container disabled" id="progFilterContainer">
                     <div class="glass-select-trigger" id="progSelectTrigger">
                         <span class="glass-select-text" id="progSelectedVal">Select Program</span>
-                        <span class="glass-select-arrow">▼</span>
+                        <span class="glass-select-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                     </div>
                     <div class="glass-select-panel" id="progSelectPanel">
                         <!-- Dynamic List Items -->
@@ -4793,17 +4802,17 @@
             <div class="app-search-card" id="mobFilterBar" style="display: none;">
                 <div class="app-select-trigger" id="mobCatSelectTrigger">
                     <span class="app-select-value" id="mobCatSelectedVal">Select Category</span>
-                    <span class="app-select-chevron">▼</span>
+                    <span class="app-select-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
 
                 <div class="app-select-trigger disabled" id="mobGenderSelectTrigger">
                     <span class="app-select-value" id="mobGenderSelectedVal">Select Gender</span>
-                    <span class="app-select-chevron">▼</span>
+                    <span class="app-select-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
 
                 <div class="app-select-trigger disabled" id="mobProgSelectTrigger">
                     <span class="app-select-value" id="mobProgSelectedVal">Select Program</span>
-                    <span class="app-select-chevron">▼</span>
+                    <span class="app-select-chevron" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                 </div>
 
                 <button type="button" class="app-btn-search" id="mobBtnFilterSearch">Search Result</button>
@@ -4836,7 +4845,7 @@
             <!-- Mobile Results Poster View Container -->
             <div class="app-results-container" id="mobResultsList" style="display: none;">
                 <!-- Back to scoreboard button -->
-                <button type="button" class="app-btn-back" id="mobBtnBackToStandings">⬅ Back to Standings</button>
+                <button type="button" class="app-btn-back" id="mobBtnBackToStandings" style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back to Standings</button>
                 <div id="mobPosterRoot"></div>
             </div>
 
@@ -4848,7 +4857,7 @@
                     <div class="bottom-sheet-drag-handle"></div>
                     <div class="bottom-sheet-header">
                         <h3 class="bottom-sheet-title">Select Category</h3>
-                        <button class="bottom-sheet-close" id="mobCatCloseBtn">&times;</button>
+                        <button type="button" class="bottom-sheet-close" id="mobCatCloseBtn" aria-label="Close"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
                     </div>
                     <div class="bottom-sheet-body" id="mobCatOptionsList">
                         <!-- Categories dynamic items -->
@@ -4863,7 +4872,7 @@
                     <div class="bottom-sheet-drag-handle"></div>
                     <div class="bottom-sheet-header">
                         <h3 class="bottom-sheet-title">Select Gender</h3>
-                        <button class="bottom-sheet-close" id="mobGenderCloseBtn">&times;</button>
+                        <button type="button" class="bottom-sheet-close" id="mobGenderCloseBtn" aria-label="Close"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
                     </div>
                     <div class="bottom-sheet-body" id="mobGenderOptionsList">
                         <!-- Genders dynamic items -->
@@ -4878,7 +4887,7 @@
                     <div class="bottom-sheet-drag-handle"></div>
                     <div class="bottom-sheet-header">
                         <h3 class="bottom-sheet-title">Select Program</h3>
-                        <button class="bottom-sheet-close" id="mobProgCloseBtn">&times;</button>
+                        <button type="button" class="bottom-sheet-close" id="mobProgCloseBtn" aria-label="Close"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
                     </div>
                     <div class="bottom-sheet-body" id="mobProgOptionsList">
                         <!-- Programs dynamic items -->
@@ -4892,8 +4901,8 @@
     <div id="templateModal" class="template-modal">
         <div class="template-modal-content">
             <div class="template-modal-header">
-                <h2 class="template-modal-title">📐 Select Layout Template</h2>
-                <button type="button" class="template-modal-close" id="closeTemplateModalBtn">&times;</button>
+                <h2 class="template-modal-title">Select Layout Template</h2>
+                <button type="button" class="template-modal-close" id="closeTemplateModalBtn" aria-label="Close"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
             </div>
             <div class="template-grid" id="templateGrid">
                 <!-- Rendered dynamically in JS -->
@@ -4920,11 +4929,11 @@
         <span>Fest Management Soft</span>
         <div class="quiet-site-footer-links">
             <a href="/admin">Admin</a>
-            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
         </div>
     </footer>
 
     <script type="module" src="../js/theme-controller.js"></script>
+    <script type="module" src="../js/fms-engine.js"></script>
     <script type="module" src="../js/ui-engine.js"></script>
     <script type="module" src="../js/speed-engine.js"></script>
     <script type="module" src="../js/public-results.js?v=1.0.2"></script>

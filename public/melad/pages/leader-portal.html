@@ -4,19 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Team Leader Access Portal</title>
+    <meta name="theme-color" content="#F3FAFF">
     <!-- App Favicon Package -->
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/dashboard.css">
     <link rel="stylesheet" href="../css/participants-workflow.css">
     <link rel="stylesheet" href="../css/ui-engine.css">
     <script type="module" src="../js/theme-controller.js"></script>
     <script type="module" src="../js/ui-engine.js"></script>
+    <script type="module" src="../js/fms-engine.js"></script>
     <style>
         .portal-container {
             max-width: 1200px;
@@ -26,47 +28,48 @@
             width: 100%;
         }
         .error-card {
-            background: linear-gradient(135deg, #fef2f2, #fee2e2);
-            border: 1px solid #fca5a5;
-            color: #b91c1c;
-            border-radius: 12px;
+            background: linear-gradient(135deg, var(--geo-danger-soft, #FEF2F2), var(--geo-surface, #FFFFFF));
+            border: 1px solid var(--geo-danger, #DC2626);
+            color: var(--geo-danger, #DC2626);
+            border-radius: 16px;
             padding: 2.5rem;
             text-align: center;
             max-width: 500px;
             margin: 4rem auto;
-            box-shadow: 0 10px 25px rgba(220, 38, 38, 0.08);
+            box-shadow: var(--lg-shadow, 0 10px 25px rgba(220, 38, 38, 0.08));
         }
         .error-card svg {
             width: 4rem;
             height: 4rem;
             margin-bottom: 1rem;
-            color: #ef4444;
+            color: var(--geo-danger, #DC2626);
         }
         .error-card h2 {
             font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 0.5rem;
+            color: var(--geo-ink, #041E28);
         }
         .error-card p {
             font-size: 0.95rem;
-            color: #7f1d1d;
+            color: var(--geo-ink-muted, #3E494A);
             line-height: 1.5;
         }
         .program-card {
-            background: white;
-            border: 1.5px solid var(--pw-border);
-            border-radius: 12px;
+            background: var(--geo-surface, #FFFFFF);
+            border: 1px solid var(--pw-border);
+            border-radius: 14px;
             padding: 1.25rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            transition: all 0.18s ease;
+            box-shadow: var(--lg-shadow, 0 4px 10px rgba(0, 0, 0, 0.03));
         }
         .program-card:hover {
-            border-color: var(--pw-primary-light);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+            border-color: var(--geo-accent, #006972);
+            box-shadow: 0 10px 20px -6px rgba(var(--geo-accent-rgb, 0, 105, 114), 0.16);
             transform: translateY(-2px);
         }
         .program-info {
@@ -80,7 +83,7 @@
             gap: 0.5rem;
             flex-wrap: wrap;
             font-size: 0.75rem;
-            color: #64748b;
+            color: var(--geo-ink-muted, #3E494A);
         }
         .program-grid {
             display: grid;
@@ -94,15 +97,16 @@
             }
         }
         .portal-header {
-            background: linear-gradient(135deg, #1e293b, #0f172a);
-            color: white;
-            border-radius: 16px;
+            background: linear-gradient(135deg, #00545C 0%, #006972 52%, #0284C7 100%);
+            color: #ffffff;
+            border-radius: 20px;
             padding: 2rem;
             margin-bottom: 2rem;
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.15);
+            box-shadow: 0 16px 34px -14px rgba(0, 84, 92, 0.48);
             display: flex;
             flex-direction: column;
             gap: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.14);
         }
         .portal-header-top {
             display: flex;
@@ -112,34 +116,36 @@
             gap: 1rem;
         }
         .portal-header-title {
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
             font-size: 1.75rem;
             font-weight: 800;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.025em;
             margin: 0;
             line-height: 1.2;
             color: #ffffff !important;
         }
         .portal-header-subtitle {
             font-size: 0.9rem;
-            color: #94a3b8;
+            color: rgba(255, 255, 255, 0.84);
             margin-top: 0.25rem;
         }
         .portal-stats-row {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
             padding-top: 1.25rem;
         }
         .portal-stat-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
             padding: 0.85rem 1rem;
+            backdrop-filter: blur(8px);
         }
         .portal-stat-label {
             font-size: 0.75rem;
-            color: #94a3b8;
+            color: rgba(255, 255, 255, 0.82);
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -147,7 +153,7 @@
         .portal-stat-val {
             font-size: 1.25rem;
             font-weight: 700;
-            color: white;
+            color: #ffffff;
             margin-top: 0.25rem;
         }
         .portal-body-wrapper {
@@ -234,7 +240,7 @@
         @media (max-width: 991px) {
             #assignRightPanel {
                 display: block !important;
-                background: #ffffff !important;
+                background: var(--geo-surface, #FFFFFF) !important;
                 border: 1px solid var(--pw-border) !important;
                 border-radius: var(--pw-radius-md) !important;
                 padding: 1rem !important;
@@ -255,11 +261,11 @@
             grid-template-columns: repeat(4, 1fr);
             gap: 0.75rem;
             margin-bottom: 1.25rem;
-            background: white;
+            background: var(--geo-surface, #FFFFFF);
             padding: 1rem;
-            border: 1.5px solid var(--pw-border);
-            border-radius: 12px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            border: 1px solid var(--pw-border);
+            border-radius: 14px;
+            box-shadow: var(--lg-shadow, 0 1px 3px rgba(0,0,0,0.02));
             box-sizing: border-box;
             width: 100%;
         }
@@ -270,7 +276,7 @@
         }
         /* Bulk Registration Styles (Matching Admin Dashboard) */
         .premium-container {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
             max-width: 800px;
             margin: 0 auto;
             padding: 1.5rem;
@@ -279,10 +285,10 @@
             gap: 1.5rem;
         }
         .premium-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            background: var(--geo-surface, #FFFFFF);
+            border-radius: 18px;
+            border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
+            box-shadow: var(--lg-shadow, 0 4px 12px rgba(0, 0, 0, 0.05));
             padding: 2rem;
             display: flex;
             flex-direction: column;
@@ -299,28 +305,28 @@
             }
         }
         .preview-panel {
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
+            background: var(--geo-surface-alt, #E6F6FF);
+            border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
             border-radius: 12px;
             padding: 1.25rem;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
             font-size: 0.9rem;
-            color: #475569;
+            color: var(--geo-ink-muted, #3E494A);
         }
         .preview-title {
             font-size: 0.75rem;
             font-weight: 700;
-            color: #64748b;
+            color: var(--geo-ink-muted, #3E494A);
             text-transform: uppercase;
             letter-spacing: 0.05em;
             margin-bottom: 0.25rem;
         }
         .stat-badge {
-            background: #f1f5f9;
-            color: #475569;
-            border-radius: 6px;
+            background: var(--geo-surface-alt, #E6F6FF);
+            color: var(--geo-ink-muted, #3E494A);
+            border-radius: 8px;
             padding: 0.35rem 0.75rem;
             font-size: 0.8rem;
             font-weight: 600;
@@ -329,31 +335,31 @@
             gap: 0.35rem;
         }
         .stat-badge.valid {
-            background: #dcfce7;
-            color: #15803d;
+            background: var(--geo-success-soft, #ECFDF5);
+            color: var(--geo-success, #059669);
         }
         .stat-badge.duplicate {
-            background: #fef3c7;
-            color: #b45309;
+            background: var(--geo-gold-soft, #FEF3C7);
+            color: var(--geo-gold, #D97706);
         }
         .stat-badge.invalid {
-            background: #fee2e2;
-            color: #b91c1c;
+            background: var(--geo-danger-soft, #FEF2F2);
+            color: var(--geo-danger, #DC2626);
         }
         .warning-card {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
+            background: var(--geo-gold-soft, #FFFBEB);
+            border: 1px solid rgba(217, 119, 6, 0.35);
             border-radius: 12px;
             padding: 1rem;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
             font-size: 0.85rem;
-            color: #92400e;
+            color: var(--geo-gold, #92400E);
         }
     </style>
 </head>
-<body style="background: #f8fafc; min-height: 100vh; font-family: 'Inter', sans-serif;">
+<body style="background: var(--geo-canvas, #F3FAFF); color: var(--geo-ink, #041E28); min-height: 100vh; font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);">
 
     <div class="portal-container">
         
@@ -387,9 +393,11 @@
                             <h1 id="headerTeamName" class="portal-header-title">Team Loading...</h1>
                             <div class="portal-header-subtitle">Team Leader Access Portal · Registrations Dashboard</div>
                         </div>
-                        <div style="display:flex; align-items:flex-start; padding-top:0.25rem;">
-                            <button id="btnOpenManageStudents" onclick="openManageStudentsView()" class="btn" style="background:rgba(255,255,255,0.12); border:1.5px solid rgba(255,255,255,0.25); color:white; font-weight:700; font-size:0.8rem; padding:0.45rem 0.9rem; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem; transition:all 0.2s ease;">
-                                👥 Register Students (Bulk)
+                        <div style="display:flex; align-items:center; gap:0.6rem; padding-top:0.25rem;">
+                            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#ffffff;"></button>
+                            <button id="btnOpenManageStudents" onclick="openManageStudentsView()" class="btn" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); color:white; font-weight:700; font-size:0.8rem; padding:0.5rem 0.95rem; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:0.45rem; transition:all 0.18s ease;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                Register Students (Bulk)
                             </button>
                         </div>
                     </div>
@@ -412,22 +420,25 @@
 
                 <!-- B) Program List Area -->
                 <section>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:2px solid #e2e8f0; padding-bottom:0.75rem;">
-                        <h2 style="font-size:1.25rem; font-weight:800; color:#1e293b; margin:0;">📝 Eligible Programs</h2>
-                        <span id="totalEligibleProgramsLabel" style="font-size:0.85rem; font-weight:600; color:#64748b;">0 Programs</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--geo-border); padding-bottom:0.75rem;">
+                        <h2 style="font-size:1.25rem; font-weight:800; color:var(--geo-ink, #041E28); margin:0; display:inline-flex; align-items:center; gap:0.45rem;">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--geo-accent, #006972)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Eligible Programs
+                        </h2>
+                        <span id="totalEligibleProgramsLabel" style="font-size:0.85rem; font-weight:600; color:var(--geo-ink-muted, #3E494A);">0 Programs</span>
                     </div>
 
                     <!-- Dashboard Program Filters -->
                     <div class="dashboard-filter-bar">
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:#475569; margin-bottom:0.25rem; text-transform:uppercase;">Category</label>
-                            <select id="dashFilterCategory" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:6px; border:1.5px solid var(--pw-border); background:white; color:#475569; font-weight:500; height:34px; box-sizing:border-box;">
+                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Category</label>
+                            <select id="dashFilterCategory" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
                                 <option value="">All Categories</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:#475569; margin-bottom:0.25rem; text-transform:uppercase;">Gender</label>
-                            <select id="dashFilterGender" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:6px; border:1.5px solid var(--pw-border); background:white; color:#475569; font-weight:500; height:34px; box-sizing:border-box;">
+                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Gender</label>
+                            <select id="dashFilterGender" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
                                 <option value="">All Genders</option>
                                 <option value="Boys">Boys</option>
                                 <option value="Girls">Girls</option>
@@ -435,16 +446,16 @@
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:#475569; margin-bottom:0.25rem; text-transform:uppercase;">Program Type</label>
-                            <select id="dashFilterType" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:6px; border:1.5px solid var(--pw-border); background:white; color:#475569; font-weight:500; height:34px; box-sizing:border-box;">
+                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Program Type</label>
+                            <select id="dashFilterType" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
                                 <option value="">All Types</option>
                                 <option value="individual">Individual</option>
                                 <option value="group">Group</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:#475569; margin-bottom:0.25rem; text-transform:uppercase;">Location</label>
-                            <select id="dashFilterLocation" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:6px; border:1.5px solid var(--pw-border); background:white; color:#475569; font-weight:500; height:34px; box-sizing:border-box;">
+                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Location</label>
+                            <select id="dashFilterLocation" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
                                 <option value="">All Locations</option>
                             </select>
                         </div>
@@ -460,12 +471,12 @@
             <div id="viewManageStudents" class="hidden">
                 <div class="premium-container" style="max-width: 850px; padding: 0;">
                     <div class="premium-card">
-                        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+                        <div style="border-bottom: 1px solid var(--geo-border); padding-bottom: 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                             <div>
-                                <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:#0f172a;">Student Registration</h2>
-                                <p style="margin:0.25rem 0 0 0; font-size:0.875rem; color:#64748b;">Enroll multiple students at once into a specific category, gender, and class for your team.</p>
+                                <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:var(--geo-ink, #041E28);">Student Registration</h2>
+                                <p style="margin:0.25rem 0 0 0; font-size:0.875rem; color:var(--geo-ink-muted, #3E494A);">Enroll multiple students at once into a specific category, gender, and class for your team.</p>
                             </div>
-                            <button class="btn btn-secondary" id="btnBackFromManage" style="min-height:38px; font-weight:700;">⬅ Back</button>
+                            <button class="btn btn-secondary" id="btnBackFromManage" style="min-height:38px; font-weight:700; display:inline-flex; align-items:center; gap:0.35rem;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</button>
                         </div>
 
                         <!-- Sequence Dropdowns -->
@@ -478,10 +489,10 @@
                             </div>
 
                             <div class="form-group" style="margin:0;">
-                                <label class="form-label" style="display:flex; align-items:center; gap:0.5rem; font-weight:700; color:#475569; user-select:none;">
+                                <label class="form-label" style="display:flex; align-items:center; gap:0.5rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); user-select:none;">
                                     2. Assign to Team *
                                 </label>
-                                <select id="seqTeam" class="form-input" disabled style="margin-top:0.25rem; background:#f8fafc; cursor:not-allowed; font-weight:700; color:#1e293b; border-color:#cbd5e1;">
+                                <select id="seqTeam" class="form-input" disabled style="margin-top:0.25rem; background:var(--geo-surface-alt, #E6F6FF); cursor:not-allowed; font-weight:700; color:var(--geo-ink, #041E28); border-color:var(--geo-border-strong, #BEC8CA);">
                                     <option id="seqTeamOption" value="">Loading team...</option>
                                 </select>
                             </div>
@@ -508,10 +519,10 @@
                         <div id="chestPreviewPanel" class="preview-panel" style="display: none;">
                             <div class="preview-title">Chest Number Preview (Auto-Generated)</div>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem;">
-                                <div>Highest Existing: <strong id="lblHighestChest" style="color: #0f172a;">—</strong></div>
+                                <div>Highest Existing: <strong id="lblHighestChest" style="color: var(--geo-ink, #041E28);">—</strong></div>
                                 <div>Next Available: <strong id="lblNextChest" style="color: var(--geo-accent);">—</strong></div>
-                                <div style="grid-column: span 2; border-top: 1px solid #e2e8f0; margin-top: 0.25rem; padding-top: 0.25rem;">
-                                    Expected Range for Batch: <strong id="lblExpectedRange" style="color: #0f172a;">—</strong>
+                                <div style="grid-column: span 2; border-top: 1px solid var(--geo-border); margin-top: 0.25rem; padding-top: 0.25rem;">
+                                    Expected Range for Batch: <strong id="lblExpectedRange" style="color: var(--geo-ink, #041E28);">—</strong>
                                 </div>
                             </div>
                         </div>
@@ -519,7 +530,7 @@
                         <!-- Student Names Area -->
                         <div class="form-group" style="margin:0;">
                             <label class="form-label">5. Student Names (One per line) *</label>
-                            <textarea id="bulkNamesTextarea" class="form-input" disabled rows="8" placeholder="Type or paste names here...&#10;Muhammed Ali&#10;Abdul Rahman&#10;Fathima..." style="padding: 0.8rem 1rem; font-family: monospace; line-height: 1.5; font-size: 0.9rem; resize: vertical;"></textarea>
+                            <textarea id="bulkNamesTextarea" class="form-input" disabled rows="8" placeholder="Type or paste names here...&#10;Muhammed Ali&#10;Abdul Rahman&#10;Fathima..." style="padding: 0.8rem 1rem; font-family: var(--geo-font-mono, monospace); line-height: 1.5; font-size: 0.9rem; resize: vertical;"></textarea>
                         </div>
 
                         <!-- Statistics panel -->
@@ -533,18 +544,19 @@
                         <!-- Warning card for duplicates -->
                         <div id="duplicateWarningCard" class="warning-card" style="display: none;">
                             <h4 style="margin: 0; font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 0.35rem;">
-                                ⚠️ Duplicate Entries Detected
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                                Duplicate Entries Detected
                             </h4>
                             <p style="margin: 0; line-height: 1.4;">The following names are duplicates (in this batch or already exist in this category/team/class):</p>
-                            <div id="duplicateListContainer" style="max-height: 120px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; background: rgba(255, 255, 255, 0.5); padding: 0.5rem; border-radius: 6px; border: 1px solid #fde68a;">
+                            <div id="duplicateListContainer" style="max-height: 120px; overflow-y: auto; font-family: monospace; font-size: 0.8rem; background: var(--geo-surface, rgba(255, 255, 255, 0.5)); padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(217, 119, 6, 0.3);">
                             </div>
                         </div>
 
                         <!-- Action Buttons -->
-                        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; border-top: 1px solid #e2e8f0; padding-top: 1.25rem;">
+                        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; border-top: 1px solid var(--geo-border); padding-top: 1.25rem;">
                             <button class="btn btn-secondary" id="btnCancelRegistration" style="min-height:40px; font-weight:700;">Cancel</button>
-                            <button class="btn btn-primary" id="btnSaveBulkStudents" disabled style="min-height:40px; font-weight:700;">
-                                <span class="btn-text">💾 Save Students</span>
+                            <button class="btn btn-primary" id="btnSaveBulkStudents" disabled style="min-height:40px; font-weight:700; display:inline-flex; align-items:center; gap:0.4rem;">
+                                <span class="btn-text">Save Students</span>
                                 <span class="btn-spinner hidden" style="display:inline-block; width:16px; height:16px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:spin 0.6s linear infinite; margin-left:0.35rem;"></span>
                             </button>
                         </div>
@@ -552,15 +564,15 @@
 
                     <!-- Current Team Members Directory Card -->
                     <div class="premium-card" style="margin-top: 1.25rem;">
-                        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 0.75rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="border-bottom: 1px solid var(--geo-border); padding-bottom: 0.75rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#0f172a;">📋 Current Team Members</h3>
-                                <p style="margin:0.2rem 0 0 0; font-size:0.8rem; color:#64748b;">Registered students currently in your team.</p>
+                                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--geo-ink, #041E28);">Current Team Members</h3>
+                                <p style="margin:0.2rem 0 0 0; font-size:0.8rem; color:var(--geo-ink-muted, #3E494A);">Registered students currently in your team.</p>
                             </div>
                             <span id="mgTeamMemberCount" class="stat-badge" style="font-weight:700;">0 members</span>
                         </div>
                         <div id="mgTeamMembersList" style="max-height: 350px; overflow-y: auto; padding-top: 0.25rem;">
-                            <div class="pw-empty" style="padding:1.5rem;text-align:center;color:#94a3b8;font-size:0.8rem;">No students in team yet.</div>
+                            <div class="pw-empty" style="padding:1.5rem;text-align:center;color:var(--geo-ink-subtle, #63747C);font-size:0.8rem;">No students in team yet.</div>
                         </div>
                     </div>
                 </div>
@@ -570,11 +582,11 @@
             <div id="viewAssignment" class="hidden">
                 <!-- Assignment Component Layout (Reused from participants-workflow layout) -->
                 <div class="pw-page" style="box-shadow:none; padding:0; background:transparent;">
-                    <div class="pw-sticky-header" style="top:0; border-radius:12px; margin-bottom:1.5rem; background:white; border:1px solid #e2e8f0; box-shadow:0 4px 6px -1px rgba(0,0,0,0.01); display:flex; flex-direction:row; justify-content:space-between; align-items:center; padding:1.25rem; flex-wrap:wrap; gap:1rem;">
+                    <div class="pw-sticky-header" style="top:0; border-radius:14px; margin-bottom:1.5rem; background:var(--geo-surface, #FFFFFF); border:1px solid var(--geo-border); box-shadow:var(--lg-shadow); display:flex; flex-direction:row; justify-content:space-between; align-items:center; padding:1.25rem; flex-wrap:wrap; gap:1rem;">
                         <div class="pw-header-left" style="flex:1; min-width:280px;">
                             <div class="pw-breadcrumb" id="assignBreadcrumb">Programs · Add Students</div>
                             <div class="pw-header-title-row">
-                                <h2 class="pw-title" id="assignProgramName">👥 [Program Name]</h2>
+                                <h2 class="pw-title" id="assignProgramName">[Program Name]</h2>
                             </div>
                             <div class="pw-header-meta-row">
                                 <span class="pw-meta-item">Category: <strong id="assignCategoryLabel">Loading...</strong></span>
@@ -587,12 +599,13 @@
                             </div>
                             <div class="pw-header-status-row">
                                 <span class="pw-badge-compact pw-badge-team" id="assignTeamBadge">Team: —</span>
-                                <span class="pw-badge-compact pw-badge-registered" id="assignParticipantCount">👥 0 Participants</span>
+                                <span class="pw-badge-compact pw-badge-registered" id="assignParticipantCount">0 Participants</span>
                             </div>
                         </div>
                         <div class="pw-header-right" id="assignHeaderBackContainer" style="display:flex; justify-content:flex-end; align-items:center;">
-                            <button class="btn btn-secondary btn-sm" id="btnBackToDashboard" style="font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem; padding:0.4rem 0.8rem; border-radius:6px; border:1.5px solid #cbd5e1; background:white; color:#475569; cursor:pointer; transition:all 0.2s ease;">
-                                <span>← Back to Programs</span>
+                            <button class="btn btn-secondary btn-sm" id="btnBackToDashboard" style="font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:8px; border:1px solid var(--geo-border-strong); background:var(--geo-surface-alt); color:var(--geo-ink); cursor:pointer; transition:all 0.18s ease;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                                <span>Back to Programs</span>
                             </button>
                         </div>
                     </div>
@@ -604,15 +617,15 @@
                             <aside class="pw-panel">
                                 <div class="pw-panel-header">
                                     <div class="pw-panel-title">
-                                        <span>🎓 Select Eligible Students</span>
+                                        <span>Select Eligible Students</span>
                                         <span id="assignStudentsCountLabel" style="font-size: 0.72rem; color: var(--pw-slate-500); font-weight: 600;">Total: 0</span>
                                     </div>
                                     <div class="pw-search-wrapper" style="margin-bottom: 0.5rem;">
-                                        <span class="pw-search-icon">🔍</span>
+                                        <span class="pw-search-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
                                         <input type="text" id="assignStudentSearch" class="pw-search-input" placeholder="Search by name, chest #..." />
                                     </div>
                                     <div style="margin-bottom: 0.5rem; width: 100%;">
-                                        <select id="assignClassFilter" class="form-input" style="font-size: 0.8rem; padding: 0.45rem 0.75rem; border-radius: 8px; width: 100%; border: 1.5px solid var(--pw-border); background: white; height: 36px; box-sizing: border-box; cursor: pointer; color: #475569; font-weight: 500;">
+                                        <select id="assignClassFilter" class="form-input" style="font-size: 0.8rem; padding: 0.45rem 0.75rem; border-radius: 8px; width: 100%; border: 1px solid var(--pw-border); background: var(--geo-surface-alt, #E6F6FF); height: 36px; box-sizing: border-box; cursor: pointer; color: var(--geo-ink, #041E28); font-weight: 500;">
                                             <option value="">All Classes</option>
                                         </select>
                                     </div>
@@ -632,7 +645,7 @@
                             <!-- 2. CENTER COLUMN: Current Selection summary -->
                             <aside class="pw-panel">
                                 <div class="pw-panel-header" style="gap: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
-                                    <div class="pw-panel-title">👥 Selected Students</div>
+                                    <div class="pw-panel-title">Selected Students</div>
                                     <span class="pw-badge-compact pw-badge-registered" id="assignSelectedCountBadge">0</span>
                                 </div>
                                 
@@ -642,7 +655,7 @@
                                     </div>
                                     
                                     <div class="pw-summary-panel">
-                                        <div class="pw-panel-title" style="font-size: 0.78rem; text-transform: uppercase;">📋 Registration Summary</div>
+                                        <div class="pw-panel-title" style="font-size: 0.78rem; text-transform: uppercase;">Registration Summary</div>
                                         <div class="pw-summary-metrics">
                                             <div class="pw-metric-card">
                                                 <span class="pw-metric-label">Selected Count</span>
@@ -673,7 +686,7 @@
                             <main class="pw-panel" id="assignRightPanel">
                                 <div class="pw-panel-header">
                                     <div class="pw-panel-title">
-                                        <span id="assignRightPanelTitleText">📋 Assigned Participants</span>
+                                        <span id="assignRightPanelTitleText">Assigned Participants</span>
                                     </div>
                                     <p class="pw-subtitle" id="assignRightPanelSubtitleText" style="margin:0; font-size:0.75rem;">
                                         List of saved registrations for this team.
@@ -698,7 +711,7 @@
                 <div class="modal">
                     <div class="modal-header">
                         <h3 id="dynamicModalTitle">Modal Title</h3>
-                        <button class="close-modal" id="closeDynamicModalBtn">&times;</button>
+                        <button type="button" class="close-modal" id="closeDynamicModalBtn" aria-label="Close"><span data-ui-glyph="close" data-size="16" data-frame="false"></span></button>
                     </div>
                     <div class="modal-body" id="dynamicModalBody">
                         <!-- Content injected dynamically -->
@@ -711,6 +724,7 @@
     </div>
 
     <!-- Firebase SDK Scripts -->
+    <script type="module" src="../js/fms-engine.js"></script>
     <script type="module" src="../js/leader-portal.js"></script>
 </body>
 </html>

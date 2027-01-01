@@ -704,7 +704,7 @@ export default function PublicResultsPage() {
                                 <span
                                   className="h-2.5 w-2.5 rounded-sm shrink-0"
                                   style={{
-                                    backgroundColor: t.color || "#7C3AED",
+                                    backgroundColor: t.color || "#006972",
                                   }}
                                 />
                                 <span className="truncate">{t.name}</span>
@@ -726,7 +726,7 @@ export default function PublicResultsPage() {
                               <div className="flex items-center gap-2">
                                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-300/60 dark:bg-white/15 border border-[var(--color-line)]">
                                   <div
-                                    className="h-full rounded-full bg-gradient-to-r from-[#A855F7] to-[#7C3AED]"
+                                    className="h-full rounded-full bg-gradient-to-r from-[#006972] to-[#0284C7]"
                                     style={{ width: `${t.pct}%` }}
                                   />
                                 </div>

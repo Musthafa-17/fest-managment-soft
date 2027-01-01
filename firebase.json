@@ -94,14 +94,6 @@
         "destination": "/pages/admin-login.html"
       },
       {
-        "source": "/screenshot",
-        "destination": "/stitch-screenshots/index.html"
-      },
-      {
-        "source": "/screenshot/",
-        "destination": "/stitch-screenshots/index.html"
-      },
-      {
         "source": "/*",
         "destination": "/pages/public-results-hub.html"
       }
@@ -164,24 +156,6 @@
           {
             "key": "Cache-Control",
             "value": "no-store"
-          }
-        ]
-      },
-      {
-        "source": "/screenshot",
-        "headers": [
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex, nofollow, noarchive"
-          }
-        ]
-      },
-      {
-        "source": "/stitch-screenshots/**",
-        "headers": [
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex, nofollow, noarchive"
           }
         ]
       }

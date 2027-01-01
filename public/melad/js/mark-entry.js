@@ -1324,7 +1324,7 @@ function openParticipantLetterModal(modalBody, modal, prog, activeJudges, partic
                 </td>
                 <td style="padding:0.35rem 0.65rem; text-align:center; width:120px;">
                     <button type="button" class="btn btn-sm btn-pw-generate" data-student-id="${p.id}"
-                        style="${isBtnDisabled ? 'background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; cursor:default;' : 'background:#6366f1; color:#fff; border:none;'} padding:0.25rem 0.6rem; font-size:0.75rem; font-weight:700; border-radius:6px; transition:all 0.2s; display:inline-flex; align-items:center; gap:0.25rem;"
+                        style="${isBtnDisabled ? 'background:var(--geo-success-soft, #dcfce7); color:var(--geo-success, #006C4A); border:1px solid var(--geo-success, #006C4A); cursor:default;' : 'background:var(--geo-accent, #006972); color:var(--geo-on-accent, #FFFFFF); border:none;'} padding:0.25rem 0.6rem; font-size:0.75rem; font-weight:700; border-radius:8px; transition:all 0.2s; display:inline-flex; align-items:center; gap:0.25rem;"
                         ${isBtnDisabled ? 'disabled' : ''}>
                         ${hasLetter ? `${uiIcon('check', { size: 12, frame: false })} Assigned` : (isPublished ? 'Read Only' : `${uiIcon('command', { size: 12, frame: false })} Generate`)}
                     </button>
@@ -1358,7 +1358,7 @@ function openParticipantLetterModal(modalBody, modal, prog, activeJudges, partic
                 </div>
                 <div style="text-align:right; margin-top:0.2rem;">
                     <button type="button" class="btn btn-sm btn-pw-generate" data-student-id="${p.id}"
-                        style="${isBtnDisabled ? 'background:#ecfdf5; color:#059669; border:1px solid #a7f3d0; cursor:default;' : 'background:#6366f1; color:#fff; border:none;'} padding:0.25rem 0.65rem; font-size:0.75rem; font-weight:700; border-radius:6px; transition:all 0.2s; display:inline-flex; align-items:center; gap:0.25rem;"
+                        style="${isBtnDisabled ? 'background:var(--geo-success-soft, #dcfce7); color:var(--geo-success, #006C4A); border:1px solid var(--geo-success, #006C4A); cursor:default;' : 'background:var(--geo-accent, #006972); color:var(--geo-on-accent, #FFFFFF); border:none;'} padding:0.25rem 0.65rem; font-size:0.75rem; font-weight:700; border-radius:8px; transition:all 0.2s; display:inline-flex; align-items:center; gap:0.25rem;"
                         ${isBtnDisabled ? 'disabled' : ''}>
                         ${hasLetter ? `${uiIcon('check', { size: 12, frame: false })} Assigned` : (isPublished ? 'Read Only' : `${uiIcon('command', { size: 12, frame: false })} Generate Letter`)}
                     </button>
@@ -1581,14 +1581,14 @@ function updateParticipantLetterUI(studentId, letter) {
     document.querySelectorAll(`.btn-pw-generate[data-student-id="${studentId}"]`).forEach(btn => {
         if (letter) {
             btn.innerHTML = btn.classList.contains('btn-pw-generate-sp') ? uiIcon('check', { size: 12, frame: false }) : `${uiIcon('check', { size: 12, frame: false })} Assigned`;
-            btn.style.background = '#ecfdf5';
-            btn.style.color = '#059669';
-            btn.style.border = '1px solid #a7f3d0';
+            btn.style.background = 'var(--geo-success-soft, #dcfce7)';
+            btn.style.color = 'var(--geo-success, #006C4A)';
+            btn.style.border = '1px solid var(--geo-success, #006C4A)';
             btn.disabled = true;
         } else {
             btn.innerHTML = btn.classList.contains('btn-pw-generate-sp') ? uiIcon('command', { size: 12, frame: false }) : `${uiIcon('command', { size: 12, frame: false })} Generate Letter`;
-            btn.style.background = '#6366f1';
-            btn.style.color = '#fff';
+            btn.style.background = 'var(--geo-accent, #006972)';
+            btn.style.color = 'var(--geo-on-accent, #FFFFFF)';
             btn.style.border = 'none';
             btn.disabled = false;
         }
@@ -1677,12 +1677,12 @@ async function autoGenerateAllParticipantLetters(prog, participants, existingRes
                 if (btn) {
                     btn.disabled = false;
                     btn.innerHTML = `${uiIcon('check', { size: 13, frame: false })} Successfully Generated`;
-                    btn.style.background = '#ecfdf5';
-                    btn.style.color = '#059669';
+                    btn.style.background = 'var(--geo-success-soft, #dcfce7)';
+                    btn.style.color = 'var(--geo-success, #006C4A)';
                     setTimeout(() => {
                         btn.innerHTML = `${uiIcon('command', { size: 13, frame: false })} Auto Generate All`;
-                        btn.style.background = '#6366f1';
-                        btn.style.color = '#fff';
+                        btn.style.background = 'var(--geo-accent, #006972)';
+                        btn.style.color = 'var(--geo-on-accent, #FFFFFF)';
                     }, 2500);
                 }
             });
@@ -1895,9 +1895,9 @@ function triggerLuckyDrawLetterAssignment(prog, studentId, rowElement, existingR
 
     badgeEls.forEach(b => {
         b.style.transition = 'transform 0.1s ease, border-color 0.1s ease, color 0.1s ease';
-        b.style.borderColor = 'var(--geo-accent, #059669)';
-        b.style.color = 'var(--geo-accent-ink, #065F46)';
-        b.style.boxShadow = '0 0 0 3px rgba(var(--geo-accent-rgb, 5, 150, 105), 0.22)';
+        b.style.borderColor = 'var(--geo-accent, #006972)';
+        b.style.color = 'var(--geo-accent-ink, #00545C)';
+        b.style.boxShadow = '0 0 0 3px var(--geo-accent-soft, rgba(0, 105, 114, 0.22))';
     });
 
     function runAnimationStep() {
@@ -2137,7 +2137,7 @@ function renderSpreadsheetUI(modalBody, modal, prog, judges, participants, _lega
         const submissionStatus = existingResult && existingResult.judgeSubmissionStatus ? existingResult.judgeSubmissionStatus[sJudgeId] : '';
         if (submissionStatus === 'submitted' || submissionStatus === true) {
             statusBannerHTML = `
-                <div style="background:#d1fae5; border:1px solid #10b981; color:#065f46; border-radius:6px; padding:0.4rem 0.75rem; font-size:0.75rem; font-weight:700; display:flex; align-items:center; gap:0.4rem;">
+                <div style="background:var(--geo-success-soft, #dcfce7); border:1px solid var(--geo-success, #006C4A); color:var(--geo-success, #006C4A); border-radius:8px; padding:0.4rem 0.75rem; font-size:0.75rem; font-weight:700; display:flex; align-items:center; gap:0.4rem;">
                     ${uiIcon('check', { size: 14, frame: false })} Your marks have been saved and submitted successfully.
                 </div>
             `;
@@ -2316,14 +2316,14 @@ function renderSpreadsheetUI(modalBody, modal, prog, judges, participants, _lega
             if (btn) {
                 if (val) {
                     btn.innerHTML = uiIcon('check', { size: 12, frame: false });
-                    btn.style.background = '#ecfdf5';
-                    btn.style.color = '#059669';
-                    btn.style.border = '1px solid #a7f3d0';
+                    btn.style.background = 'var(--geo-success-soft, #dcfce7)';
+                    btn.style.color = 'var(--geo-success, #006C4A)';
+                    btn.style.border = '1px solid var(--geo-success, #006C4A)';
                     btn.disabled = true;
                 } else {
                     btn.innerHTML = uiIcon('command', { size: 12, frame: false });
-                    btn.style.background = '#6366f1';
-                    btn.style.color = '#fff';
+                    btn.style.background = 'var(--geo-accent, #006972)';
+                    btn.style.color = 'var(--geo-on-accent, #FFFFFF)';
                     btn.style.border = 'none';
                     btn.disabled = false;
                 }

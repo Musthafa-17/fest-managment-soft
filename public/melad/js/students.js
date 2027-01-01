@@ -789,7 +789,7 @@ async function openViewProgramsModal(stu) {
     }
 
     modalBody.innerHTML = `
-        <div style="font-family:'Inter',sans-serif; color:#0f172a;">
+        <div style="font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif); color: var(--geo-ink, #041E28);">
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:1rem; margin-bottom:1.25rem; display:flex; flex-direction:column; gap:0.5rem;">
                 <div style="font-size:0.72rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Student Profile</div>
                 <div style="font-size:1.05rem; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:0.5rem;">
@@ -920,7 +920,7 @@ export async function initAddStudentView(container, topActions) {
     container.innerHTML = `
         <style>
         .premium-container {
-            font-family: 'Inter', sans-serif;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
             max-width: 800px;
             margin: 0 auto;
             padding: 1.5rem;
@@ -1005,12 +1005,12 @@ export async function initAddStudentView(container, topActions) {
 
         <div class="premium-container">
             <div class="premium-card">
-                <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                <div style="border-bottom: 1px solid var(--geo-border, #e2e8f0); padding-bottom: 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
                     <div>
-                        <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:#0f172a;">Student Registration</h2>
-                        <p style="margin:0.25rem 0 0 0; font-size:0.875rem; color:#64748b;">Enroll multiple students at once into a specific category, team, gender, and class.</p>
+                        <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:var(--geo-ink, #0f172a);">Student Registration</h2>
+                        <p style="margin:0.25rem 0 0 0; font-size:0.875rem; color:var(--geo-ink-muted, #64748b);">Enroll multiple students at once into a specific category, team, gender, and class.</p>
                     </div>
-                    <button class="btn btn-secondary" id="btnBackToDirectory" style="min-height:38px;">⬅ Back</button>
+                    <button class="btn btn-secondary" id="btnBackToDirectory" style="min-height:38px;">Back</button>
                 </div>
 
                 <!-- Sequence Dropdowns -->

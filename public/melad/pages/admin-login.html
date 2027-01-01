@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Login — Fest Management Soft</title>
     <meta name="description" content="Sign in with Google to access your festival admin, teacher, or Super Admin workspace." />
-    <meta name="theme-color" content="#F7F9F8" />
+    <meta name="theme-color" content="#F3FAFF" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script>
         (function () {
             try {
@@ -45,7 +45,7 @@
             background: var(--geo-canvas);
             color: var(--geo-ink);
         }
-        body::before { display: none !important; }
+        html[data-ui-orbs="on"] body::before { opacity: 0.92; }
         .hidden { display: none !important; }
 
         .login-shell {
@@ -64,7 +64,13 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 1rem;
+            gap: 0.75rem;
+        }
+        .auth-topbar-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-shrink: 0;
         }
         .plane-brand {
             display: inline-flex;
@@ -130,11 +136,14 @@
             max-width: 400px;
         }
         .login-card {
-            padding: 2.25rem 2rem;
-            border-radius: 16px;
-            border: 1px solid var(--geo-border);
-            background: var(--geo-surface);
-            box-shadow: var(--geo-shadow-sm);
+            padding: 2.35rem 2.15rem;
+            border-radius: 24px;
+            border: 1px solid var(--lg-border);
+            border-top: 3px solid var(--geo-accent);
+            background: var(--lg-surface);
+            -webkit-backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(170%);
+            backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(170%);
+            box-shadow: var(--geo-shadow-md), inset 0 1px 0 var(--ui-specular-top);
         }
         .login-card h1 {
             margin: 0 0 0.5rem 0;
@@ -169,25 +178,27 @@
 
         .google-signin-btn {
             width: 100%;
-            min-height: 48px;
-            padding: 0 1.25rem;
-            border-radius: 10px;
+            min-height: 50px;
+            padding: 0 1.4rem;
+            border-radius: 9999px;
             border: 1px solid var(--geo-border-strong);
             background: var(--geo-surface);
             color: var(--geo-ink);
-            font-family: var(--geo-font-display);
+            font-family: var(--geo-font-body);
             font-size: 0.92rem;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.7rem;
-            transition: border-color 140ms ease, background-color 140ms ease;
+            box-shadow: var(--geo-shadow-sm);
+            transition: border-color 120ms ease-out, background-color 120ms ease-out, transform 120ms ease-out;
         }
         .google-signin-btn:hover:not(:disabled) {
             border-color: var(--geo-accent);
             background: var(--geo-surface-alt);
+            transform: translateY(-1px);
         }
         .google-signin-btn:disabled {
             opacity: 0.65;
@@ -260,7 +271,7 @@
 
         .login-visual-plane {
             position: relative;
-            background: #08120F;
+            background: #00161E;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -282,9 +293,9 @@
             inset: 0;
             background: linear-gradient(
                 180deg,
-                rgba(6, 14, 12, 0.14) 0%,
-                rgba(6, 14, 12, 0.48) 50%,
-                rgba(5, 10, 9, 0.92) 100%
+                rgba(0, 22, 30, 0.16) 0%,
+                rgba(0, 51, 81, 0.48) 52%,
+                rgba(0, 22, 30, 0.94) 100%
             );
         }
         .login-visual-content {
@@ -328,7 +339,7 @@
             font-family: var(--geo-font-mono);
             font-weight: 700;
             font-size: 0.75rem;
-            color: #6EE7B7;
+            color: #82D3DE;
             flex-shrink: 0;
         }
 
@@ -343,16 +354,19 @@
     <div class="login-shell">
         <main class="login-auth-plane">
             <div class="auth-topbar">
-                <a href="/" class="plane-brand">
+                <a href="/" class="plane-brand" data-nav-home>
                     <span class="geo-prism-mark" aria-hidden="true" style="width:32px;height:32px;">
                         <img src="/assets/fms-logo.svg" alt="FMS" width="32" height="32" referrerpolicy="no-referrer" />
                     </span>
                     <span>Fest Management Soft</span>
                 </a>
-                <a href="/" class="back-link">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-                    <span>Home</span>
-                </a>
+                <div class="auth-topbar-actions">
+                    <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
+                    <a href="/" class="back-link" data-nav-home>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                        <span>Home</span>
+                    </a>
+                </div>
             </div>
 
             <div class="auth-center">
@@ -394,7 +408,6 @@
 
             <div class="auth-foot">
                 <span>Secure Google authentication</span>
-                <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
             </div>
         </main>
 
@@ -418,7 +431,45 @@
         </aside>
     </div>
 
+    <script>
+        (function () {
+            function cameFromSameOriginHome() {
+                try {
+                    if (sessionStorage.getItem('fms_login_from_home') === '1') {
+                        return true;
+                    }
+                } catch (_) { }
+                try {
+                    if (!document.referrer) return false;
+                    var ref = new URL(document.referrer);
+                    return ref.origin === window.location.origin &&
+                        (ref.pathname === '/' || ref.pathname === '/index.html');
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            function navigateHomeCleanly(e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                var fromHome = cameFromSameOriginHome();
+                try {
+                    sessionStorage.removeItem('fms_login_from_home');
+                } catch (_) { }
+                if (fromHome && window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.replace('/');
+                }
+            }
+
+            document.querySelectorAll('[data-nav-home]').forEach(function (link) {
+                link.addEventListener('click', navigateHomeCleanly);
+            });
+        })();
+    </script>
     <script type="module" src="/js/theme-controller.js"></script>
+    <script type="module" src="/js/fms-engine.js"></script>
     <script type="module" src="/js/ui-engine.js"></script>
     <script type="module" src="/js/firebase.js"></script>
     <script type="module" src="/js/speed-engine.js"></script>

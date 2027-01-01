@@ -100,7 +100,7 @@ export default function PublicHeader({ brandTitle = "Jashne Rabeeh" }) {
             to="/"
             className="min-w-0 flex-1 md:flex-initial inline-flex items-center gap-2.5 truncate font-display text-base sm:text-lg font-bold tracking-tight text-[var(--color-sky-950)] whitespace-nowrap shrink-0"
           >
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-[#06130F] ring-1 ring-emerald-500/30 shadow-sm">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-[#01161E] ring-1 ring-teal-400/30 shadow-sm">
               <img
                 src={platformLogoUrl}
                 alt="FMS"
@@ -162,7 +162,7 @@ export default function PublicHeader({ brandTitle = "Jashne Rabeeh" }) {
           <div className="hidden md:flex items-center gap-2 shrink-0">
             <Link
               to="/live-display"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full liquid-glass-input px-3 py-1.5 text-xs font-semibold text-violet-700 dark:text-violet-300 hover:border-violet-500 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full liquid-glass-input px-3 py-1.5 text-xs font-semibold text-[var(--color-sky-700)] hover:border-[var(--color-sky-700)] whitespace-nowrap shrink-0"
             >
               <Monitor className="h-3.5 w-3.5 shrink-0" strokeWidth={2.15} aria-hidden="true" />
               <span>Live Display</span>
@@ -171,7 +171,7 @@ export default function PublicHeader({ brandTitle = "Jashne Rabeeh" }) {
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
-              className="inline-flex min-h-[36px] items-center gap-2 rounded-full liquid-glass-input px-3.5 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-violet-500 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[36px] items-center gap-2 rounded-full liquid-glass-input px-3.5 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)] whitespace-nowrap shrink-0"
             >
               {isDark ? (
                 <SunMedium
@@ -180,13 +180,32 @@ export default function PublicHeader({ brandTitle = "Jashne Rabeeh" }) {
                 />
               ) : (
                 <MoonStar
-                  className="h-4 w-4 text-violet-600 shrink-0"
+                  className="h-4 w-4 text-[var(--color-sky-700)] shrink-0"
                   strokeWidth={2.15}
                 />
               )}
               <span>{isDark ? "Light Mode" : "Dark Mode"}</span>
             </button>
           </div>
+          {/* Mobile Top-Right Theme Button */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
+            className="md:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full liquid-glass-input text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
+          >
+            {isDark ? (
+              <SunMedium
+                className="h-4 w-4 text-[var(--color-gold-500)] shrink-0"
+                strokeWidth={2.15}
+              />
+            ) : (
+              <MoonStar
+                className="h-4 w-4 text-[var(--color-sky-700)] shrink-0"
+                strokeWidth={2.15}
+              />
+            )}
+          </button>
         </div>
       </header>
 
@@ -202,7 +221,7 @@ export default function PublicHeader({ brandTitle = "Jashne Rabeeh" }) {
       >
         <div
           ref={mobileDockRef}
-          className="relative grid grid-cols-5 items-stretch gap-1"
+          className="relative grid grid-cols-4 items-stretch gap-1"
         >
           {mobilePill.width > 0 && (
             <span
@@ -240,28 +259,6 @@ export default function PublicHeader({ brandTitle = "Jashne Rabeeh" }) {
               </Link>
             );
           })}
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? "Switch to Light mode" : "Switch to Dark mode"}
-            className="relative z-10 flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-1 py-1 text-[10px] font-semibold text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors duration-150 min-w-0"
-          >
-            {isDark ? (
-              <SunMedium
-                className="h-[18px] w-[18px] text-[var(--color-gold-500)] shrink-0"
-                strokeWidth={2.15}
-              />
-            ) : (
-              <MoonStar
-                className="h-[18px] w-[18px] text-[var(--color-sky-700)] shrink-0"
-                strokeWidth={2.15}
-              />
-            )}
-            <span className="truncate max-w-full">
-              {isDark ? "Light" : "Dark"}
-            </span>
-          </button>
         </div>
       </nav>
     </>
@@ -285,7 +282,7 @@ export function PublicFooter({ settings }) {
     <footer className="no-print mt-auto border-t border-[var(--color-line)] liquid-glass-footer pb-24 md:pb-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 pt-7 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#06130F] ring-1 ring-emerald-500/30 shadow-sm">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-[#01161E] ring-1 ring-teal-400/30 shadow-sm">
             <img
               src={platformLogoUrl}
               alt="FMS"

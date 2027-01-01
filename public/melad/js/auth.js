@@ -41,17 +41,23 @@ export async function ensureBootstrapAdminAccess(user) {
             updatedAt: serverTimestamp()
         };
         await setDoc(userRef, profileData, { merge: true });
-        safeSessionSet('melad_auth_uid', user.uid);
-        safeSessionSet('melad_user_profile', JSON.stringify({
+        const cachedProfile = {
             uid: user.uid,
             email: user.email,
             displayName: user.displayName || "Super Admin",
             role: "super_admin",
             instituteId: null
-        }));
+        };
+        safeSessionSet('melad_auth_uid', user.uid);
+        safeSessionSet('melad_user_profile', JSON.stringify(cachedProfile));
+        return cachedProfile;
     }
 
-    return getUserProfile(user.uid);
+    const data = userSnap.data();
+    const profile = { uid: user.uid, ...data };
+    safeSessionSet('melad_auth_uid', user.uid);
+    safeSessionSet('melad_user_profile', JSON.stringify(profile));
+    return profile;
 }
 
 // ─────────────────────────────────────────────

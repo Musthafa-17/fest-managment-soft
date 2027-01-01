@@ -23,7 +23,10 @@
             } catch (e) { }
         })();
     </script>
-    <meta name="theme-color" content="#F8FAF9">
+    <meta name="theme-color" content="#F3FAFF">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboard.css">
@@ -600,7 +603,7 @@
                     </div>
                 </div>
                 <div class="bento-mini-grid">
-                    <div class="bento-stat-tile">
+                    <div class="bento-stat-tile" data-tone="teal">
                         <div class="bento-tile-head">
                             <span class="bento-tile-label">Hosted Festivals</span>
                             <span data-ui-glyph="dashboard" data-size="24"></span>
@@ -608,7 +611,7 @@
                         <p class="bento-tile-value" id="kpiTotalInsts">0</p>
                         <span class="bento-tile-foot">Total provisioned portals</span>
                     </div>
-                    <div class="bento-stat-tile">
+                    <div class="bento-stat-tile" data-tone="gold">
                         <div class="bento-tile-head">
                             <span class="bento-tile-label">Pending Requests</span>
                             <span data-ui-glyph="pending" data-size="24"></span>
@@ -616,7 +619,7 @@
                         <p class="bento-tile-value" id="kpiPendingCount">0</p>
                         <span class="bento-tile-foot">Google access approvals</span>
                     </div>
-                    <div class="bento-stat-tile">
+                    <div class="bento-stat-tile" data-tone="blue">
                         <div class="bento-tile-head">
                             <span class="bento-tile-label">Authorized Staff</span>
                             <span data-ui-glyph="teams" data-size="24"></span>
@@ -839,13 +842,13 @@
                             <div style="font-weight:700; font-size:0.84rem; margin-bottom:0.45rem;">Accent Preset</div>
                             <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0.5rem;" role="radiogroup" aria-label="Default accent preset">
                                 <button type="button" class="ui-qp-swatch-btn" data-home-accent="emerald" role="radio" aria-checked="true" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
-                                    <span style="width:12px;height:12px;border-radius:4px;background:#059669;flex-shrink:0;"></span>Emerald
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#006C4A;flex-shrink:0;"></span>Emerald
                                 </button>
                                 <button type="button" class="ui-qp-swatch-btn" data-home-accent="teal" role="radio" aria-checked="false" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
-                                    <span style="width:12px;height:12px;border-radius:4px;background:#0D9488;flex-shrink:0;"></span>Teal
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#006972;flex-shrink:0;"></span>Teal
                                 </button>
                                 <button type="button" class="ui-qp-swatch-btn" data-home-accent="cobalt" role="radio" aria-checked="false" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
-                                    <span style="width:12px;height:12px;border-radius:4px;background:#2563EB;flex-shrink:0;"></span>Cobalt
+                                    <span style="width:12px;height:12px;border-radius:4px;background:#006398;flex-shrink:0;"></span>Cobalt
                                 </button>
                                 <button type="button" class="ui-qp-swatch-btn" data-home-accent="slate" role="radio" aria-checked="false" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 0.45rem;border-radius:10px;border:1px solid var(--geo-border-strong);background:var(--geo-surface);color:var(--geo-ink);font-size:0.78rem;font-weight:700;cursor:pointer;">
                                     <span style="width:12px;height:12px;border-radius:4px;background:#334155;flex-shrink:0;"></span>Slate
@@ -1145,6 +1148,7 @@
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <script type="module" src="/js/theme-controller.js"></script>
+    <script type="module" src="/js/fms-engine.js"></script>
     <script type="module" src="/js/ui-engine.js"></script>
     <script type="module" src="/js/speed-engine.js"></script>
     <script type="module" src="/js/firebase.js"></script>

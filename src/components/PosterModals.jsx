@@ -46,9 +46,9 @@ function PosterCustomizerBar({
     backdropGallery === "team" ? TEAM_POSTER_BACKGROUNDS : EVENT_POSTER_BACKGROUNDS;
 
   return (
-    <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50/90 p-3 space-y-2.5 text-slate-800">
+    <div className="mb-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-muted)] p-3 space-y-2.5 text-[var(--color-ink)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)]">
           Poster Theme &amp; Studio Controls
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -61,8 +61,8 @@ function PosterCustomizerBar({
                 onClick={() => onSelectTheme(preset.id)}
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-colors whitespace-nowrap ${
                   active
-                    ? "bg-[#4F46E5] text-white border-[#4F46E5]"
-                    : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
+                    ? "liquid-glass-pill-active border-transparent"
+                    : "liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
                 }`}
               >
                 {preset.label}
@@ -79,8 +79,8 @@ function PosterCustomizerBar({
           onClick={onClearBackdrop}
           className={`shrink-0 rounded-lg border px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
             !backdropUrl
-              ? "border-[#4F46E5] bg-indigo-50 text-[#4F46E5]"
-              : "border-slate-200 bg-white text-slate-600 hover:border-slate-400"
+              ? "liquid-glass-pill-active border-transparent"
+              : "liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
           }`}
         >
           Clean
@@ -94,8 +94,8 @@ function PosterCustomizerBar({
             onClick={() => onBackdropUpload(bg.src)}
             className={`relative h-8 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-transform ${
               backdropUrl === bg.src
-                ? "border-[#4F46E5] scale-105 ring-2 ring-indigo-300"
-                : "border-slate-200 hover:border-slate-400"
+                ? "border-[var(--color-sky-700)] scale-105 ring-2 ring-[var(--color-sky-700)]/30"
+                : "border-[var(--color-line)] hover:border-[var(--color-sky-700)]"
             }`}
           >
             <img src={bg.src} alt={bg.label} className="h-full w-full object-cover" />
@@ -110,10 +110,10 @@ function PosterCustomizerBar({
           onChange={(e) => onTaglineChange(e.target.value)}
           placeholder={taglinePlaceholder}
           aria-label="Poster custom tagline"
-          className="flex-1 min-w-[180px] rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+          className="flex-1 min-w-[180px] rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
         />
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap">
-          <ImagePlus className="h-3.5 w-3.5 text-[#4F46E5]" />
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)] whitespace-nowrap">
+          <ImagePlus className="h-3.5 w-3.5 text-[var(--color-sky-700)]" />
           <span>{backdropUrl ? "Replace Photo" : "Custom Photo"}</span>
           <input
             type="file"
@@ -130,7 +130,7 @@ function PosterCustomizerBar({
           <button
             type="button"
             onClick={onClearBackdrop}
-            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 whitespace-nowrap"
+            className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-rose-700)] hover:bg-rose-500/20 whitespace-nowrap"
           >
             <Trash2 className="h-3 w-3" />
             <span>Clear</span>
@@ -462,10 +462,10 @@ export function CertificateWaveModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-4xl rounded-2xl bg-white p-5 sm:p-6 text-slate-900 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
-          <h3 className="text-base font-bold flex items-center gap-2">
-            <Award className="h-4 w-4 text-[#1D4ED8]" />
+      <div className="animate-surface-in w-full max-w-4xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-line)] pb-3 mb-4">
+          <h3 className="font-display text-base font-bold flex items-center gap-2 text-[var(--color-sky-950)]">
+            <Award className="h-4 w-4 text-[var(--color-sky-700)]" />
             <span>Official Certificate Studio (A4 Landscape)</span>
           </h3>
           <div className="flex flex-wrap items-center gap-2">
@@ -475,8 +475,8 @@ export function CertificateWaveModal({
               aria-expanded={customizeOpen}
               className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 customizeOpen
-                  ? "bg-indigo-50 border-[#4F46E5] text-[#4F46E5]"
-                  : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                  ? "liquid-glass-pill-active border-transparent"
+                  : "liquid-glass-input text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -486,7 +486,7 @@ export function CertificateWaveModal({
               type="button"
               onClick={() => setCompactZoom((z) => !z)}
               aria-label={compactZoom ? "Expand preview to full width" : "Compact preview zoom"}
-              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
             >
               {compactZoom ? (
                 <ZoomIn className="h-3.5 w-3.5" />
@@ -510,7 +510,7 @@ export function CertificateWaveModal({
                   "Certificate PDF",
                 )
               }
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#4F46E5] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg liquid-glass-pill-active px-3.5 py-1.5 text-xs font-semibold hover:brightness-105"
             >
               <FileText className="h-3.5 w-3.5" />
               <span>Download PDF</span>
@@ -527,7 +527,7 @@ export function CertificateWaveModal({
                   "Certificate PNG",
                 )
               }
-              className="min-h-[34px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="min-h-[34px] rounded-lg liquid-glass-input px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
             >
               Download PNG
             </button>
@@ -535,7 +535,7 @@ export function CertificateWaveModal({
               type="button"
               onClick={onClose}
               aria-label="Close certificate preview"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -543,10 +543,10 @@ export function CertificateWaveModal({
         </div>
 
         {customizeOpen && (
-          <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-3 text-xs">
+          <div className="mb-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-muted)] p-3.5 space-y-3 text-xs text-[var(--color-ink)]">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-[var(--color-ink-soft)]">
                   Certificate Serial
                 </label>
                 <input
@@ -554,11 +554,11 @@ export function CertificateWaveModal({
                   onChange={(e) =>
                     setCustomState({ ...customState, serial: e.target.value })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs"
+                  className="mt-1 w-full rounded-lg liquid-glass-input px-2.5 py-1.5 font-mono text-xs text-[var(--color-ink)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-[var(--color-ink-soft)]">
                   Issue Date / Year
                 </label>
                 <input
@@ -566,11 +566,11 @@ export function CertificateWaveModal({
                   onChange={(e) =>
                     setCustomState({ ...customState, issueDate: e.target.value })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                  className="mt-1 w-full rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-[var(--color-ink-soft)]">
                   Signatory 1 Title
                 </label>
                 <input
@@ -578,11 +578,11 @@ export function CertificateWaveModal({
                   onChange={(e) =>
                     setCustomState({ ...customState, signatoryLeft: e.target.value })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                  className="mt-1 w-full rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-[var(--color-ink-soft)]">
                   Signatory 2 Title
                 </label>
                 <input
@@ -590,14 +590,14 @@ export function CertificateWaveModal({
                   onChange={(e) =>
                     setCustomState({ ...customState, signatoryRight: e.target.value })
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                  className="mt-1 w-full rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <div className="sm:col-span-6">
-                <label className="block text-[11px] font-semibold text-slate-500">
+                <label className="block text-[11px] font-semibold text-[var(--color-ink-soft)]">
                   Custom Achievement Note (optional)
                 </label>
                 <input
@@ -606,13 +606,13 @@ export function CertificateWaveModal({
                     setCustomState({ ...customState, customNote: e.target.value })
                   }
                   placeholder="Leave blank for automatic place/grade citation..."
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                  className="mt-1 w-full rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
                 />
               </div>
 
               <div className="sm:col-span-6 flex flex-wrap items-center gap-1.5">
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-100">
-                  <ImagePlus className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg liquid-glass-input px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]">
+                  <ImagePlus className="h-3.5 w-3.5 text-[var(--color-sky-700)]" />
                   <span>{customState.leftSigUrl ? "Sig 1 OK" : "Sig 1 Image"}</span>
                   <input
                     type="file"
@@ -626,8 +626,8 @@ export function CertificateWaveModal({
                     }}
                   />
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-100">
-                  <ImagePlus className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg liquid-glass-input px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]">
+                  <ImagePlus className="h-3.5 w-3.5 text-[var(--color-sky-700)]" />
                   <span>{customState.rightSigUrl ? "Sig 2 OK" : "Sig 2 Image"}</span>
                   <input
                     type="file"
@@ -641,8 +641,8 @@ export function CertificateWaveModal({
                     }}
                   />
                 </label>
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold hover:bg-slate-100">
-                  <ImagePlus className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg liquid-glass-input px-2.5 py-1.5 text-[11px] font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]">
+                  <ImagePlus className="h-3.5 w-3.5 text-[var(--color-sky-700)]" />
                   <span>{customState.backdropUrl ? "Backdrop OK" : "Template BG"}</span>
                   <input
                     type="file"
@@ -669,7 +669,7 @@ export function CertificateWaveModal({
                         backdropUrl: "",
                       }))
                     }
-                    className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700"
+                    className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1.5 text-[11px] font-semibold text-[var(--color-rose-700)] hover:bg-rose-500/20"
                   >
                     Clear Images
                   </button>
@@ -739,9 +739,11 @@ export function EventPosterModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-xl rounded-2xl bg-white p-5 sm:p-6 text-slate-900 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
-          <h3 className="text-base font-bold">Event Winner Poster</h3>
+      <div className="animate-surface-in w-full max-w-xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
+          <h3 className="font-display text-base font-bold text-[var(--color-sky-950)]">
+            Event Winner Poster
+          </h3>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -755,7 +757,7 @@ export function EventPosterModal({
                   "Event Poster PDF",
                 )
               }
-              className="min-h-[34px] rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+              className="min-h-[34px] rounded-lg liquid-glass-pill-active px-3 py-1.5 text-xs font-semibold hover:brightness-105"
             >
               PDF
             </button>
@@ -771,7 +773,7 @@ export function EventPosterModal({
                   "Event Poster PNG",
                 )
               }
-              className="min-h-[34px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="min-h-[34px] rounded-lg liquid-glass-input px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
             >
               PNG
             </button>
@@ -779,7 +781,7 @@ export function EventPosterModal({
               type="button"
               onClick={onClose}
               aria-label="Close event poster"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -952,9 +954,11 @@ export function TeamStandingsPosterModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-xl rounded-2xl bg-white p-5 sm:p-6 text-slate-900 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
-          <h3 className="text-base font-bold">Team Standings Poster</h3>
+      <div className="animate-surface-in w-full max-w-xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
+          <h3 className="font-display text-base font-bold text-[var(--color-sky-950)]">
+            Team Standings Poster
+          </h3>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -964,7 +968,7 @@ export function TeamStandingsPosterModal({
                   "Standings Poster PDF",
                 )
               }
-              className="min-h-[34px] rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+              className="min-h-[34px] rounded-lg liquid-glass-pill-active px-3 py-1.5 text-xs font-semibold hover:brightness-105"
             >
               PDF
             </button>
@@ -976,7 +980,7 @@ export function TeamStandingsPosterModal({
                   "Standings Poster PNG",
                 )
               }
-              className="min-h-[34px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="min-h-[34px] rounded-lg liquid-glass-input px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
             >
               PNG
             </button>
@@ -984,7 +988,7 @@ export function TeamStandingsPosterModal({
               type="button"
               onClick={onClose}
               aria-label="Close standings poster"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1110,9 +1114,11 @@ export function ChampionPosterModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-xl rounded-2xl bg-white p-5 sm:p-6 text-slate-900 shadow-2xl">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 mb-4">
-          <h3 className="text-base font-bold">Top Scorers Champion Poster</h3>
+      <div className="animate-surface-in w-full max-w-xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
+          <h3 className="font-display text-base font-bold text-[var(--color-sky-950)]">
+            Top Scorers Champion Poster
+          </h3>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -1123,7 +1129,7 @@ export function ChampionPosterModal({
                   "Champion Poster PDF",
                 )
               }
-              className="min-h-[34px] rounded-lg bg-[#4F46E5] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+              className="min-h-[34px] rounded-lg liquid-glass-pill-active px-3 py-1.5 text-xs font-semibold hover:brightness-105"
             >
               PDF
             </button>
@@ -1139,7 +1145,7 @@ export function ChampionPosterModal({
                   "Champion Poster PNG",
                 )
               }
-              className="min-h-[34px] rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="min-h-[34px] rounded-lg liquid-glass-input px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)]"
             >
               PNG
             </button>
@@ -1147,7 +1153,7 @@ export function ChampionPosterModal({
               type="button"
               onClick={onClose}
               aria-label="Close champion poster"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
             >
               <X className="h-4 w-4" />
             </button>

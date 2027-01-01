@@ -15,7 +15,6 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('[Service Worker] Pre-caching Live Display assets');
             return cache.addAll(STATIC_ASSETS).catch(err => {
                 console.warn('[Service Worker] Asset caching partial warning:', err);
             });
@@ -30,7 +29,6 @@ self.addEventListener('activate', (event) => {
             return Promise.all(
                 cacheNames.map((cache) => {
                     if (cache !== CACHE_NAME && cache.startsWith('live-display-')) {
-                        console.log('[Service Worker] Clearing old cache:', cache);
                         return caches.delete(cache);
                     }
                 })

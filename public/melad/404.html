@@ -7,6 +7,10 @@
     <meta name="description" content="The requested page could not be found. Return to the Hosted Festival Directory or Admin Login." />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#F3FAFF" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <script>
         (function () {
             try {
@@ -68,9 +72,9 @@
             justify-content: center;
             min-height: 44px;
             padding: 0.6rem 1.2rem;
-            border-radius: 12px;
+            border-radius: 9999px;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-weight: 700;
+            font-weight: 600;
             font-size: 0.875rem;
             text-decoration: none;
         }
@@ -78,9 +82,9 @@
 </head>
 <body>
     <div style="position:fixed;top:1rem;right:1rem;">
-        <button type="button" class="theme-toggle-btn" data-theme-toggle>
-            <span data-theme-icon aria-hidden="true">🌙</span>
-            <span data-theme-label>Dark</span>
+        <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch color theme">
+            <span data-theme-icon aria-hidden="true"></span>
+            <span data-theme-label>Theme</span>
         </button>
     </div>
 

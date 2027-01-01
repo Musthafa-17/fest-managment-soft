@@ -3,26 +3,26 @@
    ══════════════════════════════════════════════════════════════════ */
 
 :root {
-    --stage-bg: #04060B;
-    --stage-surface: rgba(12, 17, 29, 0.72);
-    --stage-surface-elevated: rgba(17, 24, 39, 0.86);
-    --stage-surface-subtle: rgba(255, 255, 255, 0.03);
-    --stage-border: rgba(255, 255, 255, 0.08);
-    --stage-border-strong: rgba(255, 255, 255, 0.16);
+    --stage-bg: #00161E;
+    --stage-surface: rgba(4, 30, 40, 0.82);
+    --stage-surface-elevated: rgba(8, 34, 44, 0.92);
+    --stage-surface-subtle: rgba(205, 230, 243, 0.04);
+    --stage-border: rgba(130, 211, 222, 0.14);
+    --stage-border-strong: rgba(130, 211, 222, 0.28);
 
-    --text-primary: #F8FAFC;
-    --text-secondary: #CBD5E1;
-    --text-muted: #94A3B8;
+    --text-primary: #CDE6F3;
+    --text-secondary: #BEC8CA;
+    --text-muted: #889394;
 
-    --accent-gold: #F4C34F;
-    --accent-gold-soft: rgba(244, 195, 79, 0.14);
-    --accent-gold-border: rgba(244, 195, 79, 0.42);
-    --accent-silver: #CBD5E1;
-    --accent-bronze: #D99058;
-    --accent-emerald: #10B981;
-    --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+    --accent-gold: #FFDCC3;
+    --accent-gold-soft: rgba(255, 220, 195, 0.14);
+    --accent-gold-border: rgba(255, 220, 195, 0.42);
+    --accent-silver: #CCE5FF;
+    --accent-bronze: #93CCFF;
+    --accent-emerald: #68DBA9;
+    --accent-emerald-soft: rgba(104, 219, 169, 0.16);
 
-    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -38,7 +38,7 @@ html, body {
     overflow: hidden;
     background-color: var(--stage-bg);
     color: var(--text-primary);
-    font-family: var(--font-display);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     user-select: none;
@@ -52,9 +52,9 @@ html, body {
     z-index: 0;
     overflow: hidden;
     background:
-        radial-gradient(ellipse 70% 55% at 50% -10%, rgba(244, 195, 79, 0.11), transparent 65%),
-        radial-gradient(ellipse 60% 45% at 15% 110%, rgba(16, 185, 129, 0.08), transparent 65%),
-        linear-gradient(180deg, #070B14 0%, #04060B 55%, #030509 100%);
+        radial-gradient(ellipse 70% 55% at 50% -10%, rgba(0, 105, 114, 0.24), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 15% 110%, rgba(0, 99, 152, 0.22), transparent 65%),
+        linear-gradient(180deg, #041E28 0%, #00161E 55%, #001017 100%);
 }
 
 .stage-spotlight-gold {

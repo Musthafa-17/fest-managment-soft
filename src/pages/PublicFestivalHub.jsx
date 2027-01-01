@@ -50,7 +50,7 @@ function rankBadgeClasses(rank) {
   if (rank === 3) {
     return "bg-orange-400/20 text-orange-700 dark:text-orange-300 border-orange-400/40";
   }
-  return "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30";
+  return "bg-sky-500/15 text-[#0284C7] dark:text-[#38BDF8] border-sky-500/30";
 }
 
 function rankTextClass(idx) {
@@ -242,7 +242,7 @@ export default function PublicFestivalHub() {
 
         {/* Editorial Live Status Hero Strip */}
         <section aria-label="Live festival status">
-          <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-[#07100D] text-slate-50 shadow-xl">
+          <div className="relative overflow-hidden rounded-[26px] border border-white/10 bg-[#01161E] text-slate-50 shadow-xl">
             <img
               src="/assets/editorial/hero-stage.jpg"
               alt=""
@@ -252,13 +252,13 @@ export default function PublicFestivalHub() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#060F0C]/85 via-[#060F0C]/65 to-[#060F0C]/92"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#01161E]/88 via-[#003E45]/72 to-[#01161E]/94"
             />
 
             <div className="relative z-10 p-6 sm:p-8 flex flex-col gap-6">
               <div className="flex flex-wrap items-center justify-between gap-6">
                 <div className="space-y-1.5">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300/90">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5EEAD4]">
                     Live Publication Progress
                   </p>
                   <div className="flex items-baseline gap-3">
@@ -277,7 +277,7 @@ export default function PublicFestivalHub() {
 
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-[width] duration-300"
+                  className="h-full rounded-full bg-gradient-to-r from-[#5EEAD4] to-[#38BDF8] transition-[width] duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -287,7 +287,7 @@ export default function PublicFestivalHub() {
                   <p className="text-xs font-medium text-slate-300/85">
                     Results Published
                   </p>
-                  <p className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-emerald-300">
+                  <p className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#5EEAD4]">
                     {publishedCount}
                   </p>
                 </div>
@@ -394,7 +394,7 @@ export default function PublicFestivalHub() {
                               <span
                                 className="h-3 w-3 rounded-sm shrink-0"
                                 style={{
-                                  backgroundColor: team.color || "#7C3AED",
+                                  backgroundColor: team.color || "#006972",
                                 }}
                                 aria-hidden="true"
                               />
@@ -419,7 +419,7 @@ export default function PublicFestivalHub() {
                             <div className="flex items-center gap-2.5">
                               <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-300/60 dark:bg-white/15 border border-[var(--color-line)]">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[#A855F7] to-[#7C3AED] transition-all duration-300"
+                                  className="h-full rounded-full bg-gradient-to-r from-[#006972] to-[#0284C7] transition-all duration-300"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
@@ -609,7 +609,7 @@ export default function PublicFestivalHub() {
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-line)] pb-3.5">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center rounded-md bg-violet-600/15 px-2 py-0.5 font-mono text-xs font-bold text-violet-700 dark:text-violet-300 tabular-nums">
+                      <span className="inline-flex items-center rounded-md bg-[#006972]/12 px-2 py-0.5 font-mono text-xs font-bold text-[#006972] dark:bg-[#5EEAD4]/16 dark:text-[#5EEAD4] tabular-nums">
                         {formatProgramNumber(cascading.selectedResult.programCode)}
                       </span>
                       <span className="text-xs font-semibold text-[var(--color-ink-soft)]">
@@ -774,33 +774,33 @@ export default function PublicFestivalHub() {
                                 <td className="px-3 py-2.5 font-semibold text-[var(--color-ink)]">
                                   <div className="flex items-center gap-2 min-w-0">
                                     <span
-                                      className="h-2.5 w-2.5 rounded-sm shrink-0"
-                                      style={{
-                                        backgroundColor: t.color || "#7C3AED",
-                                      }}
-                                    />
-                                    <span className="truncate">{t.name}</span>
-                                  </div>
-                                </td>
-                                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--color-ink-soft)]">
-                                  {t.firstCount}
-                                </td>
-                                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--color-ink-soft)]">
-                                  {t.secondCount}
-                                </td>
-                                <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--color-ink-soft)]">
-                                  {t.thirdCount}
-                                </td>
-                                <td className="px-4 py-2.5 text-right font-display font-black tabular-nums text-[var(--color-sky-950)]">
-                                  {formatPoints(t.totalPoints)}
-                                </td>
-                                <td className="px-5 py-2.5 hidden sm:table-cell w-40">
-                                  <div className="flex items-center gap-2">
-                                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-300/60 dark:bg-white/15 border border-[var(--color-line)]">
-                                      <div
-                                        className="h-full rounded-full bg-gradient-to-r from-[#A855F7] to-[#7C3AED]"
-                                        style={{ width: `${t.pct}%` }}
-                                      />
+                                       className="h-2.5 w-2.5 rounded-sm shrink-0"
+                                       style={{
+                                         backgroundColor: t.color || "#006972",
+                                       }}
+                                     />
+                                     <span className="truncate">{t.name}</span>
+                                   </div>
+                                 </td>
+                                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--color-ink-soft)]">
+                                   {t.firstCount}
+                                 </td>
+                                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--color-ink-soft)]">
+                                   {t.secondCount}
+                                 </td>
+                                 <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[var(--color-ink-soft)]">
+                                   {t.thirdCount}
+                                 </td>
+                                 <td className="px-4 py-2.5 text-right font-display font-black tabular-nums text-[var(--color-sky-950)]">
+                                   {formatPoints(t.totalPoints)}
+                                 </td>
+                                 <td className="px-5 py-2.5 hidden sm:table-cell w-40">
+                                   <div className="flex items-center gap-2">
+                                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-300/60 dark:bg-white/15 border border-[var(--color-line)]">
+                                       <div
+                                         className="h-full rounded-full bg-gradient-to-r from-[#006972] to-[#0284C7]"
+                                         style={{ width: `${t.pct}%` }}
+                                       />
                                     </div>
                                     <span className="w-8 text-right font-mono text-[11px] font-bold tabular-nums text-[var(--color-ink-soft)]">
                                       {t.pct}%

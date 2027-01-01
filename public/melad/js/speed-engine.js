@@ -57,6 +57,62 @@ export async function readWithSWR(key, fetcher, onData) {
     return fresh;
 }
 
+export function invalidateCache(prefix = '') {
+    const target = String(prefix || '');
+    for (const key of Array.from(memoryCache.keys())) {
+        if (!target || key.startsWith(target)) memoryCache.delete(key);
+    }
+    try {
+        const storagePrefix = SWR_PREFIX + target;
+        const toRemove = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(storagePrefix)) toRemove.push(k);
+        }
+        for (let i = 0; i < toRemove.length; i++) localStorage.removeItem(toRemove[i]);
+    } catch (_) { }
+}
+
+export function scheduleIdle(fn, timeoutMs = 120) {
+    if (typeof fn !== 'function') return;
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(fn, { timeout: timeoutMs });
+        return;
+    }
+    if (typeof queueMicrotask === 'function') {
+        queueMicrotask(fn);
+        return;
+    }
+    setTimeout(fn, 0);
+}
+
+/**
+ * Millisecond UI action runner: executes `apply()` synchronously on the current frame,
+ * queues `commit()` asynchronously, and rolls back automatically on failure.
+ */
+export function runInstantAction({ label = '', apply, revert = null, commit = null, onError = null } = {}) {
+    let applied = null;
+    try {
+        applied = typeof apply === 'function' ? apply() : undefined;
+    } catch (err) {
+        if (typeof onError === 'function') onError(err);
+        else if (label) showActionToast(err?.message || `${label} failed`, { isError: true });
+        return { ok: false, error: err, promise: Promise.resolve({ ok: false, error: err }) };
+    }
+    const promise = typeof commit === 'function'
+        ? Promise.resolve().then(() => commit(applied)).then(
+            (result) => ({ ok: true, result }),
+            (err) => {
+                if (typeof revert === 'function') revert(applied);
+                if (typeof onError === 'function') onError(err);
+                else if (label) showActionToast(`Could not save: ${err?.message || 'Please retry'}`, { isError: true, durationMs: 5000 });
+                return { ok: false, error: err };
+            }
+        )
+        : Promise.resolve({ ok: true, result: applied });
+    return { ok: true, value: applied, promise };
+}
+
 /* ── 2. Optimistic Mutation Engine with Undo Buffer ── */
 function ensureToastStack() {
     let stack = document.getElementById('geoToastStack');

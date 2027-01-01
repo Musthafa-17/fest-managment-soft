@@ -12,7 +12,10 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#F8FAF9" />
+    <meta name="theme-color" content="#F3FAFF" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <script>
         (function () {
@@ -77,20 +80,22 @@
             align-items: center;
             gap: 0.35rem;
             min-height: 38px;
-            padding: 0.35rem 0.7rem;
-            border-radius: 10px;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
             color: var(--text-dark);
             text-decoration: none;
             font-size: 0.84rem;
-            font-weight: 700;
+            font-weight: 600;
             white-space: nowrap;
             border: 1px solid var(--border-color);
             background: var(--bg-card);
-            transition: border-color 0.15s ease, color 0.15s ease;
+            box-shadow: var(--geo-shadow-sm);
+            transition: border-color 120ms ease-out, color 120ms ease-out, background-color 120ms ease-out;
         }
         .hub-back-link:hover {
             border-color: var(--primary);
             color: var(--primary);
+            background: var(--geo-surface-alt);
         }
         .hub-back-short { display: none; }
 
@@ -100,23 +105,23 @@
             align-items: center;
             gap: 0.25rem;
             padding: 0.25rem;
-            border-radius: 12px;
-            background: var(--bg-main);
+            border-radius: 9999px;
+            background: var(--geo-surface-alt);
             border: 1px solid var(--border-color);
         }
         .hub-desktop-nav .nav-item {
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            height: 34px;
-            padding: 0 0.85rem;
-            border-radius: 9px;
+            height: 36px;
+            padding: 0 0.95rem;
+            border-radius: 9999px;
             border: none;
             background: transparent;
             color: var(--text-muted);
             font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 0.82rem;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
             transition: all 0.14s ease;
@@ -125,9 +130,9 @@
             color: var(--text-dark);
         }
         .hub-desktop-nav .nav-item.active {
-            background: var(--bg-card);
-            color: var(--primary);
-            box-shadow: 0 2px 8px rgba(10, 46, 26, 0.08);
+            background: var(--accent-gradient);
+            color: var(--geo-on-accent, #FFFFFF);
+            box-shadow: 0 4px 12px rgba(var(--geo-accent-rgb), 0.24);
         }
 
         .hub-topbar-actions {
@@ -142,16 +147,16 @@
             justify-content: center;
             gap: 0.35rem;
             min-height: 38px;
-            padding: 0.35rem 0.85rem;
-            border-radius: 10px;
+            padding: 0.35rem 1rem;
+            border-radius: 9999px;
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             color: var(--text-dark);
             text-decoration: none;
             font-size: 0.82rem;
-            font-weight: 700;
+            font-weight: 600;
             white-space: nowrap;
-            transition: border-color 0.15s ease, color 0.15s ease, filter 0.15s ease;
+            transition: border-color 120ms ease-out, color 120ms ease-out, filter 120ms ease-out;
         }
         .hub-top-link:hover {
             border-color: var(--primary);
@@ -185,6 +190,8 @@
             align-items: center;
             padding: 1.75rem 2rem;
             margin-bottom: 1.5rem;
+            border-top: 3px solid var(--geo-accent) !important;
+            background: linear-gradient(135deg, rgba(var(--geo-accent-rgb), 0.06) 0%, rgba(var(--geo-secondary-rgb, 2, 132, 199), 0.05) 50%, var(--lg-surface) 100%) !important;
         }
         .hub-hero-identity {
             display: flex;
@@ -695,7 +702,7 @@
         <div class="hub-topbar-inner">
             <div class="hub-topbar-left">
                 <a href="/" class="hub-back-link">
-                    <span aria-hidden="true">←</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
                     <span class="hub-back-full">All Festivals</span>
                     <span class="hub-back-short">Fests</span>
                 </a>
@@ -707,6 +714,7 @@
                 </nav>
             </div>
             <div class="hub-topbar-actions">
+                <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
                 <a href="/pages/live-display.html" id="hubLiveDisplayLink" class="hub-top-link primary">
                     <span class="label-full">Live Board</span>
                     <span class="label-short">Live</span>
@@ -832,7 +840,7 @@
             </div>
 
             <footer class="footer-notice">
-                Official festival scoreboard &amp; results portal · <a href="/" style="color:var(--primary);font-weight:700;text-decoration:none;">All Hosted Festivals</a>
+                Official festival scoreboard &amp; results portal
             </footer>
         </div>
     </main>
@@ -864,7 +872,6 @@
         <span>Fest Management Soft</span>
         <div class="quiet-site-footer-links">
             <a href="/admin">Admin</a>
-            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
         </div>
     </footer>
 
@@ -895,6 +902,7 @@
         })();
     </script>
     <script type="module" src="/js/theme-controller.js"></script>
+    <script type="module" src="/js/fms-engine.js"></script>
     <script type="module" src="/js/ui-engine.js"></script>
     <script type="module" src="/js/speed-engine.js"></script>
     <script type="module" src="/js/public-results-hub.js"></script>

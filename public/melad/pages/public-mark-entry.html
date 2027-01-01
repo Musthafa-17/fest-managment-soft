@@ -2,19 +2,36 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F3FAFF">
     <title>Redirecting to Mark Entry...</title>
     <script>
-        const urlParams = new URLSearchParams(window.location.search);
-        const token = urlParams.get('token') || '';
-        const parts = token.split('_');
-        const instId = urlParams.get('instituteId') || urlParams.get('id') || parts[0] || '';
-        const judgeId = urlParams.get('judgeId') || parts[1] || '';
-        window.location.href = './admin-dashboard.html?mode=standalone&instituteId=' + instId + 
-            (judgeId ? '&judgeId=' + judgeId : '') + 
-            (token ? '&token=' + token : '');
+        (function () {
+            try {
+                var m = localStorage.getItem('fest_theme_mode') || localStorage.getItem('melad:theme:v2') || 'system';
+                var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var tc = document.querySelector('meta[name="theme-color"]');
+                if (tc) tc.setAttribute('content', dark ? '#00161E' : '#F3FAFF');
+                if (dark) {
+                    document.documentElement.style.background = '#01161E';
+                    document.documentElement.style.color = '#E6F6FF';
+                }
+            } catch (e) {}
+            var urlParams = new URLSearchParams(window.location.search);
+            var token = urlParams.get('token') || '';
+            var parts = token.split('_');
+            var instId = urlParams.get('instituteId') || urlParams.get('id') || parts[0] || '';
+            var judgeId = urlParams.get('judgeId') || parts[1] || '';
+            var next = new URL('./admin-dashboard.html', window.location.href);
+            next.searchParams.set('mode', 'standalone');
+            if (instId) next.searchParams.set('instituteId', instId);
+            if (judgeId) next.searchParams.set('judgeId', judgeId);
+            if (token) next.searchParams.set('token', token);
+            window.location.replace(next.toString());
+        })();
     </script>
 </head>
-<body>
-    <p>Redirecting to Mark Entry...</p>
+<body style="font-family:'Plus Jakarta Sans',system-ui,sans-serif;padding:2rem;">
+    <p>Redirecting to Mark Entry…</p>
 </body>
 </html>

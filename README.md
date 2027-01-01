@@ -110,11 +110,11 @@ firestore.indexes.json     Composite indexes for the shipped queries
 public/melad/              Deployed frontend (pages/, js/, css/, sw-app.js)
 src/                       Legacy React frontend + typed lib layer (src/lib)
 src/lib/*.test.ts          Unit tests
-docs/                      Decisions and operational notes
+docs/                      Decisions, security spec & operational notes
 ```
 
 Firestore holds **two parallel data models**: `festivals/{edition}/...` (used by
-the React edition and documented in `security_spec.md`) and
+the React edition and documented in `docs/security_spec.md`) and
 `institutes/{instituteId}/...` (used by the deployed melad edition). Rules cover
 both; when you change one, check whether the other needs the same guard.
 

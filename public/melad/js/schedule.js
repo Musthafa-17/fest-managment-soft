@@ -3064,13 +3064,12 @@ function executeSchedulePrint(mode = 'current') {
             rowsHTML = activeItems.map((item, idx) => {
                 const itemDate = formatDateForDisplay(item.scheduleDate || stageConfigs[stName]?.date);
                 if (item.isBreak) {
-                    const icon = getBreakIcon(item.programName);
                     return `
                         <tr style="background-color: #fffbeb;">
                             <td style="text-align:center; font-weight:700; color:#b45309; padding:6px 10px; border:1px solid #cbd5e1; font-size:12px;">${idx + 1}</td>
                             <td style="padding:6px 10px; border:1px solid #cbd5e1; color:#78350f; word-wrap:break-word;">
                                 <div style="font-weight:800; font-size:13px; line-height:1.25; color:#78350f;">
-                                    ${icon} ${window.escapeHTML(item.programName)} <span style="font-size:10px; background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:4px; margin-left:6px; border:1px solid #fde68a; font-weight:800;">BREAK</span>
+                                    ${window.escapeHTML(item.programName)} <span style="font-size:10px; background:#fef3c7; color:#92400e; padding:1px 6px; border-radius:4px; margin-left:6px; border:1px solid #fde68a; font-weight:800;">BREAK</span>
                                 </div>
                             </td>
                             <td style="text-align:center; color:#78350f; font-weight:600; padding:6px 10px; border:1px solid #cbd5e1; font-size:12px;">${itemDate}</td>
@@ -3148,7 +3147,7 @@ function executeSchedulePrint(mode = 'current') {
                     box-sizing: border-box;
                 }
                 body {
-                    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+                    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
                     margin: 0;
                     padding: 15px;
                     color: #0f172a;

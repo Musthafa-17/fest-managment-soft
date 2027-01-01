@@ -5,10 +5,21 @@ import {
     serverTimestamp, updateDoc, setDoc, query, where
 } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
 import { getUserProfile, logoutUser, safeSessionClear, ensureBootstrapAdminAccess } from './auth.js';
-import { slugifyFestName, escapeHTML, safeJsonParse, safePlatformLogoUrl, DEFAULT_PLATFORM_HOME, resolvePlatformHomeConfig, resolveUiEngineConfig } from './core-utils.js?v=4';
+import { escapeHTML, safeJsonParse } from './core-utils.js?v=4';
 import { setPlatformUiDefaults, applyPlatformLogo } from './ui-engine.js';
 import { optimisticMutate, initCommandPalette, showActionToast, runWithViewTransition, openInspector, closeInspector } from './speed-engine.js';
 import { uiIcon } from './icon-registry.js';
+import { fmsEngine } from './fms-engine.js';
+
+const {
+    superAdmin: {
+        slugifyFestName,
+        safePlatformLogoUrl,
+        DEFAULT_PLATFORM_HOME,
+        resolvePlatformHomeConfig,
+        resolveUiEngineConfig,
+    },
+} = fmsEngine;
 
 const SIDEBAR_COLLAPSE_KEY = 'melad_sidebar_collapsed';
 // Bootstrap super admin is configured in firebase.js (single source of truth).

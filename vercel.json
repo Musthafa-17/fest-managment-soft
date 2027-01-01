@@ -34,7 +34,7 @@
       "destination": "/melad/images/:path*"
     },
     {
-      "source": "/((?!assets/|melad/|pages/|js/|css/|images/|certificate-generator\\.js|manifest-live\\.json|sw-live\\.js|favicon|apple-touch-icon).*)",
+      "source": "/((?!assets/|melad/|pages/|js/|css/|images/|manifest-live\\.json|sw-live\\.js|favicon|apple-touch-icon).*)",
       "destination": "/melad/index.html"
     }
   ],

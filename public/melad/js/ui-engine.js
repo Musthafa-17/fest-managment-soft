@@ -89,12 +89,12 @@ export function getEffectiveEngineState() {
 }
 
 const SWATCH_HEX = {
-    light: { emerald: '#059669', teal: '#0D9488', cobalt: '#2563EB', slate: '#334155' },
-    dark: { emerald: '#10B981', teal: '#2DD4BF', cobalt: '#60A5FA', slate: '#CBD5E1' }
+    light: { emerald: '#059669', teal: '#006972', cobalt: '#006398', slate: '#334155' },
+    dark: { emerald: '#10B981', teal: '#82D3DE', cobalt: '#93CCFF', slate: '#CBD5E1' }
 };
 const CANVAS_HEX = {
-    light: { emerald: '#F8FAF9', teal: '#F4FAFA', cobalt: '#F5F8FD', slate: '#F8FAFC' },
-    dark: { emerald: '#060A08', teal: '#050B0C', cobalt: '#050914', slate: '#07090D' }
+    light: { emerald: '#F3FAFF', teal: '#F3FAFF', cobalt: '#F3FAFF', slate: '#F3FAFF' },
+    dark: { emerald: '#00161E', teal: '#00161E', cobalt: '#00161E', slate: '#00161E' }
 };
 
 export function applyUiEngineTokens(state = getEffectiveEngineState()) {
@@ -109,7 +109,7 @@ export function applyUiEngineTokens(state = getEffectiveEngineState()) {
     if (metaTheme) {
         const isDark = root.classList.contains('dark');
         const map = isDark ? CANVAS_HEX.dark : CANVAS_HEX.light;
-        metaTheme.setAttribute('content', map[state.accentPreset] || map.emerald);
+        metaTheme.setAttribute('content', map[state.accentPreset] || (isDark ? '#00161E' : '#F3FAFF'));
     }
     syncQuickPanelUI(state);
     return state;

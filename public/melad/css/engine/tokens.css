@@ -6,44 +6,60 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-    /* Concentric Squircle Geometry Scale (R_inner = max(6px, R_outer - pad)) */
-    --ui-r-outer: 26px;
+    /* Stitch Melad Fest Shape Scale */
+    --ui-r-outer: 24px;
     --ui-r-lg: 20px;
-    --ui-r-md: 14px;
-    --ui-r-sm: 10px;
-    --ui-r-xs: 6px;
+    --ui-r-md: 16px;
+    --ui-r-sm: 12px;
+    --ui-r-xs: 8px;
 
     /* Live Optical Parameters (controlled by Super Admin + Quick Panel) */
-    --ui-glass-blur: 16px;
-    --ui-specular-top: rgba(255, 255, 255, 0.82);
-    --ui-specular-edge: rgba(255, 255, 255, 0.56);
-    --ui-sheen-alpha: 0.14;
+    --ui-glass-blur: 14px;
+    --ui-specular-top: rgba(255, 255, 255, 0.88);
+    --ui-specular-edge: rgba(190, 200, 202, 0.45);
+    --ui-sheen-alpha: 0.1;
 
-    /* Compositor-Only Spring Physics */
-    --ui-spring-fast: 170ms cubic-bezier(0.22, 1, 0.36, 1);
-    --ui-spring-snappy: 240ms cubic-bezier(0.18, 1.02, 0.32, 1);
-    --ui-spring-bounce: 340ms cubic-bezier(0.22, 1.16, 0.36, 1);
+    /* Stitch Motion Curves */
+    --ui-spring-fast: 120ms ease-out;
+    --ui-spring-snappy: 220ms cubic-bezier(0.2, 0, 0, 1);
+    --ui-spring-bounce: 260ms cubic-bezier(0.2, 0, 0, 1);
 
-    /* Light Polarity Canvas & Structural Surfaces (Emerald Default) */
-    --geo-canvas: #F8FAF9;
+    /* Stitch Melad Fest Light Polarity (Ice-Blue Canvas · Deep Teal · Ocean Blue · Emerald · Gold) */
+    --geo-canvas: #F3FAFF;
     --geo-surface: #FFFFFF;
-    --geo-surface-alt: #F1F6F3;
-    --geo-border: #DDE6E0;
-    --geo-border-strong: #C2D4C9;
-    --geo-ink: #0B120E;
-    --geo-ink-muted: #4C6054;
-    --geo-ink-soft: #6C8073;
-    --geo-accent: #059669;
-    --geo-accent-hover: #047857;
-    --geo-accent-soft: #ECFDF5;
-    --geo-accent-ink: #065F46;
-    --geo-accent-tint: #A7F3D0;
-    --geo-accent-rgb: 5, 150, 105;
+    --geo-surface-alt: #E6F6FF;
+    --geo-surface-container: #D8F2FF;
+    --geo-surface-high: #D2ECF9;
+    --geo-border: rgba(148, 179, 194, 0.36);
+    --geo-border-strong: #A7C4D4;
+    --geo-ink: #041E28;
+    --geo-ink-muted: #3A5058;
+    --geo-ink-soft: #647C85;
+    --geo-accent: #006972;
+    --geo-accent-hover: #00545C;
+    --geo-accent-soft: #D6FBFF;
+    --geo-accent-ink: #003E45;
+    --geo-accent-tint: #6ED3DF;
+    --geo-accent-rgb: 0, 105, 114;
+    --geo-secondary: #0284C7;
+    --geo-secondary-rgb: 2, 132, 199;
+    --geo-secondary-soft: #E0F2FE;
+    --geo-secondary-ink: #034B75;
+    --geo-tertiary: #4F46E5;
+    --geo-tertiary-rgb: 79, 70, 229;
+    --geo-tertiary-soft: #EEF2FF;
+    --geo-tertiary-ink: #3730A3;
+    --geo-gold: #D97706;
+    --geo-gold-soft: #FEF3C7;
+    --geo-gold-ink: #92400E;
     --geo-on-accent: #FFFFFF;
-    --geo-danger: #DC2626;
-    --geo-danger-soft: #FEF2F2;
+    --geo-success: #059669;
+    --geo-success-soft: #D1FAE5;
+    --geo-success-ink: #065F46;
+    --geo-danger: #E11D48;
+    --geo-danger-soft: #FFE4E6;
     --geo-warn: #D97706;
-    --geo-warn-soft: #FFFBEB;
+    --geo-warn-soft: #FEF3C7;
 
     --geo-radius-xs: var(--ui-r-xs);
     --geo-radius-sm: var(--ui-r-sm);
@@ -51,18 +67,18 @@
     --geo-radius-lg: var(--ui-r-lg);
     --geo-radius-xl: var(--ui-r-outer);
 
-    --geo-shadow-sm: 0 1px 2px rgba(11, 18, 14, 0.05);
-    --geo-shadow-md: 0 10px 28px rgba(11, 18, 14, 0.08);
-    --geo-shadow-lg: 0 22px 54px rgba(11, 18, 14, 0.14);
+    --geo-shadow-sm: 0 2px 10px rgba(4, 30, 40, 0.05);
+    --geo-shadow-md: 0 10px 28px rgba(0, 72, 92, 0.09);
+    --geo-shadow-lg: 0 22px 54px rgba(0, 72, 92, 0.15);
 
-    --geo-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --geo-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --geo-font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --geo-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --geo-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Symmetrical Zero-Warp Glass Tokens */
-    --lg-surface: rgba(255, 255, 255, 0.78);
-    --lg-border: rgba(11, 18, 14, 0.10);
-    --lg-shadow: 0 14px 36px rgba(11, 18, 14, 0.07), inset 0 1px 0 var(--ui-specular-top), inset 0 -1px 0 rgba(11, 18, 14, 0.04);
+    /* Symmetrical Translucent Surface Tokens */
+    --lg-surface: rgba(255, 255, 255, 0.84);
+    --lg-border: rgba(148, 179, 194, 0.42);
+    --lg-shadow: 0 12px 32px rgba(0, 72, 92, 0.08), inset 0 1px 0 var(--ui-specular-top);
 
     /* Unified Legacy Variable Bridge */
     --bg-main: var(--geo-canvas);
@@ -78,9 +94,9 @@
     --primary-hover: var(--geo-accent-hover);
     --accent: var(--geo-accent);
     --accent-light: var(--geo-accent-soft);
-    --accent-gradient: linear-gradient(135deg, var(--geo-accent) 0%, var(--geo-accent-hover) 100%);
-    --success: var(--geo-accent);
-    --success-light: rgba(var(--geo-accent-rgb), 0.12);
+    --accent-gradient: linear-gradient(135deg, var(--geo-accent) 0%, var(--geo-secondary) 100%);
+    --success: var(--geo-success);
+    --success-light: var(--geo-success-soft);
     --warning: var(--geo-warn);
     --warning-light: var(--geo-warn-soft);
     --danger: var(--geo-danger);
@@ -89,220 +105,284 @@
     --sidebar-bg: var(--geo-surface);
     --sidebar-border: var(--geo-border);
     --sidebar-text: var(--geo-ink-muted);
-    --sidebar-text-active: var(--geo-accent-ink);
-    --sidebar-hover-bg: rgba(var(--geo-accent-rgb), 0.08);
-    --sidebar-active-bg: var(--geo-accent-soft);
-    --sidebar-width: 252px;
+    --sidebar-text-active: var(--geo-on-accent);
+    --sidebar-hover-bg: var(--geo-surface-alt);
+    --sidebar-active-bg: var(--geo-accent);
+    --sidebar-width: 244px;
     --sidebar-collapsed-width: 68px;
 }
 
-/* Dark Polarity (applied ONLY on <html> so accent selectors cleanly override every variable) */
+/* Stitch Melad Fest Obsidian Dark Polarity */
 html.dark,
 html.dark-polarity {
-    --ui-specular-top: rgba(255, 255, 255, 0.18);
-    --ui-specular-edge: rgba(255, 255, 255, 0.12);
-    --ui-sheen-alpha: 0.18;
+    --ui-specular-top: rgba(255, 255, 255, 0.14);
+    --ui-specular-edge: rgba(255, 255, 255, 0.10);
+    --ui-sheen-alpha: 0.15;
 
-    --geo-canvas: #060A08;
-    --geo-surface: #0D1410;
-    --geo-surface-alt: #131E18;
-    --geo-border: #1E2C24;
-    --geo-border-strong: #2E4438;
-    --geo-ink: #F2F7F4;
-    --geo-ink-muted: #93A99C;
-    --geo-ink-soft: #6D8576;
-    --geo-accent: #10B981;
-    --geo-accent-hover: #34D399;
-    --geo-accent-soft: #0A251A;
-    --geo-accent-ink: #6EE7B7;
-    --geo-accent-tint: #065F46;
-    --geo-accent-rgb: 16, 185, 129;
-    --geo-on-accent: #041910;
-    --geo-danger: #F87171;
-    --geo-danger-soft: #2A1215;
+    --geo-canvas: #01161E;
+    --geo-surface: #06212C;
+    --geo-surface-alt: #0B2B38;
+    --geo-surface-container: #0E3140;
+    --geo-surface-high: #143B4C;
+    --geo-border: rgba(86, 134, 152, 0.34);
+    --geo-border-strong: #2E5263;
+    --geo-ink: #E6F6FF;
+    --geo-ink-muted: #A7C4D4;
+    --geo-ink-soft: #7596A8;
+    --geo-accent: #5EEAD4;
+    --geo-accent-hover: #99F6E4;
+    --geo-accent-soft: rgba(45, 212, 191, 0.16);
+    --geo-accent-ink: #99F6E4;
+    --geo-accent-tint: #0F766E;
+    --geo-accent-rgb: 94, 234, 212;
+    --geo-secondary: #38BDF8;
+    --geo-secondary-rgb: 56, 189, 248;
+    --geo-secondary-soft: rgba(56, 189, 248, 0.16);
+    --geo-secondary-ink: #BAE6FD;
+    --geo-tertiary: #818CF8;
+    --geo-tertiary-rgb: 129, 140, 248;
+    --geo-tertiary-soft: rgba(129, 140, 248, 0.18);
+    --geo-tertiary-ink: #C7D2FE;
+    --geo-gold: #FBBF24;
+    --geo-gold-soft: rgba(251, 191, 36, 0.16);
+    --geo-gold-ink: #FDE68A;
+    --geo-on-accent: #022C2A;
+    --geo-success: #34D399;
+    --geo-success-soft: rgba(52, 211, 153, 0.16);
+    --geo-success-ink: #A7F3D0;
+    --geo-danger: #FB7185;
+    --geo-danger-soft: rgba(251, 113, 133, 0.18);
     --geo-warn: #FBBF24;
-    --geo-warn-soft: #281F0C;
+    --geo-warn-soft: rgba(251, 191, 36, 0.16);
 
-    --geo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.36);
-    --geo-shadow-md: 0 14px 34px rgba(0, 0, 0, 0.48);
+    --geo-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.36);
+    --geo-shadow-md: 0 14px 34px rgba(0, 0, 0, 0.50);
     --geo-shadow-lg: 0 24px 62px rgba(0, 0, 0, 0.66);
 
-    --lg-surface: rgba(13, 20, 16, 0.76);
-    --lg-border: rgba(255, 255, 255, 0.12);
-    --lg-shadow: 0 16px 40px rgba(0, 0, 0, 0.44), inset 0 1px 0 var(--ui-specular-top), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    --lg-surface: rgba(6, 33, 44, 0.84);
+    --lg-border: rgba(94, 234, 212, 0.22);
+    --lg-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--ui-specular-top);
 }
 
-/* Curated Full-Spectrum Harmonized Palettes (Light + Dark, also scoped for #homePreviewFrame) */
+/* Curated Full-Spectrum Stitch Harmonized Palettes (Light + Obsidian Dark + #homePreviewFrame) */
 html[data-ui-accent="emerald"],
 #homePreviewFrame[data-ui-accent="emerald"] {
-    --geo-canvas: #F8FAF9;
+    --geo-canvas: #F1FBF9;
     --geo-surface: #FFFFFF;
-    --geo-surface-alt: #F1F6F3;
-    --geo-border: #DDE6E0;
-    --geo-border-strong: #C2D4C9;
-    --geo-ink: #0B120E;
-    --geo-ink-muted: #4C6054;
-    --geo-ink-soft: #6C8073;
-    --geo-accent: #059669;
-    --geo-accent-hover: #047857;
-    --geo-accent-soft: #ECFDF5;
-    --geo-accent-ink: #065F46;
-    --geo-accent-tint: #A7F3D0;
-    --geo-accent-rgb: 5, 150, 105;
+    --geo-surface-alt: #E4F7F3;
+    --geo-surface-container: #D3F2EC;
+    --geo-surface-high: #C5EBE4;
+    --geo-border: rgba(110, 168, 154, 0.36);
+    --geo-border-strong: #8BC4B6;
+    --geo-ink: #041F1B;
+    --geo-ink-muted: #2F554D;
+    --geo-ink-soft: #5A7E76;
+    --geo-accent: #007A63;
+    --geo-accent-hover: #00614F;
+    --geo-accent-soft: #D1FAE5;
+    --geo-accent-ink: #064E3B;
+    --geo-accent-tint: #6EE7B7;
+    --geo-accent-rgb: 0, 122, 99;
+    --geo-secondary: #0284C7;
+    --geo-secondary-rgb: 2, 132, 199;
+    --geo-secondary-soft: #E0F2FE;
+    --geo-secondary-ink: #034B75;
     --geo-on-accent: #FFFFFF;
-    --lg-surface: rgba(255, 255, 255, 0.78);
-    --lg-border: rgba(11, 18, 14, 0.10);
+    --lg-surface: rgba(255, 255, 255, 0.84);
+    --lg-border: rgba(0, 122, 99, 0.18);
 }
 html.dark[data-ui-accent="emerald"],
 html.dark-polarity[data-ui-accent="emerald"],
 html.dark #homePreviewFrame[data-ui-accent="emerald"],
 html.dark-polarity #homePreviewFrame[data-ui-accent="emerald"] {
-    --geo-canvas: #060A08;
-    --geo-surface: #0D1410;
-    --geo-surface-alt: #131E18;
-    --geo-border: #1E2C24;
-    --geo-border-strong: #2E4438;
-    --geo-ink: #F2F7F4;
-    --geo-ink-muted: #93A99C;
-    --geo-ink-soft: #6D8576;
-    --geo-accent: #10B981;
-    --geo-accent-hover: #34D399;
-    --geo-accent-soft: #0A251A;
-    --geo-accent-ink: #6EE7B7;
-    --geo-accent-tint: #065F46;
-    --geo-accent-rgb: 16, 185, 129;
-    --geo-on-accent: #041910;
-    --lg-surface: rgba(13, 20, 16, 0.76);
-    --lg-border: rgba(255, 255, 255, 0.12);
+    --geo-canvas: #021615;
+    --geo-surface: #072220;
+    --geo-surface-alt: #0C2E2B;
+    --geo-surface-container: #103835;
+    --geo-surface-high: #164440;
+    --geo-border: rgba(52, 211, 153, 0.24);
+    --geo-border-strong: #1F5B52;
+    --geo-ink: #ECFCF8;
+    --geo-ink-muted: #9FD4C7;
+    --geo-ink-soft: #6BA396;
+    --geo-accent: #2DD4BF;
+    --geo-accent-hover: #5EEAD4;
+    --geo-accent-soft: rgba(45, 212, 191, 0.17);
+    --geo-accent-ink: #99F6E4;
+    --geo-accent-tint: #0F766E;
+    --geo-accent-rgb: 45, 212, 191;
+    --geo-secondary: #38BDF8;
+    --geo-secondary-rgb: 56, 189, 248;
+    --geo-secondary-soft: rgba(56, 189, 248, 0.16);
+    --geo-secondary-ink: #BAE6FD;
+    --geo-on-accent: #022420;
+    --lg-surface: rgba(7, 34, 32, 0.84);
+    --lg-border: rgba(45, 212, 191, 0.22);
 }
 
 html[data-ui-accent="teal"],
 #homePreviewFrame[data-ui-accent="teal"] {
-    --geo-canvas: #F4FAFA;
+    --geo-canvas: #F3FAFF;
     --geo-surface: #FFFFFF;
-    --geo-surface-alt: #EBF7F6;
-    --geo-border: #D2E8E6;
-    --geo-border-strong: #B0D4D1;
-    --geo-ink: #071415;
-    --geo-ink-muted: #405E60;
-    --geo-ink-soft: #648284;
-    --geo-accent: #0D9488;
-    --geo-accent-hover: #0F766E;
-    --geo-accent-soft: #CCFBF1;
-    --geo-accent-ink: #115E59;
-    --geo-accent-tint: #99F6E4;
-    --geo-accent-rgb: 13, 148, 136;
+    --geo-surface-alt: #E6F6FF;
+    --geo-surface-container: #D8F2FF;
+    --geo-surface-high: #D2ECF9;
+    --geo-border: rgba(148, 179, 194, 0.36);
+    --geo-border-strong: #9AC2D4;
+    --geo-ink: #041E28;
+    --geo-ink-muted: #3A5058;
+    --geo-ink-soft: #647C85;
+    --geo-accent: #006972;
+    --geo-accent-hover: #00545C;
+    --geo-accent-soft: #D6FBFF;
+    --geo-accent-ink: #003E45;
+    --geo-accent-tint: #82D3DE;
+    --geo-accent-rgb: 0, 105, 114;
+    --geo-secondary: #0284C7;
+    --geo-secondary-rgb: 2, 132, 199;
+    --geo-secondary-soft: #E0F2FE;
+    --geo-secondary-ink: #034B75;
     --geo-on-accent: #FFFFFF;
-    --lg-surface: rgba(255, 255, 255, 0.78);
-    --lg-border: rgba(7, 20, 21, 0.10);
+    --lg-surface: rgba(255, 255, 255, 0.84);
+    --lg-border: rgba(0, 105, 114, 0.18);
 }
 html.dark[data-ui-accent="teal"],
 html.dark-polarity[data-ui-accent="teal"],
 html.dark #homePreviewFrame[data-ui-accent="teal"],
 html.dark-polarity #homePreviewFrame[data-ui-accent="teal"] {
-    --geo-canvas: #050B0C;
-    --geo-surface: #0A1618;
-    --geo-surface-alt: #102124;
-    --geo-border: #193236;
-    --geo-border-strong: #274C52;
-    --geo-ink: #EFFAFC;
-    --geo-ink-muted: #8DB2B7;
-    --geo-ink-soft: #648B90;
-    --geo-accent: #2DD4BF;
-    --geo-accent-hover: #5EEAD4;
-    --geo-accent-soft: #082B2D;
+    --geo-canvas: #01161E;
+    --geo-surface: #06212C;
+    --geo-surface-alt: #0B2B38;
+    --geo-surface-container: #0E3140;
+    --geo-surface-high: #143B4C;
+    --geo-border: rgba(130, 211, 222, 0.22);
+    --geo-border-strong: #274C5A;
+    --geo-ink: #E6F6FF;
+    --geo-ink-muted: #A7C4D4;
+    --geo-ink-soft: #7596A8;
+    --geo-accent: #5EEAD4;
+    --geo-accent-hover: #99F6E4;
+    --geo-accent-soft: rgba(94, 234, 212, 0.16);
     --geo-accent-ink: #99F6E4;
-    --geo-accent-tint: #115E59;
-    --geo-accent-rgb: 45, 212, 191;
-    --geo-on-accent: #03191B;
-    --lg-surface: rgba(10, 22, 24, 0.76);
-    --lg-border: rgba(94, 234, 212, 0.16);
+    --geo-accent-tint: #0E7490;
+    --geo-accent-rgb: 94, 234, 212;
+    --geo-secondary: #38BDF8;
+    --geo-secondary-rgb: 56, 189, 248;
+    --geo-secondary-soft: rgba(56, 189, 248, 0.16);
+    --geo-secondary-ink: #BAE6FD;
+    --geo-on-accent: #022429;
+    --lg-surface: rgba(6, 33, 44, 0.84);
+    --lg-border: rgba(94, 234, 212, 0.22);
 }
 
 html[data-ui-accent="cobalt"],
 #homePreviewFrame[data-ui-accent="cobalt"] {
-    --geo-canvas: #F5F8FD;
+    --geo-canvas: #F2F7FF;
     --geo-surface: #FFFFFF;
-    --geo-surface-alt: #EDF2FC;
-    --geo-border: #D9E3F4;
-    --geo-border-strong: #B6C9E8;
-    --geo-ink: #0A1224;
-    --geo-ink-muted: #455673;
-    --geo-ink-soft: #64748B;
-    --geo-accent: #2563EB;
-    --geo-accent-hover: #1D4ED8;
+    --geo-surface-alt: #E8F0FE;
+    --geo-surface-container: #DCE8FD;
+    --geo-surface-high: #CFE0FC;
+    --geo-border: rgba(134, 162, 214, 0.36);
+    --geo-border-strong: #9CB8EB;
+    --geo-ink: #07132B;
+    --geo-ink-muted: #3A4E73;
+    --geo-ink-soft: #64789C;
+    --geo-accent: #1D4ED8;
+    --geo-accent-hover: #1E40AF;
     --geo-accent-soft: #DBEAFE;
-    --geo-accent-ink: #1E40AF;
-    --geo-accent-tint: #BFDBFE;
-    --geo-accent-rgb: 37, 99, 235;
+    --geo-accent-ink: #1E3A8A;
+    --geo-accent-tint: #93C5FD;
+    --geo-accent-rgb: 29, 78, 216;
+    --geo-secondary: #0891B2;
+    --geo-secondary-rgb: 8, 145, 178;
+    --geo-secondary-soft: #CFFAFE;
+    --geo-secondary-ink: #155E75;
     --geo-on-accent: #FFFFFF;
-    --lg-surface: rgba(255, 255, 255, 0.78);
-    --lg-border: rgba(10, 18, 36, 0.10);
+    --lg-surface: rgba(255, 255, 255, 0.84);
+    --lg-border: rgba(29, 78, 216, 0.18);
 }
 html.dark[data-ui-accent="cobalt"],
 html.dark-polarity[data-ui-accent="cobalt"],
 html.dark #homePreviewFrame[data-ui-accent="cobalt"],
 html.dark-polarity #homePreviewFrame[data-ui-accent="cobalt"] {
-    --geo-canvas: #050914;
-    --geo-surface: #0B1326;
-    --geo-surface-alt: #111D38;
-    --geo-border: #1D2E54;
+    --geo-canvas: #040B1C;
+    --geo-surface: #0A1530;
+    --geo-surface-alt: #112042;
+    --geo-surface-container: #152752;
+    --geo-surface-high: #1B3063;
+    --geo-border: rgba(96, 165, 250, 0.24);
     --geo-border-strong: #2D467D;
-    --geo-ink: #F0F5FF;
-    --geo-ink-muted: #93A7D1;
-    --geo-ink-soft: #6B82B0;
+    --geo-ink: #EFF5FF;
+    --geo-ink-muted: #A3B8DE;
+    --geo-ink-soft: #738BB8;
     --geo-accent: #60A5FA;
     --geo-accent-hover: #93C5FD;
-    --geo-accent-soft: #0F234A;
+    --geo-accent-soft: rgba(96, 165, 250, 0.18);
     --geo-accent-ink: #DBEAFE;
     --geo-accent-tint: #1E3A8A;
     --geo-accent-rgb: 96, 165, 250;
-    --geo-on-accent: #051229;
-    --lg-surface: rgba(11, 19, 38, 0.76);
-    --lg-border: rgba(147, 197, 253, 0.16);
+    --geo-secondary: #22D3EE;
+    --geo-secondary-rgb: 34, 211, 238;
+    --geo-secondary-soft: rgba(34, 211, 238, 0.16);
+    --geo-secondary-ink: #A5F3FC;
+    --geo-on-accent: #051430;
+    --lg-surface: rgba(10, 21, 48, 0.84);
+    --lg-border: rgba(96, 165, 250, 0.24);
 }
 
 html[data-ui-accent="slate"],
 #homePreviewFrame[data-ui-accent="slate"] {
-    --geo-canvas: #F8FAFC;
+    --geo-canvas: #F4F8FC;
     --geo-surface: #FFFFFF;
-    --geo-surface-alt: #F1F5F9;
-    --geo-border: #E2E8F0;
-    --geo-border-strong: #CBD5E1;
+    --geo-surface-alt: #EAF1F8;
+    --geo-surface-container: #DFEAF4;
+    --geo-surface-high: #D3E2F0;
+    --geo-border: rgba(148, 163, 184, 0.38);
+    --geo-border-strong: #94A3B8;
     --geo-ink: #0F172A;
     --geo-ink-muted: #475569;
     --geo-ink-soft: #64748B;
-    --geo-accent: #334155;
-    --geo-accent-hover: #1E293B;
+    --geo-accent: #1E293B;
+    --geo-accent-hover: #0F172A;
     --geo-accent-soft: #E2E8F0;
     --geo-accent-ink: #0F172A;
     --geo-accent-tint: #CBD5E1;
-    --geo-accent-rgb: 51, 65, 85;
+    --geo-accent-rgb: 30, 41, 59;
+    --geo-secondary: #0284C7;
+    --geo-secondary-rgb: 2, 132, 199;
+    --geo-secondary-soft: #E0F2FE;
+    --geo-secondary-ink: #034B75;
     --geo-on-accent: #FFFFFF;
-    --lg-surface: rgba(255, 255, 255, 0.80);
-    --lg-border: rgba(15, 23, 42, 0.11);
+    --lg-surface: rgba(255, 255, 255, 0.86);
+    --lg-border: rgba(30, 41, 59, 0.16);
 }
 html.dark[data-ui-accent="slate"],
 html.dark-polarity[data-ui-accent="slate"],
 html.dark #homePreviewFrame[data-ui-accent="slate"],
 html.dark-polarity #homePreviewFrame[data-ui-accent="slate"] {
-    --geo-canvas: #07090D;
-    --geo-surface: #0F1319;
-    --geo-surface-alt: #161C25;
-    --geo-border: #252E3B;
-    --geo-border-strong: #374457;
+    --geo-canvas: #070C14;
+    --geo-surface: #0F1724;
+    --geo-surface-alt: #162133;
+    --geo-surface-container: #1D2B40;
+    --geo-surface-high: #24354F;
+    --geo-border: rgba(148, 163, 184, 0.24);
+    --geo-border-strong: #374A66;
     --geo-ink: #F8FAFC;
-    --geo-ink-muted: #94A3B8;
-    --geo-ink-soft: #64748B;
+    --geo-ink-muted: #9DB0C9;
+    --geo-ink-soft: #70849E;
     --geo-accent: #CBD5E1;
-    --geo-accent-hover: #E2E8F0;
-    --geo-accent-soft: #1E2733;
+    --geo-accent-hover: #F1F5F9;
+    --geo-accent-soft: rgba(203, 213, 225, 0.16);
     --geo-accent-ink: #F8FAFC;
     --geo-accent-tint: #334155;
     --geo-accent-rgb: 203, 213, 225;
-    --geo-on-accent: #090D12;
-    --lg-surface: rgba(15, 19, 25, 0.78);
-    --lg-border: rgba(226, 232, 240, 0.15);
+    --geo-secondary: #38BDF8;
+    --geo-secondary-rgb: 56, 189, 248;
+    --geo-secondary-soft: rgba(56, 189, 248, 0.16);
+    --geo-secondary-ink: #BAE6FD;
+    --geo-on-accent: #09101C;
+    --lg-surface: rgba(15, 23, 36, 0.84);
+    --lg-border: rgba(148, 163, 184, 0.22);
 }
 
 /* Specular Rim Levels */
@@ -329,7 +409,7 @@ html, body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* Optional Subtle Ambient Radial Orb Backdrop (GPU-friendly, zero clutter) */
+/* Multi-Chromatic Google Stitch Radial Aurora Backdrop (GPU-composited, soft & breathable) */
 html[data-ui-orbs="on"] body::before {
     content: '';
     position: fixed;
@@ -337,16 +417,16 @@ html[data-ui-orbs="on"] body::before {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(520px circle at 14% 8%, rgba(var(--geo-accent-rgb), 0.14), transparent 68%),
-        radial-gradient(460px circle at 88% 18%, rgba(var(--geo-accent-rgb), 0.10), transparent 70%),
-        radial-gradient(560px circle at 52% 94%, rgba(var(--geo-accent-rgb), 0.08), transparent 72%);
+        radial-gradient(640px circle at 10% 6%, rgba(var(--geo-accent-rgb), 0.16), transparent 68%),
+        radial-gradient(560px circle at 92% 14%, rgba(var(--geo-secondary-rgb, 2, 132, 199), 0.14), transparent 70%),
+        radial-gradient(620px circle at 52% 96%, rgba(var(--geo-tertiary-rgb, 79, 70, 229), 0.09), transparent 72%);
 }
 html.dark[data-ui-orbs="on"] body::before,
 html.dark-polarity[data-ui-orbs="on"] body::before {
     background:
-        radial-gradient(580px circle at 14% 8%, rgba(var(--geo-accent-rgb), 0.20), transparent 68%),
-        radial-gradient(500px circle at 88% 18%, rgba(var(--geo-accent-rgb), 0.14), transparent 70%),
-        radial-gradient(600px circle at 50% 94%, rgba(var(--geo-accent-rgb), 0.11), transparent 72%);
+        radial-gradient(680px circle at 10% 6%, rgba(var(--geo-accent-rgb), 0.22), transparent 68%),
+        radial-gradient(580px circle at 92% 14%, rgba(var(--geo-secondary-rgb, 56, 189, 248), 0.18), transparent 70%),
+        radial-gradient(660px circle at 50% 96%, rgba(var(--geo-tertiary-rgb, 129, 140, 248), 0.12), transparent 72%);
 }
 
 h1, h2, h3, h4, h5, h6, .page-title, .sidebar-brand h2, .card-title, .section-title {

@@ -7,6 +7,7 @@ import {
   persistentMultipleTabManager,
   doc,
   getDocFromServer,
+  setLogLevel,
 } from "firebase/firestore";
 import firebaseConfig from "../../firebase-applet-config.json";
 import { PRIMARY_SUPER_ADMIN_EMAIL } from "./accessControl.ts";
@@ -26,9 +27,8 @@ function initDb() {
   }
   const transportSettings = {
     experimentalForceLongPolling: true,
-    experimentalLongPollingOptions: {
-      timeoutSeconds: 20,
-    },
+    experimentalLongPollingOptions: { timeoutSeconds: 5 },
+    useFetchStreams: false,
   };
   try {
     return initializeFirestore(
@@ -57,6 +57,7 @@ function initDb() {
   }
 }
 
+setLogLevel("error");
 export const db = initDb();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();

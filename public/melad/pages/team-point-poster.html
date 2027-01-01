@@ -11,11 +11,14 @@
     <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
     
+    <meta name="theme-color" content="#F3FAFF">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Cinzel:wght@600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
+    <link rel="stylesheet" href="../css/engine/tokens.css">
     <link rel="stylesheet" href="../css/team-point-poster.css">
+    <script type="module" src="../js/theme-controller.js"></script>
     
     <!-- html2canvas for image download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -24,7 +27,10 @@
 
     <!-- Admin/Control Panel (Hidden in print/export) -->
     <div class="control-panel no-print" id="controlPanel">
-        <h3>Poster Controls</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--geo-border, rgba(190,200,202,0.55));">
+            <h3 style="margin:0;padding:0;border:none;">Poster Controls</h3>
+            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
+        </div>
         
         <div class="control-section">
             <label>Select Background</label>
@@ -50,7 +56,7 @@
         </div>
         
         <div class="control-section">
-            <button id="downloadImageBtn" class="save-btn" style="background-color: #0ea5e9;">Download Image</button>
+            <button id="downloadImageBtn" class="save-btn" style="background-color: var(--geo-secondary, #006398);">Download Image</button>
             <button class="clear-btn" onclick="window.location.href='public-results.html'" style="margin-top: 10px;">Back to Results</button>
         </div>
     </div>
@@ -81,6 +87,7 @@
         </div>
     </div>
 
+    <script type="module" src="../js/fms-engine.js"></script>
     <script type="module" src="../js/team-point-poster.js"></script>
 </body>
 </html>

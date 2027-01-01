@@ -13,19 +13,19 @@ export function AmbientLiquidCanvas() {
       {/* Left side atmospheric blur */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -left-24 top-0 bottom-0 w-72 sm:w-96 rounded-full opacity-70 dark:opacity-45"
+        className="pointer-events-none fixed -left-24 top-0 bottom-0 w-72 sm:w-96 rounded-full opacity-70 dark:opacity-55"
         style={{
           background:
-            "radial-gradient(closest-side at 28% 36%, rgba(124, 58, 237, 0.24), rgba(79, 70, 229, 0.12) 55%, transparent 100%)",
+            "radial-gradient(closest-side at 28% 36%, rgba(0, 105, 114, 0.22), rgba(2, 132, 199, 0.12) 55%, transparent 100%)",
           filter: "blur(58px)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -left-20 bottom-0 h-[55vh] w-64 sm:w-80 rounded-full opacity-60 dark:opacity-35"
+        className="pointer-events-none fixed -left-20 bottom-0 h-[55vh] w-64 sm:w-80 rounded-full opacity-60 dark:opacity-40"
         style={{
           background:
-            "radial-gradient(closest-side at 24% 68%, rgba(245, 158, 11, 0.16), rgba(99, 102, 241, 0.12) 58%, transparent 100%)",
+            "radial-gradient(closest-side at 24% 68%, rgba(217, 119, 6, 0.14), rgba(2, 132, 199, 0.12) 58%, transparent 100%)",
           filter: "blur(60px)",
         }}
       />
@@ -33,19 +33,19 @@ export function AmbientLiquidCanvas() {
       {/* Right side atmospheric blur */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -right-24 top-0 bottom-0 w-72 sm:w-96 rounded-full opacity-70 dark:opacity-45"
+        className="pointer-events-none fixed -right-24 top-0 bottom-0 w-72 sm:w-96 rounded-full opacity-70 dark:opacity-55"
         style={{
           background:
-            "radial-gradient(closest-side at 72% 30%, rgba(79, 70, 229, 0.24), rgba(124, 58, 237, 0.12) 55%, transparent 100%)",
+            "radial-gradient(closest-side at 72% 30%, rgba(2, 132, 199, 0.20), rgba(79, 70, 229, 0.11) 55%, transparent 100%)",
           filter: "blur(58px)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -right-20 bottom-0 h-[55vh] w-64 sm:w-80 rounded-full opacity-60 dark:opacity-35"
+        className="pointer-events-none fixed -right-20 bottom-0 h-[55vh] w-64 sm:w-80 rounded-full opacity-60 dark:opacity-40"
         style={{
           background:
-            "radial-gradient(closest-side at 76% 72%, rgba(16, 185, 129, 0.18), rgba(99, 102, 241, 0.12) 58%, transparent 100%)",
+            "radial-gradient(closest-side at 76% 72%, rgba(5, 150, 105, 0.18), rgba(0, 105, 114, 0.12) 58%, transparent 100%)",
           filter: "blur(60px)",
         }}
       />
@@ -176,11 +176,11 @@ export function SlidingGlassTabs({
 }
 
 const ICON_TONES = {
-  sky: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  purple: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  amber: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  emerald: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  indigo: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
+  sky: "bg-[#006972]/12 text-[#006972] dark:bg-[#5EEAD4]/16 dark:text-[#5EEAD4]",
+  purple: "bg-[#0284C7]/12 text-[#0284C7] dark:bg-[#38BDF8]/16 dark:text-[#38BDF8]",
+  amber: "bg-[#D97706]/14 text-[#92400E] dark:bg-[#FBBF24]/16 dark:text-[#FBBF24]",
+  emerald: "bg-[#059669]/14 text-[#059669] dark:bg-[#34D399]/16 dark:text-[#34D399]",
+  indigo: "bg-[#4F46E5]/12 text-[#4F46E5] dark:bg-[#818CF8]/16 dark:text-[#818CF8]",
   rose: "bg-rose-500/15 text-[var(--color-rose-700)]",
 };
 

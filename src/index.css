@@ -1,43 +1,99 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   Fest Management Soft — "Ink & Arch" design system
-   Editorial print language: warm paper, deep ink, emerald + gold, hairlines,
-   serif display type. Deliberately NOT glassmorphism.
+   Fest Management Soft — Google Stitch "Melad Fest" Design System
+   Cool Ice-Blue Canvas · Deep Teal · Ocean Blue · Emerald · Generous Radii
+   Bricolage Grotesque + Plus Jakarta Sans + JetBrains Mono
    ========================================================================== */
 
 @theme {
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 :root {
-  /* surface */
-  --paper: #f7f3ea;
-  --paper-deep: #efe8d8;
-  --paper-card: #fffdf8;
+  /* Stitch Melad Fest Light Polarity */
+  --paper: #F3FAFF;
+  --paper-deep: #E6F6FF;
+  --paper-card: #FFFFFF;
   /* ink */
-  --ink: #16211c;
-  --ink-2: #3c4a43;
-  --ink-3: #6b7970;
+  --ink: #041E28;
+  --ink-2: #3A5058;
+  --ink-3: #647C85;
   /* lines */
-  --line: #ddd5c3;
-  --line-strong: #c3b8a0;
+  --line: rgba(148, 179, 194, 0.38);
+  --line-strong: #A7C4D4;
   /* accents */
-  --emerald: #0e6b4f;
-  --emerald-deep: #0a4b38;
-  --emerald-wash: #e4efe7;
-  --gold: #a87c22;
-  --gold-wash: #f4e8cc;
-  --rose: #9d2b37;
-  --rose-wash: #f6e3e1;
+  --emerald: #006972;
+  --emerald-deep: #00545C;
+  --emerald-wash: #D6FBFF;
+  --ocean: #0284C7;
+  --ocean-wash: #E0F2FE;
+  --gold: #D97706;
+  --gold-wash: #FEF3C7;
+  --rose: #E11D48;
+  --rose-wash: #FFE4E6;
   /* misc */
-  --radius: 4px;
-  --radius-lg: 10px;
-  --shadow: 0 1px 0 rgba(22, 33, 28, 0.04), 0 12px 28px -22px rgba(22, 33, 28, 0.5);
-  --maxw: 1180px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --shadow: 0 10px 28px rgba(0, 72, 92, 0.09);
+  --maxw: 1200px;
   color-scheme: light;
+
+  /* Stitch Semantic Surface & Accent Bridge */
+  --color-canvas: var(--paper);
+  --color-surface: var(--paper-card);
+  --color-surface-muted: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-2);
+  --color-sky-950: #041E28;
+  --color-sky-900: #00545C;
+  --color-sky-700: #006972;
+  --color-line: var(--line);
+  --color-gold-500: #D97706;
+  --color-rose-700: #E11D48;
+  --lg-surface: rgba(255, 255, 255, 0.84);
+  --lg-border: rgba(148, 179, 194, 0.42);
+  --lg-shadow: 0 12px 32px rgba(0, 72, 92, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+html.dark {
+  --paper: #01161E;
+  --paper-deep: #0B2B38;
+  --paper-card: #06212C;
+  --ink: #E6F6FF;
+  --ink-2: #A7C4D4;
+  --ink-3: #7596A8;
+  --line: rgba(86, 134, 152, 0.34);
+  --line-strong: #2E5263;
+  --emerald: #5EEAD4;
+  --emerald-deep: #99F6E4;
+  --emerald-wash: rgba(94, 234, 212, 0.16);
+  --ocean: #38BDF8;
+  --ocean-wash: rgba(56, 189, 248, 0.16);
+  --gold: #FBBF24;
+  --gold-wash: rgba(251, 191, 36, 0.16);
+  --rose: #FB7185;
+  --rose-wash: rgba(251, 113, 133, 0.18);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+  color-scheme: dark;
+
+  --color-canvas: var(--paper);
+  --color-surface: var(--paper-card);
+  --color-surface-muted: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-2);
+  --color-sky-950: #E6F6FF;
+  --color-sky-900: #99F6E4;
+  --color-sky-700: #5EEAD4;
+  --color-line: var(--line);
+  --color-gold-500: #FBBF24;
+  --color-rose-700: #FB7185;
+  --lg-surface: rgba(6, 33, 44, 0.84);
+  --lg-border: rgba(94, 234, 212, 0.22);
+  --lg-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 *,
@@ -55,11 +111,6 @@ body {
   margin: 0;
   min-height: 100%;
   background-color: var(--paper);
-  /* woven paper texture: two hairline gradients + warm vignette */
-  background-image:
-    repeating-linear-gradient(90deg, rgba(22, 33, 28, 0.028) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(0deg, rgba(22, 33, 28, 0.02) 0 1px, transparent 1px 4px),
-    radial-gradient(120% 80% at 50% -10%, #fffdf8 0%, rgba(255, 253, 248, 0) 60%);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
@@ -834,7 +885,11 @@ a {
 
 .badge--gold {
   background: var(--gold-wash);
-  color: #7a5713;
+  color: #92400E;
+}
+
+html.dark .badge--gold {
+  color: #FDE68A;
 }
 
 .badge--rose {
@@ -1082,7 +1137,7 @@ a {
 
 .skeleton {
   border-radius: var(--radius);
-  background: linear-gradient(90deg, var(--paper-deep) 25%, #f6f1e6 50%, var(--paper-deep) 75%);
+  background: linear-gradient(90deg, var(--paper-deep) 25%, var(--paper-card) 50%, var(--paper-deep) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s linear infinite;
   height: 14px;
@@ -1280,3 +1335,152 @@ a {
     break-inside: avoid;
   }
 }
+
+/* ---------------------------------------------------------------- Stitch Frosted Glass & Surface Optics */
+
+.liquid-glass {
+  background: var(--lg-surface);
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(14px) saturate(175%);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow);
+}
+
+.liquid-glass-interactive {
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms ease, box-shadow 180ms ease;
+}
+
+.liquid-glass-interactive:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+.liquid-glass-nav {
+  background: var(--lg-surface);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-shadow);
+}
+
+.liquid-glass-dock {
+  background: var(--lg-surface);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--shadow);
+}
+
+.liquid-glass-group {
+  background: color-mix(in srgb, var(--paper-deep) 78%, transparent);
+  border: 1px solid var(--line);
+}
+
+.liquid-glass-input {
+  background: var(--paper-card);
+  border: 1px solid var(--line-strong);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.liquid-glass-input:focus {
+  outline: none;
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-wash);
+}
+
+.liquid-glass-pill-active {
+  background: linear-gradient(135deg, #006972 0%, #0284C7 100%);
+  color: #FFFFFF !important;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 16px rgba(0, 105, 114, 0.24);
+}
+
+html.dark .liquid-glass-pill-active {
+  background: linear-gradient(135deg, #0F766E 0%, #0284C7 100%);
+  color: #FFFFFF !important;
+}
+
+.liquid-morph-capsule {
+  position: absolute;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #006972 0%, #0284C7 100%);
+  box-shadow: 0 6px 16px rgba(0, 105, 114, 0.26);
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), width 220ms cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+
+.liquid-glass-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+html.dark .liquid-glass-icon {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.liquid-glass-footer {
+  background: color-mix(in srgb, var(--paper-deep) 65%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.liquid-scroll-edge-top {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 88%, transparent) 0%, transparent 100%);
+}
+
+.liquid-scroll-edge-bottom {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 92%, transparent) 0%, transparent 100%);
+}
+
+.animate-surface-in {
+  animation: surfaceIn 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.liquid-page-enter-next {
+  animation: pageEnterNext 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.liquid-page-enter-prev {
+  animation: pageEnterPrev 200ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.liquid-page-enter-fade {
+  animation: surfaceIn 180ms ease-out both;
+}
+
+@keyframes surfaceIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageEnterNext {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pageEnterPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+

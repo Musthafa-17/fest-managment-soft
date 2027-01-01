@@ -1,5 +1,6 @@
 import { auth, db, classifyProgram, resolveEffectiveParticipationLimits, checkStudentParticipationEligibility, normalizeCategoryName, invalidateStudentsCache } from './firebase.js';
 import { installGlobalEscapeHTML } from './escape-html.js';
+import { uiIcon } from './icon-registry.js';
 import {
     signInAnonymously,
     onAuthStateChanged
@@ -59,7 +60,7 @@ window.showToast = function (message, type = 'success') {
     closeBtn.type = 'button';
     closeBtn.className = 'toast-close';
     closeBtn.setAttribute('aria-label', 'Dismiss notification');
-    closeBtn.innerHTML = '&times;';
+    closeBtn.innerHTML = uiIcon('close', { size: 14, frame: false });
 
     toast.appendChild(msgSpan);
     toast.appendChild(closeBtn);
@@ -358,7 +359,7 @@ function renderDashboard() {
     
     const boysCount = teamStudents.filter(s => s.gender === 'Male').length;
     const girlsCount = teamStudents.filter(s => s.gender === 'Female').length;
-    document.getElementById("statGenderSplit").textContent = `👦 ${boysCount} / 👧 ${girlsCount}`;
+    document.getElementById("statGenderSplit").textContent = `${boysCount} Boys / ${girlsCount} Girls`;
 
     // Total registrations
     let regCount = 0;
@@ -434,7 +435,7 @@ function renderDashboard() {
                 <span class="pw-badge-compact ${isGroup ? 'pw-badge-registered' : 'pw-badge-male'}" style="align-self: flex-start; margin-bottom: 0.25rem;">
                     ${isGroup ? 'Group' : 'Individual'}
                 </span>
-                <strong style="font-size: 1.05rem; color: #1e293b;">${p.programNumber ? `[#${p.programNumber}] ` : ''}${window.escapeHTML(p.programName)}</strong>
+                <strong style="font-size: 1.05rem; color: var(--geo-ink, #041E28);">${p.programNumber ? `[#${p.programNumber}] ` : ''}${window.escapeHTML(p.programName)}</strong>
                 <div class="program-meta">
                     <span>Category: <strong>${window.escapeHTML(p.categoryName || p.categoryId || 'General')}</strong></span>
                     <span>•</span>
@@ -445,7 +446,7 @@ function renderDashboard() {
             </div>
             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem; min-width: 140px;">
                 <span class="pw-badge-compact pw-badge-eligible" style="font-weight: 700; font-size: 0.8rem; padding: 4px 10px;">
-                    👥 ${assignedCount} Registered
+                    ${assignedCount} Registered
                 </span>
                 <button class="btn btn-primary btn-sm btn-open-program" data-id="${pId}" style="font-weight:600; width:100%; border-radius:8px;">
                     Open
@@ -479,7 +480,7 @@ async function openProgramAssignment(prog) {
     const isGeneral = pType === 'general' || prog.categoryId === 'general_programs';
 
     document.getElementById("assignBreadcrumb").textContent = `Programs · ${prog.categoryId === 'general_programs' ? 'General' : prog.categoryId || 'General'} · Add Students`;
-    document.getElementById("assignProgramName").textContent = `👥 ${prog.programNumber ? `[#${prog.programNumber}] ` : ''}${prog.programName}`;
+    document.getElementById("assignProgramName").textContent = `${prog.programNumber ? `[#${prog.programNumber}] ` : ''}${prog.programName}`;
     document.getElementById("assignCategoryLabel").textContent = prog.categoryName || prog.categoryId || 'General';
     document.getElementById("assignGenderLabel").textContent = genderFilter;
     document.getElementById("assignLocationLabel").textContent = prog.programLocation || 'Off Stage';
@@ -516,7 +517,7 @@ async function openProgramAssignment(prog) {
             badge.id = "pwFreezeBadge";
             badge.className = "pw-badge-compact pw-badge-cannot";
             badge.style.marginLeft = "10px";
-            badge.textContent = resultPublished ? "🔒 Results Published (Locked)" : "🔒 Marks Submitted (Locked)";
+            badge.textContent = resultPublished ? "Results Published (Locked)" : "Marks Submitted (Locked)";
             headerContainer.appendChild(badge);
         }
 
@@ -1007,13 +1008,13 @@ function calculateChestPreviewAndStats() {
 
             batchDuplicates.forEach(d => {
                 const div = document.createElement('div');
-                div.innerHTML = `⚠️ Line ${d.lineNum}: <strong>${window.escapeHTML(d.name)}</strong> (Duplicate in current batch)`;
+                div.innerHTML = `Line ${d.lineNum}: <strong>${window.escapeHTML(d.name)}</strong> (Duplicate in current batch)`;
                 warningListContainer.appendChild(div);
             });
 
             dbDuplicates.forEach(d => {
                 const div = document.createElement('div');
-                div.innerHTML = `👤 Line ${d.lineNum}: <strong>${window.escapeHTML(d.name)}</strong> (Already exists in same category/team/class)`;
+                div.innerHTML = `Line ${d.lineNum}: <strong>${window.escapeHTML(d.name)}</strong> (Already exists in same category/team/class)`;
                 warningListContainer.appendChild(div);
             });
         } else {
@@ -1293,7 +1294,7 @@ function renderStudentsCheklist() {
         
         let statusText = 'Eligible';
         let statusClass = 'pw-badge-eligible';
-        let statusDot = '🟢';
+        let statusDot = '<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;"></span>';
 
         const limitEligibility = checkStudentParticipationEligibility(
             s,
@@ -1308,17 +1309,14 @@ function renderStudentsCheklist() {
         if (isAssigned) {
             statusText = isGroupEvent ? 'Already in Group' : 'Registered Here';
             statusClass = 'pw-badge-registered';
-            statusDot = '🔵';
         } else if (isLimitReached) {
             statusText = `${limitEligibility.label.toUpperCase()} LIMIT REACHED · ${limitEligibility.count}/${limitEligibility.limit}`;
             statusClass = 'pw-badge-cannot';
-            statusDot = '🔴';
         } else {
             const hasOtherRegs = registrationsMap.has(s.id) && registrationsMap.get(s.id).size > 0;
             if (hasOtherRegs) {
                 statusText = 'Registered Elsewhere';
                 statusClass = 'pw-badge-elsewhere';
-                statusDot = '🟡';
             }
         }
 
@@ -1326,13 +1324,13 @@ function renderStudentsCheklist() {
         let groupInfoHTML = '';
         const groupInfo = studentGroupsMap.get(s.id);
         if (groupInfo && isGroupEvent) {
-            groupInfoHTML = `<span class="pw-badge-compact pw-badge-elsewhere">👥 ${window.escapeHTML(groupInfo.groupName)}</span>`;
+            groupInfoHTML = `<span class="pw-badge-compact pw-badge-elsewhere">${window.escapeHTML(groupInfo.groupName)}</span>`;
         }
 
         const registeredProgs = Array.from(registrationsMap.get(s.id) || []);
         const tagsHTML = registeredProgs.map(name => `
             <span class="stu-tag" title="${window.escapeHTML(name)}">
-                <span class="stu-tag-check">✔</span> ${window.escapeHTML(name.length > 15 ? name.slice(0, 15) + '...' : name)}
+                ${window.escapeHTML(name.length > 15 ? name.slice(0, 15) + '...' : name)}
             </span>
         `).join('');
 
@@ -1456,7 +1454,7 @@ function renderSelectionBufferAndSummary() {
             return `
                 <div class="pw-chip" style="margin: 0.15rem; display: inline-flex; align-items: center; background: #ffffff; border: 1.5px solid #cbd5e1; padding: 0.35rem 0.65rem; border-radius: 20px; font-size: 0.78rem; color: #334155; font-weight: 600; gap: 0.4rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); transition: all 0.2s ease;">
                     <span>${window.escapeHTML(s.name)}${secondaryText}</span>
-                    <button class="pw-chip-remove" data-id="${s.id}" style="background: transparent; border: none; color: #64748b; font-size: 1rem; line-height: 1; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; transition: all 0.15s ease;">&times;</button>
+                    <button type="button" class="pw-chip-remove" data-id="${s.id}" aria-label="Remove" style="background: transparent; border: none; color: var(--geo-ink-muted, #3E494A); line-height: 1; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; transition: all 0.15s ease;">${uiIcon('close', { size: 12, frame: false })}</button>
                 </div>
             `;
         }).join('');
@@ -1511,7 +1509,7 @@ function renderSelectionBufferAndSummary() {
     if (maxVal && selectedCount > maxVal) {
         alertContainer.innerHTML += `
             <div class="pw-alert is-danger" style="margin-top: 0.5rem;">
-                <span>⚠️ Limit exceeded! Maximum allowed is ${maxVal} members.</span>
+                <span>Limit exceeded! Maximum allowed is ${maxVal} members.</span>
             </div>
         `;
     }
@@ -1527,7 +1525,7 @@ function renderSelectionBufferAndSummary() {
     if (hasConflict) {
         alertContainer.innerHTML += `
             <div class="pw-alert" style="margin-top: 0.5rem;">
-                <span>⚠️ One or more selected students are registered in other programs. This is a warning only; registrations are still allowed.</span>
+                <span>One or more selected students are registered in other programs. This is a warning only; registrations are still allowed.</span>
             </div>
         `;
     }
@@ -1558,8 +1556,8 @@ function renderSelectionBufferAndSummary() {
     } else {
         footer.innerHTML = `
             <div style="width:100%; display:flex; flex-direction:column; gap:0.5rem;">
-                <button class="btn btn-primary w-full" id="pwSaveParticipantsBtn" style="font-weight:700; min-height:38px;">💾 Save Participants</button>
-                <div id="pwSaveStatus" style="font-size:0.72rem; color:#64748b; text-align:center;"></div>
+                <button class="btn btn-primary w-full" id="pwSaveParticipantsBtn" style="font-weight:700; min-height:38px;">Save Participants</button>
+                <div id="pwSaveStatus" style="font-size:0.72rem; color:var(--geo-ink-muted, #3E494A); text-align:center;"></div>
             </div>
         `;
 
@@ -1629,7 +1627,7 @@ async function saveIndividualRegistrations(btn) {
             
             if (statusEl) statusEl.textContent = 'Save cancelled. Limit reached.';
             btn.disabled = false;
-            btn.textContent = '💾 Save Participants';
+            btn.textContent = 'Save Participants';
             return;
         }
 
@@ -1688,7 +1686,7 @@ async function saveIndividualRegistrations(btn) {
         if (statusEl) statusEl.textContent = 'Save failed.';
     } finally {
         btn.disabled = false;
-        btn.textContent = '💾 Save Participants';
+        btn.textContent = 'Save Participants';
     }
 }
 
@@ -1804,27 +1802,27 @@ function renderAssignedRightPanel() {
     container.innerHTML = "";
 
     if (isGroupEvent) {
-        titleText.textContent = "📂 Registered Groups";
+        titleText.textContent = "Registered Groups";
         subtitleText.textContent = "Manage created groups and member registers for your team.";
 
         const teamGroups = allEventGroups.filter(g => String(g.teamId) === String(teamId));
         if (teamGroups.length === 0) {
-            container.innerHTML = `<div class="pw-empty" style="padding:2rem; text-align:center; color:#64748b; font-size:0.8rem; border:1.5px dashed #cbd5e1; border-radius:8px;">No groups created.</div>`;
+            container.innerHTML = `<div class="pw-empty" style="padding:2rem; text-align:center; color:var(--geo-ink-muted, #3E494A); font-size:0.8rem; border:1px dashed var(--geo-border-strong); border-radius:10px;">No groups created.</div>`;
             return;
         }
 
         container.innerHTML = teamGroups.map(g => {
             const memberNames = (g.members || []).map(m => `
-                <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:0.4rem 0.6rem; border-radius:6px; font-size:0.75rem; color:#334155; font-weight:600;">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:var(--geo-surface-alt, #E6F6FF); padding:0.4rem 0.6rem; border-radius:6px; font-size:0.75rem; color:var(--geo-ink, #041E28); font-weight:600;">
                     <span>${window.escapeHTML(m.studentName)}</span>
                 </div>
             `).join('');
 
             return `
-                <div class="pw-group-card" style="border:1.5px solid var(--pw-border); border-radius:10px; padding:1rem; margin-bottom:0.75rem; background:white;">
+                <div class="pw-group-card" style="border:1px solid var(--pw-border); border-radius:12px; padding:1rem; margin-bottom:0.75rem; background:var(--geo-surface, #FFFFFF);">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-                        <h4 style="margin:0; font-size:0.9rem; font-weight:800; color:#1e293b;">${window.escapeHTML(g.name)}</h4>
-                        <button class="btn btn-secondary btn-sm btn-delete-group text-danger" data-id="${g.id}" style="padding:3px 8px; font-size:0.7rem; font-weight:700; color:#dc2626; border-color:rgba(220,38,38,0.2);" ${resultSubmitted || resultPublished ? 'disabled' : ''}>🗑️ Delete Group</button>
+                        <h4 style="margin:0; font-size:0.9rem; font-weight:800; color:var(--geo-ink, #041E28);">${window.escapeHTML(g.name)}</h4>
+                        <button class="btn btn-secondary btn-sm btn-delete-group text-danger" data-id="${g.id}" style="padding:4px 10px; font-size:0.72rem; font-weight:700; color:var(--geo-danger, #DC2626); border-color:rgba(220,38,38,0.28);" ${resultSubmitted || resultPublished ? 'disabled' : ''}>Delete Group</button>
                     </div>
                     <div style="display:flex; flex-direction:column; gap:0.35rem; margin-top:0.75rem;">
                         ${memberNames}
@@ -1842,11 +1840,11 @@ function renderAssignedRightPanel() {
         });
 
     } else {
-        titleText.textContent = "📋 Assigned Participants";
+        titleText.textContent = "Assigned Participants";
         subtitleText.textContent = "List of saved individual registrations for this team.";
 
         if (assignedParticipantsAll.length === 0) {
-            container.innerHTML = `<div class="pw-empty" style="padding:2rem; text-align:center; color:#64748b; font-size:0.8rem; border:1.5px dashed #cbd5e1; border-radius:8px;">No participants assigned.</div>`;
+            container.innerHTML = `<div class="pw-empty" style="padding:2rem; text-align:center; color:var(--geo-ink-muted, #3E494A); font-size:0.8rem; border:1px dashed var(--geo-border-strong); border-radius:10px;">No participants assigned.</div>`;
             return;
         }
 
@@ -1857,7 +1855,7 @@ function renderAssignedRightPanel() {
                 <td>${window.escapeHTML(p.className)}</td>
                 <td>
                     <button class="btn-action-icon pw-part-delete-btn text-danger" data-id="${p.studentId}" ${resultSubmitted || resultPublished ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''} title="Delete">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:0.85rem; height:0.85rem; color:#dc2626;">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="width:0.85rem; height:0.85rem; color:var(--geo-danger, #DC2626);">
                             <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.34 9m-4.78 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                         </svg>
                     </button>
@@ -1895,7 +1893,7 @@ function renderAssignedRightPanel() {
     }
 
     // Update Header participant count label
-    document.getElementById("assignParticipantCount").textContent = `👥 ${assignedParticipantsAll.length} Participant${assignedParticipantsAll.length === 1 ? '' : 's'}`;
+    document.getElementById("assignParticipantCount").textContent = `${assignedParticipantsAll.length} Participant${assignedParticipantsAll.length === 1 ? '' : 's'}`;
 }
 
 async function saveEditParticipant(studentId, name, className) {
@@ -1954,8 +1952,8 @@ function openParticipantDropdownMenu(btn) {
     const dropdown = document.createElement('div');
     dropdown.className = 'actions-dropdown-menu active-body-dropdown';
     dropdown.innerHTML = `
-        <button class="dropdown-item pw-dropdown-edit-btn" data-id="${id}" style="display:flex; align-items:center; gap:0.5rem; width:100%; border:none; background:transparent; padding:0.5rem 0.85rem; font-size:12px; font-weight:600; color:#475569; text-align:left; cursor:pointer;">✏️ Edit</button>
-        <button class="dropdown-item btn-danger-item pw-dropdown-delete-btn text-danger" data-id="${id}" style="display:flex; align-items:center; gap:0.5rem; width:100%; border:none; background:transparent; padding:0.5rem 0.85rem; font-size:12px; font-weight:600; color:#dc2626; text-align:left; cursor:pointer;">🗑️ Delete</button>
+        <button class="dropdown-item pw-dropdown-edit-btn" data-id="${id}" style="display:flex; align-items:center; gap:0.5rem; width:100%; border:none; background:transparent; padding:0.5rem 0.85rem; font-size:12px; font-weight:600; color:var(--geo-ink-muted, #3E494A); text-align:left; cursor:pointer;">Edit</button>
+        <button class="dropdown-item btn-danger-item pw-dropdown-delete-btn text-danger" data-id="${id}" style="display:flex; align-items:center; gap:0.5rem; width:100%; border:none; background:transparent; padding:0.5rem 0.85rem; font-size:12px; font-weight:600; color:var(--geo-danger, #DC2626); text-align:left; cursor:pointer;">Delete</button>
     `;
 
     document.body.appendChild(dropdown);

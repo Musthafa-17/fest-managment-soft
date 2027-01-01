@@ -387,7 +387,7 @@ function renderProgramAssignmentOverview() {
     `;
 
     // TEAM CARDS (Cards 2, 3, 4...)
-    const teamColors = ['#059669', '#0D9488', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#0EA5E9', '#475569'];
+    const teamColors = ['#006972', '#006398', '#006C4A', '#D97706', '#DC2626', '#475569', '#0EA5E9', '#334155'];
 
     localTeams.forEach((team, index) => {
         const teamSwatch = teamColors[index % teamColors.length];
@@ -412,7 +412,7 @@ function renderProgramAssignmentOverview() {
         }
 
         // Progress Color: 100% = Green, 1-99% = Orange, 0% = Red
-        let statusColor = '#10b981'; // Green
+        let statusColor = 'var(--geo-success, #006C4A)'; // Green
 
         if (pct === 0) {
             statusColor = '#ef4444'; // Red
@@ -426,7 +426,7 @@ function renderProgramAssignmentOverview() {
                     <span class="overview-team-name" title="${window.escapeHTML(team.name)}">
                         <span class="team-dot-icon" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${teamSwatch};margin-right:4px;"></span> ${window.escapeHTML(team.name)}
                     </span>
-                    <span class="team-pct-label" style="color: ${statusColor}; font-weight: 800; font-size: 1.15rem; font-family: 'Outfit', sans-serif;">
+                    <span class="team-pct-label" style="color: ${statusColor}; font-weight: 800; font-size: 1.15rem; font-family: var(--geo-font-display, 'Bricolage Grotesque', system-ui, sans-serif);">
                         ${pct}%
                     </span>
                 </div>
@@ -837,7 +837,7 @@ function openLeaderAccessModal(teamId, teamName) {
     const portalUrl = `${origin}${path}/leader-portal.html?instId=${window.currentInstituteId}&token=${token}`;
 
     modalBody.innerHTML = `
-        <div style="font-family:'Inter', sans-serif;">
+        <div style="font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);">
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
                 <h4 style="margin:0 0 0.5rem 0; font-size:1rem; color:#1e293b;">${window.escapeHTML(teamName)}</h4>
                 <div style="font-size:0.8rem; color:#64748b; display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">

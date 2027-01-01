@@ -895,23 +895,25 @@ window.showToast = function (message, type = 'success') {
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
     toast.innerHTML = `
-        <span class="toast-message">${message}</span>
+        <span class="toast-message"></span>
         <button class="toast-close" aria-label="Dismiss notification">${uiIcon('close', { size: 13, frame: false })}</button>
     `;
+    const msgSpan = toast.querySelector('.toast-message');
+    if (msgSpan) msgSpan.textContent = String(message ?? '');
     container.appendChild(toast);
 
     const closeBtn = toast.querySelector('.toast-close');
     closeBtn.onclick = () => {
-        toast.style.animation = 'slideOut 0.3s ease forwards';
-        setTimeout(() => toast.remove(), 300);
+        toast.style.animation = 'slideOut 0.15s ease forwards';
+        setTimeout(() => toast.remove(), 150);
     };
 
     setTimeout(() => {
         if (document.body.contains(toast)) {
-            toast.style.animation = 'slideOut 0.3s ease forwards';
-            setTimeout(() => toast.remove(), 300);
+            toast.style.animation = 'slideOut 0.15s ease forwards';
+            setTimeout(() => toast.remove(), 150);
         }
-    }, 4000);
+    }, 3200);
 };
 
 // escapeHTML is defined once in core-utils.js and published globally below.
@@ -957,19 +959,19 @@ function toggleChartEmptyState(containerId, isEmpty) {
 
 function getCategoryColor(categoryName, index) {
     const name = categoryName.toLowerCase().trim();
-    if (name.includes('sub junior')) return '#16a34a';
-    if (name.includes('junior')) return '#10b981';
-    if (name.includes('senior')) return '#059669';
+    if (name.includes('sub junior')) return '#059669';
+    if (name.includes('junior')) return '#006972';
+    if (name.includes('senior')) return '#0284C7';
 
     const colors = [
-        '#22c55e',
-        '#14b8a6',
-        '#06b6d4',
-        '#84cc16',
-        '#34d399',
-        '#f59e0b',
-        '#0ea5e9',
-        '#16a34a'
+        '#006972',
+        '#0284C7',
+        '#059669',
+        '#4F46E5',
+        '#D97706',
+        '#0891B2',
+        '#10B981',
+        '#6366F1'
     ];
     return colors[index % colors.length];
 }
@@ -984,19 +986,19 @@ const centerTextPlugin = {
 
         const centerX = (chartArea.left + chartArea.right) / 2;
         const centerY = (chartArea.top + chartArea.bottom) / 2;
-        const mutedCol = getCssThemeToken('--text-muted', '#4b6356');
-        const darkCol = getCssThemeToken('--text-dark', '#0a140f');
+        const mutedCol = getCssThemeToken('--geo-ink-muted', '#3E494A');
+        const darkCol = getCssThemeToken('--geo-ink', '#041E28');
 
         ctx.save();
 
-        ctx.font = "600 11px 'Inter', sans-serif";
+        ctx.font = "600 11px 'Plus Jakarta Sans', system-ui, sans-serif";
         ctx.fillStyle = mutedCol;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("TOTAL", centerX, centerY - 12);
 
         const total = chart.data.datasets[0].data.reduce((sum, val) => sum + val, 0);
-        ctx.font = "bold 26px 'Outfit', sans-serif";
+        ctx.font = "bold 26px 'Bricolage Grotesque', system-ui, sans-serif";
         ctx.fillStyle = darkCol;
         ctx.fillText(total.toString(), centerX, centerY + 12);
 
@@ -1025,12 +1027,12 @@ function updateCharts(teamLabels, teamData, catLabels, catData) {
     toggleChartEmptyState('radarContainer', isTeamEmpty);
     toggleChartEmptyState('barContainer', isCatEmpty);
 
-    const labelTextCol = getCssThemeToken('--geo-ink', '#0B120E');
-    const mutedTextCol = getCssThemeToken('--geo-ink-muted', '#4C6054');
+    const labelTextCol = getCssThemeToken('--geo-ink', '#041E28');
+    const mutedTextCol = getCssThemeToken('--geo-ink-muted', '#3E494A');
     const cardBgCol = getCssThemeToken('--geo-surface', '#FFFFFF');
-    const accentPrimary = getCssThemeToken('--geo-accent', '#059669');
-    const accentHover = getCssThemeToken('--geo-accent-hover', '#047857');
-    const accentTint = getCssThemeToken('--geo-accent-tint', '#A7F3D0');
+    const accentPrimary = getCssThemeToken('--geo-accent', '#006972');
+    const accentHover = getCssThemeToken('--geo-accent-hover', '#00545C');
+    const accentTint = getCssThemeToken('--geo-accent-tint', '#82D3DE');
 
     // Modern Bar Chart (Participants by Team)
     const ctxRadar = document.getElementById('chartTeamsRadar')?.getContext('2d');
@@ -1038,11 +1040,11 @@ function updateCharts(teamLabels, teamData, catLabels, catData) {
     const gradients = [];
     const gradientStops = [
         { start: accentPrimary, end: accentTint },
-        { start: accentHover, end: accentPrimary },
-        { start: '#0d9488', end: '#2dd4bf' },
-        { start: '#16a34a', end: '#86efac' },
-        { start: '#0284c7', end: '#38bdf8' },
-        { start: '#059669', end: '#6ee7b7' }
+        { start: '#0284C7', end: '#38BDF8' },
+        { start: '#059669', end: '#34D399' },
+        { start: '#4F46E5', end: '#818CF8' },
+        { start: '#D97706', end: '#FBBF24' },
+        { start: '#0891B2', end: '#22D3EE' }
     ];
 
     if (ctxRadar) {
@@ -1091,7 +1093,7 @@ function updateCharts(teamLabels, teamData, catLabels, catData) {
                             color: labelTextCol,
                             font: {
                                 weight: '700',
-                                family: "'Inter', sans-serif",
+                                family: "'Plus Jakarta Sans', system-ui, sans-serif",
                                 size: 12
                             },
                             formatter: (value) => value
@@ -1101,15 +1103,15 @@ function updateCharts(teamLabels, teamData, catLabels, catData) {
                         x: {
                             grid: { display: false },
                             ticks: {
-                                font: { family: "'Inter', sans-serif", size: 12, weight: '600' },
+                                font: { family: "'Plus Jakarta Sans', system-ui, sans-serif", size: 12, weight: '600' },
                                 color: mutedTextCol
                             }
                         },
                         y: {
-                            grid: { color: 'rgba(22, 163, 74, 0.12)' },
+                            grid: { color: 'rgba(0, 105, 114, 0.12)' },
                             ticks: {
                                 precision: 0,
-                                font: { family: "'Inter', sans-serif", size: 11 },
+                                font: { family: "'Plus Jakarta Sans', system-ui, sans-serif", size: 11 },
                                 color: mutedTextCol
                             },
                             suggestedMin: 0
@@ -1158,7 +1160,7 @@ function updateCharts(teamLabels, teamData, catLabels, catData) {
                             labels: {
                                 usePointStyle: true,
                                 padding: 15,
-                                font: { family: "'Inter', sans-serif", size: 11, weight: '500' },
+                                font: { family: "'Plus Jakarta Sans', system-ui, sans-serif", size: 11, weight: '500' },
                                 color: mutedTextCol
                             }
                         },
@@ -1177,7 +1179,7 @@ function updateCharts(teamLabels, teamData, catLabels, catData) {
                         datalabels: {
                             display: true,
                             color: '#ffffff',
-                            font: { weight: '700', size: 10, family: "'Inter', sans-serif" },
+                            font: { weight: '700', size: 10, family: "'Plus Jakarta Sans', system-ui, sans-serif" },
                             formatter: (value, ctx) => {
                                 const datapoints = ctx.chart.data.datasets[0].data;
                                 const total = datapoints.reduce((total, datapoint) => total + datapoint, 0);
@@ -1396,8 +1398,8 @@ async function initDashboardOverview(container, topActions) {
     const publicUrl = `${origin}/pages/public-results.html?id=${instId}`;
     const publicHubUrl = publicSlug ? `${origin}/${publicSlug}` : `${origin}/pages/public-results-hub.html?id=${instId}`;
 
-    const waMessage = encodeURIComponent(`📢 *${instName}*\nView live results:\n${publicUrl}`);
-    const waHubMessage = encodeURIComponent(`📢 *${instName} - Public Results Hub*\nView Official Results, Team Standings and Category Rankings:\n${publicHubUrl}`);
+    const waMessage = encodeURIComponent(`*${instName}*\nView live results:\n${publicUrl}`);
+    const waHubMessage = encodeURIComponent(`*${instName} - Public Results Hub*\nView Official Results, Team Standings and Category Rankings:\n${publicHubUrl}`);
 
     clearDashboardListeners();
     topActions.innerHTML = '';
@@ -1461,7 +1463,7 @@ async function initDashboardOverview(container, topActions) {
 
             <!-- Row 2: Balanced 5-Column KPI Strip -->
             <div class="dash-kpi-strip">
-                <div class="bento-stat-tile">
+                <div class="bento-stat-tile" data-tone="teal">
                     <div class="bento-tile-head">
                         <span class="bento-tile-label">Students</span>
                         ${uiIcon('students', { size: 22 })}
@@ -1470,7 +1472,7 @@ async function initDashboardOverview(container, topActions) {
                     <span class="bento-tile-foot" id="statStudentsDesc">Enrolled students</span>
                 </div>
 
-                <div class="bento-stat-tile">
+                <div class="bento-stat-tile" data-tone="blue">
                     <div class="bento-tile-head">
                         <span class="bento-tile-label">Programs</span>
                         ${uiIcon('programs', { size: 22 })}
@@ -1482,7 +1484,7 @@ async function initDashboardOverview(container, topActions) {
                     </div>
                 </div>
 
-                <div class="bento-stat-tile">
+                <div class="bento-stat-tile" data-tone="emerald">
                     <div class="bento-tile-head">
                         <span class="bento-tile-label">Teams</span>
                         ${uiIcon('teams', { size: 22 })}
@@ -1491,7 +1493,7 @@ async function initDashboardOverview(container, topActions) {
                     <span class="bento-tile-foot">Participating divisions</span>
                 </div>
 
-                <div class="bento-stat-tile">
+                <div class="bento-stat-tile" data-tone="indigo">
                     <div class="bento-tile-head">
                         <span class="bento-tile-label">Categories</span>
                         ${uiIcon('tag', { size: 22 })}
@@ -1500,7 +1502,7 @@ async function initDashboardOverview(container, topActions) {
                     <span class="bento-tile-foot">Student groups</span>
                 </div>
 
-                <div class="bento-stat-tile">
+                <div class="bento-stat-tile" data-tone="gold">
                     <div class="bento-tile-head">
                         <span class="bento-tile-label">Judges</span>
                         ${uiIcon('judges', { size: 22 })}

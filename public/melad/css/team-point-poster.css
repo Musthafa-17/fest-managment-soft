@@ -1,12 +1,12 @@
 :root {
-    --primary: #064e3b;
-    --primary-light: #0f766e;
+    --primary: var(--geo-accent, #006972);
+    --primary-light: var(--geo-secondary, #006398);
     --accent: #b45309;
     --accent-light: #f59e0b;
-    --bg: #f4f6f5;
-    --card-bg: rgba(255, 255, 255, 0.9);
-    --text-main: #0f172a;
-    --text-muted: #475569;
+    --bg: var(--geo-canvas, #F3FAFF);
+    --card-bg: var(--geo-surface, #FFFFFF);
+    --text-main: var(--geo-ink, #041E28);
+    --text-muted: var(--geo-ink-muted, #3E494A);
 }
 
 * {
@@ -17,7 +17,7 @@
 
 body {
     background-color: var(--bg);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
     color: var(--text-main);
     min-height: 100vh;
     display: flex;
@@ -30,10 +30,13 @@ body {
 /* Control Panel */
 .control-panel {
     width: 300px;
-    background: white;
-    border-radius: 12px;
+    background: var(--geo-surface, #FFFFFF);
+    color: var(--geo-ink, #041E28);
+    border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
+    border-top: 3px solid var(--geo-accent, #006972);
+    border-radius: 16px;
     padding: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    box-shadow: var(--lg-shadow, 0 4px 15px rgba(0,0,0,0.05));
     flex-shrink: 0;
     position: sticky;
     top: 20px;
@@ -43,7 +46,7 @@ body {
     font-size: 16px;
     margin-bottom: 20px;
     color: var(--primary);
-    border-bottom: 2px solid #eee;
+    border-bottom: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
     padding-bottom: 10px;
 }
 
@@ -56,7 +59,7 @@ body {
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 8px;
-    color: #444;
+    color: var(--geo-ink-muted, #3E494A);
 }
 
 .bg-picker {
@@ -89,7 +92,7 @@ body {
     width: 100%;
     padding: 10px;
     text-align: center;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -98,32 +101,34 @@ body {
 }
 
 .upload-btn {
-    background: #f1f5f9;
-    color: #333;
-    border: 1px dashed #cbd5e1;
+    background: var(--geo-surface-alt, #E6F6FF);
+    color: var(--geo-ink, #041E28);
+    border: 1px dashed var(--geo-border-strong, #BEC8CA);
 }
 
 .upload-btn:hover {
-    background: #e2e8f0;
+    background: var(--geo-accent-soft, #CDF9FF);
+    border-color: var(--primary);
 }
 
 .save-btn {
-    background: var(--primary);
-    color: white;
+    background: var(--accent-gradient, linear-gradient(135deg, var(--geo-accent, #006972), var(--geo-secondary, #0284C7)));
+    color: var(--geo-on-accent, #FFFFFF);
 }
 
 .save-btn:hover {
-    background: var(--primary-light);
+    filter: brightness(1.05);
 }
 
 .clear-btn {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: var(--geo-danger-soft, #FEF2F2);
+    color: var(--geo-danger, #DC2626);
+    border: 1px solid rgba(220, 38, 38, 0.22);
     margin-top: 10px;
 }
 
 .clear-btn:hover {
-    background: #fca5a5;
+    opacity: 0.9;
 }
 
 .manual-team-row {
@@ -135,10 +140,12 @@ body {
 }
 
 .manual-team-row input {
-    width: 60px;
-    padding: 4px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    width: 68px;
+    padding: 5px 8px;
+    background: var(--geo-surface-alt, #E6F6FF);
+    color: var(--geo-ink, #041E28);
+    border: 1px solid var(--geo-border-strong, #BEC8CA);
+    border-radius: 6px;
     text-align: right;
 }
 
@@ -188,7 +195,7 @@ body {
 }
 
 .madrasa-name {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 28px;
     font-weight: 600;
     color: #fbbf24;
@@ -202,7 +209,7 @@ body {
 }
 
 .event-name {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 64px;
     font-weight: 700;
     letter-spacing: 2px;
@@ -213,7 +220,7 @@ body {
 }
 
 .tagline {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 20px;
     font-weight: 500;
     letter-spacing: 4px;
@@ -224,7 +231,7 @@ body {
 }
 
 .location {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 18px;
     font-weight: 400;
     color: #f1f5f9;
@@ -257,7 +264,7 @@ body {
 }
 
 .result-count-display {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 24px;
     font-weight: 500;
     color: #f8fafc;
@@ -307,7 +314,7 @@ body {
 }
 
 .team-name {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 40px;
     font-weight: 600; /* SemiBold */
     color: white;
@@ -321,7 +328,7 @@ body {
 }
 
 .points-value {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 60px;
     font-weight: 800; /* ExtraBold */
     color: #fbbf24;

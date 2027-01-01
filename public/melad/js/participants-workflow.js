@@ -543,7 +543,7 @@ export async function initParticipantsWorkflowView(container, topActions, { prog
             // Determine duplicate status
             let statusText = 'Eligible';
             let statusClass = 'pw-badge-eligible';
-            let statusDotColor = 'var(--geo-accent, #10b981)';
+            let statusDotColor = 'var(--geo-success, #006C4A)';
 
             const limitEligibility = checkStudentParticipationEligibility(
                 s,
@@ -572,7 +572,7 @@ export async function initParticipantsWorkflowView(container, topActions, { prog
                 } else {
                     statusText = 'Eligible';
                     statusClass = 'pw-badge-eligible';
-                    statusDotColor = 'var(--geo-accent, #10b981)';
+                    statusDotColor = 'var(--geo-success, #006C4A)';
                 }
             }
             const statusDot = `<span style="display:inline-block;width:7px;height:7px;border-radius:3px;background:${statusDotColor};flex-shrink:0;" aria-hidden="true"></span>`;
@@ -1694,8 +1694,8 @@ export async function initParticipantsWorkflowView(container, topActions, { prog
         };
 
         if (root) {
-            root.style.animation = 'pwSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) reverse forwards';
-            setTimeout(returnBack, 300);
+            root.style.animation = 'pwSlideUp 0.12s cubic-bezier(0.16, 1, 0.3, 1) reverse forwards';
+            setTimeout(returnBack, 120);
         } else {
             returnBack();
         }
@@ -2525,7 +2525,7 @@ export async function initParticipantsWorkflowView(container, topActions, { prog
                         badgeEl.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:3px;background:var(--geo-warn, #d97706);margin-right:0.3rem;" aria-hidden="true"></span>Registered Elsewhere`;
                     } else {
                         badgeEl.className = 'pw-badge-compact pw-badge-eligible';
-                        badgeEl.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:3px;background:var(--geo-accent, #10b981);margin-right:0.3rem;" aria-hidden="true"></span>Eligible`;
+                        badgeEl.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:3px;background:var(--geo-success, #006C4A);margin-right:0.3rem;" aria-hidden="true"></span>Eligible`;
                     }
                 }
                 studentCard.classList.remove('is-assigned');

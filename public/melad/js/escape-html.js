@@ -1,8 +1,8 @@
 /**
  * The one and only HTML-escaping helper for the melad pages.
  *
- * Historically `window.escapeHTML` was redefined in four different files
- * (dashboard.js, judge-portal.js, leader-portal.js, firebase.js) with subtly
+ * Historically `window.escapeHTML` was redefined across multiple files
+ * (dashboard.js, leader-portal.js, firebase.js) with subtly
  * different behaviour, so which version ran depended on <script> load order.
  * Everything now delegates to `escapeHTML` in core-utils.js, which is the pure,
  * unit-testable implementation.

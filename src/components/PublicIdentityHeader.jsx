@@ -35,7 +35,7 @@ export function FestivalMonogram({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex shrink-0 items-center justify-center font-display font-bold tracking-tight text-white shadow-sm ring-1 ring-white/50 dark:ring-white/20 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-600 ${dims} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center font-display font-bold tracking-tight text-white shadow-sm ring-1 ring-white/50 dark:ring-white/20 bg-gradient-to-br from-[#006972] via-[#0284C7] to-[#4F46E5] ${dims} ${className}`}
     >
       {initials}
     </span>
@@ -121,7 +121,7 @@ export function LogoStrip({
     <div className={`flex flex-wrap items-center gap-2.5 shrink-0 ${className}`}>
       {customLogo && (
         <div
-          className={`shrink-0 overflow-hidden border border-slate-200/80 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/75 shadow-sm ring-1 ring-white/70 dark:ring-white/10 ${frameClasses}`}
+          className={`shrink-0 overflow-hidden border border-[var(--color-line)] bg-[var(--color-surface)] shadow-sm ring-1 ring-white/70 dark:ring-white/10 ${frameClasses}`}
         >
           <img
             src={customLogo}
@@ -147,7 +147,7 @@ export function LogoStrip({
         return (
           <div
             key={item.id || idx}
-            className={`shrink-0 overflow-hidden border border-slate-200/80 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/75 shadow-sm ring-1 ring-white/70 dark:ring-white/10 ${itemFrame}`}
+            className={`shrink-0 overflow-hidden border border-[var(--color-line)] bg-[var(--color-surface)] shadow-sm ring-1 ring-white/70 dark:ring-white/10 ${itemFrame}`}
           >
             <img
               src={item.safeUrl}
@@ -282,7 +282,7 @@ export default function PublicIdentityHeader({
             </p>
             {orgLogoUrl ? (
               <div
-                className={`shrink-0 overflow-hidden border border-slate-200/80 dark:border-slate-700/80 bg-white/85 dark:bg-slate-900/75 shadow-sm ring-1 ring-white/70 dark:ring-white/10 ${getLogoFrameClasses(
+                className={`shrink-0 overflow-hidden border border-[var(--color-line)] bg-[var(--color-surface)] shadow-sm ring-1 ring-white/70 dark:ring-white/10 ${getLogoFrameClasses(
                   orgLogoShape,
                   "sm",
                 )}`}

@@ -906,7 +906,8 @@ service cloud.firestore {
 
     match /publicFests/{slug} {
       allow get, list: if true;
-      allow create, delete: if isValidId(slug) && isMeladSuperAdmin() && (request.method == 'delete' || isValidPublicFestDoc(incoming(), slug));
+      allow create: if isValidId(slug) && isMeladSuperAdmin() && isValidPublicFestDoc(incoming(), slug);
+      allow delete: if isValidId(slug) && isMeladSuperAdmin();
       allow update: if isValidId(slug) && isValidPublicFestDoc(incoming(), slug) && (
         isMeladSuperAdmin()
         || (

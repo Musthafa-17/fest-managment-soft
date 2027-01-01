@@ -252,7 +252,7 @@ export function StatusTag({ status = "upcoming", className = "" }) {
   if (norm === "live" || norm === "ongoing") {
     return (
       <span
-        className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#16A34A] dark:text-emerald-400 ${className}`}
+        className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#059669] dark:text-[#34D399] ${className}`}
       >
         <Radio className="h-3 w-3 shrink-0" />
         <span>Ongoing</span>

@@ -4,39 +4,39 @@
    ═══════════════════════════════════════════ */
 
 :root {
-    --pw-primary: #4F46E5;
-    --pw-primary-hover: #4338CA;
-    --pw-primary-light: #EEF2F6;
+    --pw-primary: var(--geo-accent, #006972);
+    --pw-primary-hover: var(--geo-accent-hover, #00545C);
+    --pw-primary-light: var(--geo-accent-soft, #CDF9FF);
     
-    --pw-success: #10B981;
-    --pw-success-light: #ECFDF5;
+    --pw-success: var(--geo-success, #059669);
+    --pw-success-light: var(--geo-success-soft, #ECFDF5);
     
-    --pw-warning: #F59E0B;
-    --pw-warning-light: #FEFBEB;
+    --pw-warning: var(--geo-gold, #D97706);
+    --pw-warning-light: var(--geo-gold-soft, #FEFBEB);
     
-    --pw-danger: #EF4444;
-    --pw-danger-light: #FEF2F2;
+    --pw-danger: var(--geo-danger, #DC2626);
+    --pw-danger-light: var(--geo-danger-soft, #FEF2F2);
     
-    --pw-slate-50: #FAFAFA;
-    --pw-slate-100: #F4F4F5;
-    --pw-slate-200: #E4E4E7;
-    --pw-slate-300: #D4D4D8;
-    --pw-slate-400: #A1A1AA;
-    --pw-slate-500: #71717A;
-    --pw-slate-700: #3F3F46;
-    --pw-slate-800: #27272A;
-    --pw-slate-900: #18181B;
+    --pw-slate-50: var(--geo-canvas, #F3FAFF);
+    --pw-slate-100: var(--geo-surface-alt, #E6F6FF);
+    --pw-slate-200: var(--geo-surface-2, #DDEFF9);
+    --pw-slate-300: var(--geo-border-strong, #BEC8CA);
+    --pw-slate-400: var(--geo-ink-subtle, #63747C);
+    --pw-slate-500: var(--geo-ink-muted, #3E494A);
+    --pw-slate-700: var(--geo-ink, #041E28);
+    --pw-slate-800: var(--geo-ink, #041E28);
+    --pw-slate-900: var(--geo-ink, #041E28);
 
-    --pw-border: #E4E4E7;
-    --pw-radius-sm: 6px;
-    --pw-radius-md: 10px;
-    --pw-radius-lg: 14px;
+    --pw-border: var(--geo-border, rgba(190, 200, 202, 0.65));
+    --pw-radius-sm: 8px;
+    --pw-radius-md: 12px;
+    --pw-radius-lg: 16px;
     
-    --pw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --pw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-    --pw-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    --pw-shadow-sm: var(--lg-shadow, 0 1px 2px rgba(0, 0, 0, 0.05));
+    --pw-shadow-md: 0 4px 12px -2px rgba(0, 105, 114, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    --pw-shadow-lg: 0 10px 24px -6px rgba(0, 105, 114, 0.12), 0 4px 8px -2px rgba(0, 0, 0, 0.03);
     
-    --pw-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    --pw-transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Page Frame Constraints (Prevent Main Screen Scrolling) */
@@ -51,13 +51,13 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
     color: var(--pw-slate-800);
 }
 
 /* Sticky Premium Header */
 .pw-sticky-header {
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     border-bottom: 1px solid var(--pw-border);
     padding: 1rem 2rem;
     display: flex;
@@ -89,7 +89,7 @@
 }
 
 .pw-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 1.4rem;
     font-weight: 800;
     margin: 0;
@@ -131,7 +131,7 @@
     flex: 1;
     overflow: hidden;
     position: relative;
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
 }
 
 .pw-grid {
@@ -148,7 +148,7 @@
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     border-right: 1px solid var(--pw-border);
 }
 
@@ -168,7 +168,7 @@
 }
 
 .pw-panel-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
     font-size: 0.95rem;
     font-weight: 800;
     color: var(--pw-slate-900);
@@ -190,7 +190,7 @@
 .pw-panel-footer {
     padding: 1rem 1.25rem;
     border-top: 1px solid var(--pw-border);
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     flex-shrink: 0;
 }
 
@@ -202,7 +202,7 @@
 .pw-search-input {
     width: 100%;
     background: var(--pw-slate-100);
-    border: 1px solid transparent;
+    border: 1px solid var(--pw-border);
     border-radius: var(--pw-radius-sm);
     padding: 0.55rem 0.75rem 0.55rem 2rem;
     font-size: 0.8rem;
@@ -211,10 +211,10 @@
 }
 
 .pw-search-input:focus {
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     border-color: var(--pw-primary);
     outline: none;
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    box-shadow: 0 0 0 2px rgba(var(--geo-accent-rgb, 0, 105, 114), 0.16);
 }
 
 .pw-search-icon {
@@ -225,11 +225,13 @@
     font-size: 0.8rem;
     color: var(--pw-slate-400);
     pointer-events: none;
+    display: inline-flex;
+    align-items: center;
 }
 
 .pw-select-compact {
     background: var(--pw-slate-100);
-    border: 1px solid transparent;
+    border: 1px solid var(--pw-border);
     border-radius: var(--pw-radius-sm);
     padding: 0.5rem 2rem 0.5rem 0.75rem;
     font-size: 0.8rem;
@@ -245,7 +247,7 @@
 }
 
 .pw-select-compact:focus {
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     border-color: var(--pw-primary);
     outline: none;
 }
@@ -388,7 +390,7 @@
 }
 
 .pw-segment-btn.is-active {
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     color: var(--pw-primary);
     box-shadow: var(--pw-shadow-sm);
 }
@@ -448,7 +450,7 @@
     padding: 0.8rem;
     border: 1px solid var(--pw-border);
     border-radius: var(--pw-radius-md);
-    background: #ffffff;
+    background: var(--geo-surface, #FFFFFF);
     cursor: pointer;
     position: relative;
     user-select: none;
@@ -456,7 +458,7 @@
 }
 
 .stu-card:hover {
-    border-color: var(--pw-slate-400);
+    border-color: var(--pw-primary);
     transform: translateY(-1px);
     box-shadow: var(--pw-shadow-sm);
 }

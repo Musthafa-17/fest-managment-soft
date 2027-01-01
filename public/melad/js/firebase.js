@@ -6,6 +6,7 @@ import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/
 import { chunkOperations, slugifyFestName, escapeHTML, safeJsonParse, formatErrorMessage } from "./core-utils.js";
 import { installGlobalEscapeHTML } from "./escape-html.js";
 import { uiIcon } from "./icon-registry.js";
+import { algorithmEngine } from "./algorithm-engine.js";
 import {
     OperationType,
     createLogger,
@@ -56,9 +57,8 @@ export { collection, getDocs, doc, writeBatch, setDoc, getDoc, getCountFromServe
 let dbInstance;
 const transportSettings = {
     experimentalForceLongPolling: true,
-    experimentalLongPollingOptions: {
-        timeoutSeconds: 20
-    }
+    experimentalLongPollingOptions: { timeoutSeconds: 5 },
+    useFetchStreams: false
 };
 try {
     dbInstance = initializeFirestore(app, {
@@ -1303,8 +1303,8 @@ if (typeof document !== 'undefined') {
             border: 1px solid var(--border-color, #d7e7dd);
             transform: scale(0.95);
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-            font-family: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
-            color: var(--text-dark, #0a140f);
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif);
+            color: var(--geo-ink, #041E28);
         }
         .custom-modal-header {
             display: flex;
@@ -1361,8 +1361,8 @@ if (typeof document !== 'undefined') {
             border-color: var(--primary, #16a34a);
         }
         .custom-dialog-btn-primary {
-            background: var(--accent-gradient, linear-gradient(135deg, #16a34a 0%, #059669 100%));
-            color: #ffffff;
+            background: var(--geo-accent, #006972);
+            color: var(--geo-on-accent, #FFFFFF);
             border: none;
         }
         .custom-dialog-btn-primary:hover {
@@ -1680,29 +1680,11 @@ window.handleError = function (error, context = "operation") {
     });
 };
 
-// Centralized Dense Ranking Calculation
+// Centralized Dense Ranking Calculation (powered by Algorithm Engine)
+export { algorithmEngine };
 export function computeDenseRanking(items, getScoreFn, rankPropName = 'rank') {
     if (!Array.isArray(items) || items.length === 0) return items;
-
-    // Pre-calculate scores once O(N) to avoid calling getScoreFn repeatedly during N log N sort comparisons
-    const scored = items.map(item => ({
-        item,
-        score: Number(getScoreFn(item) || 0)
-    }));
-
-    scored.sort((a, b) => b.score - a.score);
-
-    let currentRank = 0;
-    let prevScore = null;
-
-    for (let i = 0; i < scored.length; i++) {
-        const entry = scored[i];
-        if (entry.score !== prevScore) {
-            currentRank++;
-            prevScore = entry.score;
-        }
-        entry.item[rankPropName] = currentRank;
-    }
+    algorithmEngine.rankDense(items, getScoreFn, rankPropName);
     return items;
 }
 

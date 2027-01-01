@@ -54,8 +54,8 @@ export async function initFinanceView(container, topActions) {
 
     // Set Topbar Action
     topActions.innerHTML = `
-        <button type="button" class="btn btn-secondary btn-sm" id="btnBackToSettings" style="font-weight:700;">
-            ← Back to Settings
+        <button type="button" class="btn btn-secondary btn-sm" id="btnBackToSettings" style="font-weight:700; display:inline-flex; align-items:center; gap:0.35rem;">
+            ${uiIcon('chevronLeft', { size: 15, frame: false })} Back to Settings
         </button>
     `;
     document.getElementById('btnBackToSettings')?.addEventListener('click', () => {
@@ -97,43 +97,43 @@ function renderPageSkeleton(container) {
             <div class="summary-cards-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:1rem;">
                 
                 <!-- Total Income -->
-                <div class="card" style="padding:1.25rem; background:linear-gradient(135deg, #f0fdf4, #dcfce7); border:1px solid #bbf7d0; border-radius:12px;">
-                    <div style="font-size:0.75rem; font-weight:700; color:#166534; text-transform:uppercase; letter-spacing:0.05em;">Total Income</div>
-                    <div id="statTotalIncome" style="font-size:1.6rem; font-weight:900; color:#15803d; margin-top:0.35rem;">₹0</div>
+                <div class="card" style="padding:1.25rem; background:linear-gradient(135deg, var(--geo-success-soft, #ECFDF5), var(--geo-surface, #FFFFFF)); border:1px solid var(--geo-border); border-top:3px solid var(--geo-success, #059669); border-radius:16px;">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--geo-success, #059669); text-transform:uppercase; letter-spacing:0.05em;">Total Income</div>
+                    <div id="statTotalIncome" style="font-size:1.6rem; font-weight:900; color:var(--geo-success, #059669); margin-top:0.35rem;">₹0</div>
                 </div>
 
                 <!-- Total Expense -->
-                <div class="card" style="padding:1.25rem; background:linear-gradient(135deg, #fef2f2, #fee2e2); border:1px solid #fecaca; border-radius:12px;">
-                    <div style="font-size:0.75rem; font-weight:700; color:#991b1b; text-transform:uppercase; letter-spacing:0.05em;">Total Expense</div>
-                    <div id="statTotalExpense" style="font-size:1.6rem; font-weight:900; color:#dc2626; margin-top:0.35rem;">₹0</div>
+                <div class="card" style="padding:1.25rem; background:linear-gradient(135deg, var(--geo-danger-soft, #FEF2F2), var(--geo-surface, #FFFFFF)); border:1px solid var(--geo-border); border-top:3px solid var(--geo-danger, #DC2626); border-radius:16px;">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--geo-danger, #DC2626); text-transform:uppercase; letter-spacing:0.05em;">Total Expense</div>
+                    <div id="statTotalExpense" style="font-size:1.6rem; font-weight:900; color:var(--geo-danger, #DC2626); margin-top:0.35rem;">₹0</div>
                 </div>
 
                 <!-- Balance -->
-                <div class="card" id="cardBalance" style="padding:1.25rem; background:linear-gradient(135deg, #eff6ff, #dbeafe); border:1px solid #bfdbfe; border-radius:12px;">
-                    <div style="font-size:0.75rem; font-weight:700; color:#1e40af; text-transform:uppercase; letter-spacing:0.05em;">Balance</div>
-                    <div id="statBalance" style="font-size:1.6rem; font-weight:900; color:#1d4ed8; margin-top:0.35rem;">₹0</div>
+                <div class="card" id="cardBalance" style="padding:1.25rem; background:linear-gradient(135deg, var(--geo-secondary-soft, #E0F2FE), var(--geo-surface, #FFFFFF)); border:1px solid var(--geo-border); border-top:3px solid var(--geo-secondary, #0284C7); border-radius:16px;">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--geo-secondary, #0284C7); text-transform:uppercase; letter-spacing:0.05em;">Balance</div>
+                    <div id="statBalance" style="font-size:1.6rem; font-weight:900; color:var(--geo-secondary, #0284C7); margin-top:0.35rem;">₹0</div>
                 </div>
 
                 <!-- Income Entries -->
-                <div class="card" style="padding:1.25rem; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px;">
-                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Income Entries</div>
-                    <div id="statIncomeCount" style="font-size:1.6rem; font-weight:900; color:#0f172a; margin-top:0.35rem;">0</div>
+                <div class="card" style="padding:1.25rem; background:var(--geo-surface, #FFFFFF); border:1px solid var(--geo-border); border-top:3px solid var(--geo-accent, #006972); border-radius:16px;">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); text-transform:uppercase; letter-spacing:0.05em;">Income Entries</div>
+                    <div id="statIncomeCount" style="font-size:1.6rem; font-weight:900; color:var(--geo-ink, #041E28); margin-top:0.35rem;">0</div>
                 </div>
 
                 <!-- Expense Entries -->
-                <div class="card" style="padding:1.25rem; background:#ffffff; border:1px solid #e2e8f0; border-radius:12px;">
-                    <div style="font-size:0.75rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.05em;">Expense Entries</div>
-                    <div id="statExpenseCount" style="font-size:1.6rem; font-weight:900; color:#0f172a; margin-top:0.35rem;">0</div>
+                <div class="card" style="padding:1.25rem; background:var(--geo-surface, #FFFFFF); border:1px solid var(--geo-border); border-top:3px solid var(--geo-gold, #D97706); border-radius:16px;">
+                    <div style="font-size:0.75rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); text-transform:uppercase; letter-spacing:0.05em;">Expense Entries</div>
+                    <div id="statExpenseCount" style="font-size:1.6rem; font-weight:900; color:var(--geo-ink, #041E28); margin-top:0.35rem;">0</div>
                 </div>
             </div>
 
             <!-- Action Buttons Bar -->
-            <div class="card" style="padding:1rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; border-radius:12px;">
+            <div class="card" style="padding:1rem 1.25rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; border-radius:16px;">
                 <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
-                    <button type="button" id="btnOpenAddIncome" class="btn" style="background:#16a34a; color:#ffffff; font-weight:800; padding:0.6rem 1.25rem; border:none; border-radius:8px; cursor:pointer;">
+                    <button type="button" id="btnOpenAddIncome" class="btn" style="background:var(--geo-success, #059669); color:#ffffff; font-weight:800; padding:0.6rem 1.25rem; border:none; border-radius:10px; cursor:pointer;">
                         + Add Income
                     </button>
-                    <button type="button" id="btnOpenAddExpense" class="btn" style="background:#dc2626; color:#ffffff; font-weight:800; padding:0.6rem 1.25rem; border:none; border-radius:8px; cursor:pointer;">
+                    <button type="button" id="btnOpenAddExpense" class="btn" style="background:var(--geo-danger, #DC2626); color:#ffffff; font-weight:800; padding:0.6rem 1.25rem; border:none; border-radius:10px; cursor:pointer;">
                         + Add Expense
                     </button>
                 </div>
@@ -154,24 +154,24 @@ function renderPageSkeleton(container) {
             <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1.25rem;" class="finance-content-grid">
                 
                 <!-- Left: Recent Records -->
-                <div class="card" style="padding:1.25rem; border-radius:12px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #f1f5f9; padding-bottom:0.75rem; margin-bottom:1rem;">
-                        <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#0f172a;">Recent Records</h3>
-                        <span style="font-size:0.8rem; color:#64748b;" id="recordCountTag">0 Records</span>
+                <div class="card" style="padding:1.25rem; border-radius:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--geo-border); padding-bottom:0.75rem; margin-bottom:1rem;">
+                        <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--geo-ink, #041E28);">Recent Records</h3>
+                        <span style="font-size:0.8rem; color:var(--geo-ink-muted, #3E494A);" id="recordCountTag">0 Records</span>
                     </div>
                     <div id="recentRecordsContainer" style="overflow-x:auto;">
-                        <div style="text-align:center; padding:2rem; color:#94a3b8;">Loading records...</div>
+                        <div style="text-align:center; padding:2rem; color:var(--geo-ink-subtle, #63747C);">Loading records...</div>
                     </div>
                 </div>
 
                 <!-- Right: Expense Summary List -->
-                <div class="card" style="padding:1.25rem; border-radius:12px;">
-                    <div style="border-bottom:1px solid #f1f5f9; padding-bottom:0.75rem; margin-bottom:1rem;">
-                        <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:#0f172a;">Expense Summary</h3>
-                        <p style="margin:0.25rem 0 0 0; font-size:0.75rem; color:#64748b;">Total expense by category</p>
+                <div class="card" style="padding:1.25rem; border-radius:16px;">
+                    <div style="border-bottom:1px solid var(--geo-border); padding-bottom:0.75rem; margin-bottom:1rem;">
+                        <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--geo-ink, #041E28);">Expense Summary</h3>
+                        <p style="margin:0.25rem 0 0 0; font-size:0.75rem; color:var(--geo-ink-muted, #3E494A);">Total expense by category</p>
                     </div>
                     <div id="expenseSummaryContainer">
-                        <div style="text-align:center; padding:2rem; color:#94a3b8;">No expense data</div>
+                        <div style="text-align:center; padding:2rem; color:var(--geo-ink-subtle, #63747C);">No expense data</div>
                     </div>
                 </div>
 

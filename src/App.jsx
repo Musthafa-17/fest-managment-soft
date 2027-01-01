@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import { AmbientLiquidCanvas } from "./components/LiquidGlass.jsx";
+import PublicLayout from "./components/PublicLayout.jsx";
 import HomePage from "./pages/PublicFestivalHub.jsx";
 import { loadNoticesPage, loadResultsPage, loadSchedulePage, prefetchAllPublicRoutes } from "./lib/publicRouteLoaders.js";
 
@@ -55,12 +57,15 @@ export default function App() {
 
   return (
     <ErrorBoundary scope="festival portal">
+      <AmbientLiquidCanvas />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/results" element={<ResultsPage />} />
-          <Route path="/schedule" element={<SchedulePage />} />
-          <Route path="/announcements" element={<NoticesPage />} />
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/results" element={<ResultsPage />} />
+            <Route path="/schedule" element={<SchedulePage />} />
+            <Route path="/announcements" element={<NoticesPage />} />
+          </Route>
           {LEGACY_ROUTES.map((route) => (
             <Route key={route.path} path={route.path} element={<LegacyRedirect to={route.to} />} />
           ))}

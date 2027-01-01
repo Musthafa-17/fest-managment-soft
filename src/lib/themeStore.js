@@ -1,77 +1,84 @@
 import { useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "melad:theme:v2";
-
-function getStoredTheme() {
-  if (typeof window === "undefined") return null;
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "light" || stored === "dark" ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
-function applyThemeToDocument(theme) {
-  if (typeof document === "undefined") return;
-  const isDark = theme === "dark";
-  document.documentElement.classList.toggle("dark", isDark);
-  document.documentElement.style.colorScheme = isDark ? "dark" : "only light";
-  const csMeta = document.querySelector('meta[name="color-scheme"]');
-  if (csMeta) {
-    csMeta.setAttribute("content", isDark ? "dark" : "only light");
-  }
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute("content", isDark ? "#080D18" : "#F6F7FA");
-  }
-}
-
-let state = {
-  theme: getStoredTheme() ?? "light",
-};
-
+const THEME_STORAGE_KEY = "fest_theme_mode";
+const LEGACY_THEME_KEY = "melad:theme:v2";
 const listeners = new Set();
 
-function emit() {
-  listeners.forEach((listener) => listener());
-}
-
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-function getSnapshot() {
-  return state;
-}
-
-function getServerSnapshot() {
-  return { theme: "light" };
-}
-
-export function setTheme(theme) {
-  state = { theme };
-  applyThemeToDocument(theme);
+function resolveIsDark() {
+  if (typeof window === "undefined") return false;
   try {
-    window.localStorage.setItem(STORAGE_KEY, theme);
-  } catch {}
-  emit();
+    const stored =
+      localStorage.getItem(THEME_STORAGE_KEY) ||
+      localStorage.getItem(LEGACY_THEME_KEY);
+    if (stored === "dark") return true;
+    if (stored === "light") return false;
+    return (
+      window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getThemeSnapshot() {
+  if (typeof document !== "undefined") {
+    return document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light";
+  }
+  return "light";
+}
+
+function applyTheme(mode) {
+  if (typeof document === "undefined") return;
+  const isDark = mode === "dark";
+  document.documentElement.classList.toggle("dark", isDark);
+  document.documentElement.classList.toggle("dark-polarity", isDark);
+  document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+  const csMeta = document.querySelector('meta[name="color-scheme"]');
+  if (csMeta) csMeta.setAttribute("content", isDark ? "dark" : "light");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute("content", isDark ? "#00161E" : "#F3FAFF");
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+    localStorage.setItem(LEGACY_THEME_KEY, mode);
+  } catch {
+    // ignore storage quota errors
+  }
+  listeners.forEach((cb) => cb());
+}
+
+export function subscribeTheme(callback) {
+  listeners.add(callback);
+  const onStorage = (e) => {
+    if (e.key === THEME_STORAGE_KEY || e.key === LEGACY_THEME_KEY) {
+      applyTheme(resolveIsDark() ? "dark" : "light");
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    listeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
 }
 
 export function toggleTheme() {
-  setTheme(state.theme === "dark" ? "light" : "dark");
-}
-
-export function initTheme() {
-  applyThemeToDocument(state.theme);
+  const next = getThemeSnapshot() === "dark" ? "light" : "dark";
+  applyTheme(next);
+  return next;
 }
 
 export function useTheme() {
-  const snapshot = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot,
+  return useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    () => "light",
   );
-  return snapshot.theme;
 }

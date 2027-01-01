@@ -48,7 +48,7 @@ export function applyThemeMode(mode = getStoredThemeMode()) {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-        metaTheme.setAttribute('content', polarity === 'dark' ? '#060A08' : '#F8FAF9');
+        metaTheme.setAttribute('content', polarity === 'dark' ? '#00161E' : '#F3FAFF');
     }
 
     document.querySelectorAll('[data-theme-toggle]').forEach(btn => {

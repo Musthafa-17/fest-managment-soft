@@ -1525,7 +1525,7 @@ function renderRecoveryBinList() {
 
         let badgeColor = '#64748b';
         if (item.type === 'student') badgeColor = '#6366f1';
-        else if (item.type === 'team') badgeColor = '#10b981';
+        else if (item.type === 'team') badgeColor = '#006C4A';
         else if (item.type === 'program') badgeColor = '#f59e0b';
         else if (item.type === 'result') badgeColor = '#c2410c';
 

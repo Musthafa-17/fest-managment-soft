@@ -197,7 +197,7 @@ export default function PublicSchedulePage() {
               <Radio
                 className={`h-4 w-4 shrink-0 ${
                   liveSlots.length > 0
-                    ? "text-[#16A34A]"
+                    ? "text-[#059669] dark:text-[#34D399]"
                     : "text-[var(--color-sky-700)]"
                 }`}
               />
