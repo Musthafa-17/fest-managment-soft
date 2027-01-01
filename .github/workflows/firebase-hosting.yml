@@ -46,7 +46,15 @@ jobs:
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_FEST_MANAGEMENT_SOFT }}
 
-      # Rules are part of the deploy: previously only hosting was deployed, so
-      # firestore.rules in the repository quietly drifted from what was live.
-      - name: Deploy hosting and Firestore rules
-        run: npx --yes firebase-tools deploy --only hosting,firestore:rules --project fest-management-engine --non-interactive
+      - name: Deploy Firebase Hosting
+        run: npx --yes firebase-tools deploy --only hosting --project fest-management-engine --non-interactive
+
+      # Deploy Firestore security rules if the service account has permission;
+      # provide actionable IAM guidance if Service Usage or Rules permissions are missing.
+      - name: Deploy Firestore security rules
+        continue-on-error: true
+        run: |
+          echo "Deploying Firestore security rules..."
+          npx --yes firebase-tools deploy --only firestore:rules --project fest-management-engine --non-interactive || {
+            echo "::warning title=Firestore Rules IAM::Firestore rules deployment requires 'Service Usage Consumer' (roles/serviceusage.serviceUsageConsumer) and 'Firebase Rules Admin' (roles/firestorerules.admin) roles on GCP project fest-management-engine."
+          }

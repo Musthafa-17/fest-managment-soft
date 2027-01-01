@@ -447,12 +447,14 @@ async function routeAuthenticatedLoginUser(user) {
         }
         const role = normalizeRole(profile.role);
         if (role === 'super_admin') {
-            if (!safeSessionGet('impersonatedInstituteId')) {
-                safeSessionSet('impersonatedInstituteId', profile.instituteId || DEFAULT_INSTITUTE_ID);
-                safeSessionSet('impersonatedInstituteName', DEFAULT_INSTITUTE_NAME);
+            const impId = safeSessionGet('impersonatedInstituteId') || profile.instituteId;
+            if (impId) {
+                safeSessionSet('impersonatedInstituteId', impId);
                 safeSessionSet('superAdminImpersonating', 'true');
+                window.location.replace('/pages/admin-dashboard.html');
+            } else {
+                window.location.replace('/pages/super-admin.html');
             }
-            window.location.replace('/pages/admin-dashboard.html');
             return;
         }
         if (role === 'admin' || role === 'teacher') {
@@ -484,6 +486,18 @@ async function routeAuthenticatedLoginUser(user) {
             const ok = await validateInstituteAccess(user);
             if (ok) {
                 stopPendingListeners();
+                const newRole = normalizeRole(newProfile.role);
+                if (newRole === 'super_admin') {
+                    const impId = safeSessionGet('impersonatedInstituteId') || newProfile.instituteId;
+                    if (impId) {
+                        safeSessionSet('impersonatedInstituteId', impId);
+                        safeSessionSet('superAdminImpersonating', 'true');
+                        window.location.replace('/pages/admin-dashboard.html');
+                    } else {
+                        window.location.replace('/pages/super-admin.html');
+                    }
+                    return;
+                }
                 window.location.replace('/pages/admin-dashboard.html');
             }
         }

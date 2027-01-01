@@ -31,7 +31,11 @@
                 if (uid && profileStr && lastValid && (Date.now() - parseInt(lastValid, 10) < 300000)) {
                     var profile = JSON.parse(profileStr);
                     if (profile && (profile.role === 'super_admin' || profile.role === 'admin' || profile.role === 'teacher')) {
-                        window.location.replace('/pages/admin-dashboard.html');
+                        if (profile.role === 'super_admin' && !sessionStorage.getItem('impersonatedInstituteId') && !profile.instituteId) {
+                            window.location.replace('/pages/super-admin.html');
+                        } else {
+                            window.location.replace('/pages/admin-dashboard.html');
+                        }
                     }
                 }
             } catch (_) { }
