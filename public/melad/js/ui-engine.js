@@ -366,8 +366,9 @@ function initOneUiThumbBar() {
     if (document.getElementById('uiThumbBar')) return;
     if (document.querySelector('.bottom-nav, .hub-bottom-nav, .mobile-bottom-nav')) return;
     if (document.body.classList.contains('standalone-mode')) return;
+    if (!document.querySelector('link[href*="ui-engine.css"]')) return;
     const p = window.location.pathname;
-    if (p === '/' || p === '/index.html' || p.startsWith('/admin')) return;
+    if (p === '/' || p === '/index.html' || p.startsWith('/admin') || p.includes('team-point-poster') || p.includes('certificate-generator') || p.includes('live-display')) return;
 
     const searchTarget = document.querySelector('#slugJumpInput, #slugInput, #directorySearch, #searchInput, #cmdPaletteInput');
     const bar = document.createElement('nav');
@@ -647,6 +648,14 @@ export function applyPlatformLogo(rawLogoUrl) {
     document.querySelectorAll('img[data-platform-logo], img[src="/assets/fms-logo.svg"], img[src^="../assets/fms-logo.svg"]').forEach((img) => {
         if (img.dataset.logoIgnore === '1') return;
         img.setAttribute('data-platform-logo', '1');
+        if (!img.dataset.logoFallbackBound) {
+            img.dataset.logoFallbackBound = '1';
+            img.addEventListener('error', () => {
+                if (img.getAttribute('src') !== DEFAULT_PLATFORM_LOGO) {
+                    img.setAttribute('src', DEFAULT_PLATFORM_LOGO);
+                }
+            });
+        }
         if (img.getAttribute('src') !== targetSrc) {
             img.setAttribute('src', targetSrc);
         }

@@ -1,10 +1,15 @@
-const CACHE_VERSION = 'festsoft-shell-v19';
+const CACHE_VERSION = 'festsoft-shell-v20';
 const SHELL_ASSETS = [
   '/',
   '/admin',
   '/favicon.svg',
   '/manifest.webmanifest',
   '/css/ui-engine.css',
+  '/css/engine/tokens.css',
+  '/css/engine/chrome-and-surfaces.css',
+  '/css/engine/workspace-and-bento.css',
+  '/css/engine/responsive-and-gestures.css',
+  '/css/engine/redesign.css',
   '/js/theme-controller.js',
   '/js/icon-registry.js',
   '/js/ui-engine.js',
@@ -51,10 +56,10 @@ self.addEventListener('fetch', (event) => {
   const isStaticAsset = /\.(?:svg|png|ico|webmanifest|woff2?)$/i.test(url.pathname);
   if (!isNav && !isCode && !isStaticAsset) return;
 
-  // Network-first for HTML navigations and JS/CSS modules so versions never skew online
+  // Network-first (bypassing stale HTTP cache) for HTML navigations and JS/CSS modules
   if (isNav || isCode) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: 'no-cache' }))
         .then((res) => {
           if (res && res.ok && res.type === 'basic') {
             const clone = res.clone();

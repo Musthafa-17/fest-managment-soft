@@ -711,6 +711,7 @@ async function init() {
 
     if (!instId) {
         renderError("Invalid Link", "The results link is missing a valid institute identifier.");
+        hideOverlay();
         isInitInProgress = false;
         return;
     }

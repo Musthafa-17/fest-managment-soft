@@ -1410,7 +1410,7 @@ async function initDashboardOverview(container, topActions) {
             <!-- Row 1: Editorial Readiness Hero + Elevated Live Team Leaderboard -->
             <div class="dash-focal-grid">
                 <div class="dash-editorial-hero dash-editorial-card">
-                    <img src="/assets/editorial/portal-fins.jpg" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="dash-editorial-bg" />
+                    <img src="/assets/editorial/portal-fins.jpg" alt="" aria-hidden="true" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="dash-editorial-bg" />
                     <div class="dash-editorial-scrim" aria-hidden="true"></div>
                     <div class="dash-editorial-content">
                         <div class="bento-hero-top">
