@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance Management - Public Access</title>
+    <title>Treasury Steward Desk — Fest Management Soft</title>
     <meta name="theme-color" content="#F3FAFF">
     <script>
         (function () {
@@ -36,10 +36,19 @@
         /* Force full width and hide sidebar */
         body { margin: 0; padding: 0; background: var(--geo-canvas); color: var(--geo-ink); display: flex; flex-direction: column; min-height: 100vh; }
         .fa-topbar { position: sticky; top: 0; z-index: 40; width: 100%; background: var(--lg-surface); -webkit-backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(160%); backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(160%); border-bottom: 1px solid var(--geo-border); }
-        .fa-topbar-inner { max-width: 1200px; margin: 0 auto; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-        .fa-brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--geo-ink); font-family: var(--geo-font-display); font-weight: 800; font-size: 0.95rem; letter-spacing: -0.02em; }
-        .main-content { margin-left: 0 !important; width: 100% !important; max-width: 1200px !important; margin: 0 auto !important; padding: 1.25rem 1rem !important; flex: 1; }
-        .dashboard-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--geo-border); margin-bottom: 1.5rem; }
+        .fa-topbar-inner { max-width: 1220px; margin: 0 auto; padding: 0.65rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+        .fa-brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--geo-ink); }
+        .fa-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+        .fa-brand-name { font-family: var(--geo-font-display); font-weight: 800; font-size: 0.94rem; letter-spacing: -0.02em; color: var(--geo-ink); }
+        .fa-brand-role { font-size: 0.72rem; font-weight: 600; color: var(--geo-ink-muted); }
+        .main-content { margin-left: 0 !important; width: 100% !important; max-width: 1220px !important; margin: 0 auto !important; padding: 1.35rem 1.25rem 2.5rem !important; flex: 1; display: flex; flex-direction: column; gap: 1.25rem; box-sizing: border-box; }
+        .fa-masthead { position: relative; overflow: hidden; border-radius: 20px; border: 1px solid var(--geo-border); background: #022C34; color: #F4FBFB; padding: 1.5rem 1.75rem; box-shadow: var(--lg-shadow); }
+        .fa-masthead-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.24; pointer-events: none; }
+        .fa-masthead-scrim { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(2, 44, 52, 0.94) 0%, rgba(0, 84, 92, 0.85) 60%, rgba(3, 105, 161, 0.78) 100%); pointer-events: none; }
+        .fa-masthead-inner { position: relative; z-index: 2; }
+        .fa-eyebrow { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7DD3FC; margin-bottom: 0.4rem; }
+        .fa-masthead h1 { font-family: var(--geo-font-display); font-size: clamp(1.45rem, 2.4vw, 1.95rem); font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF !important; margin: 0; line-height: 1.18; }
+        .fa-masthead p { color: rgba(236, 253, 255, 0.84); font-size: 0.88rem; margin: 0.35rem 0 0; }
         #authGateLoader { position: fixed; inset: 0; background: var(--geo-canvas); color: var(--geo-ink-muted); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .spinner { border: 3px solid var(--geo-border-strong); border-top: 3px solid var(--geo-accent); border-radius: 50%; width: 36px; height: 36px; animation: spin 0.8s linear infinite; margin-bottom: 1rem; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -48,26 +57,32 @@
 <body class="standalone-mode">
     <div id="authGateLoader">
         <div class="spinner"></div>
-        <p style="font-family: var(--geo-font-body); color: var(--geo-ink-muted); font-weight: 500;">Validating secure link...</p>
+        <p style="font-family: var(--geo-font-body); color: var(--geo-ink-muted); font-weight: 600;">Verifying committee credentials…</p>
     </div>
 
-    <nav class="fa-topbar" aria-label="Finance Portal Navigation">
+    <nav class="fa-topbar" aria-label="Treasury Desk Navigation">
         <div class="fa-topbar-inner">
             <a href="/" class="fa-brand">
                 <span class="geo-prism-mark" aria-hidden="true">
                     <img src="/assets/fms-logo.svg" alt="" width="34" height="34" />
                 </span>
-                <span>Fest Management Soft</span>
+                <span class="fa-brand-text">
+                    <span class="fa-brand-name">Fest Management Soft</span>
+                    <span class="fa-brand-role">Treasury Steward Desk</span>
+                </span>
             </a>
             <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
         </div>
     </nav>
 
     <main class="main-content" style="display: none;" id="mainContentWrapper">
-        <header class="dashboard-header">
-            <div>
-                <h1 id="instituteNameHeader" style="font-family: var(--geo-font-display); font-size: 1.5rem; font-weight: 700; color: var(--geo-ink); margin: 0;">Finance Management</h1>
-                <p style="color: var(--geo-ink-muted); font-size: 0.875rem; margin-top: 0.25rem;">Public Committee Access</p>
+        <header class="fa-masthead">
+            <img src="../assets/editorial/portal-fins.jpg" alt="" class="fa-masthead-bg" loading="eager" decoding="async" />
+            <div class="fa-masthead-scrim" aria-hidden="true"></div>
+            <div class="fa-masthead-inner">
+                <span class="fa-eyebrow">Treasury Operations</span>
+                <h1 id="instituteNameHeader">Festival Treasury Desk</h1>
+                <p>Committee Steward Ledger · Live Budget &amp; Transactions</p>
             </div>
         </header>
 

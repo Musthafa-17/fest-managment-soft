@@ -1,9 +1,12 @@
-const CACHE_VERSION = 'festsoft-shell-v20';
+const CACHE_VERSION = 'festsoft-shell-v22';
 const SHELL_ASSETS = [
   '/',
   '/admin',
   '/favicon.svg',
   '/manifest.webmanifest',
+  '/assets/fms-logo.svg',
+  '/assets/editorial/hero-stage.jpg',
+  '/assets/editorial/portal-fins.jpg',
   '/css/ui-engine.css',
   '/css/engine/tokens.css',
   '/css/engine/chrome-and-surfaces.css',
@@ -53,7 +56,7 @@ self.addEventListener('fetch', (event) => {
 
   const isNav = req.mode === 'navigate';
   const isCode = /\.(?:js|css)$/i.test(url.pathname);
-  const isStaticAsset = /\.(?:svg|png|ico|webmanifest|woff2?)$/i.test(url.pathname);
+  const isStaticAsset = /\.(?:svg|png|jpe?g|jfif|webp|ico|webmanifest|woff2?)$/i.test(url.pathname);
   if (!isNav && !isCode && !isStaticAsset) return;
 
   // Network-first (bypassing stale HTTP cache) for HTML navigations and JS/CSS modules

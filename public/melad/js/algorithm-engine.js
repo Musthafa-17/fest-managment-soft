@@ -353,7 +353,9 @@ export function computeTeamStandings(teams = [], publishedResults = []) {
         if (b.firstCount !== a.firstCount) return b.firstCount - a.firstCount;
         if (b.secondCount !== a.secondCount) return b.secondCount - a.secondCount;
         if (b.thirdCount !== a.thirdCount) return b.thirdCount - a.thirdCount;
-        return String(a.name || '').localeCompare(String(b.name || ''));
+        const nameA = String(a.name || '').toLowerCase();
+        const nameB = String(b.name || '').toLowerCase();
+        return nameA < nameB ? -1 : nameA > nameB ? 1 : 0;
     });
 
     let currentRank = 0;

@@ -44,25 +44,25 @@ let radarChartInstance = null;
 let barChartInstance = null;
 
 const VIEW_TITLES = {
-    'dashboard': 'Dashboard Overview',
-    'announcements': 'Announcements & Notices',
-    'teams': 'Teams & Categories',
-    'categories': 'Manage Categories & Classes',
-    'students': 'Student Directory',
-    'add-student': 'Register Students (Bulk)',
-    'programs': 'Manage Programs',
-    'judges': 'Manage Judges',
-    'mark-entry': 'Mark Entry',
-    'results': 'Results',
-    'exports': 'Exports & Certificates',
-    'top-scorers': 'Top Scorers',
-    'schedule': 'Schedule Management',
-    'qr-checkin': 'QR Chest Check-In',
-    'audit-backup': 'Audit & Backup',
-    'settings': 'Settings',
-    'finance': 'Finance Management',
-    'cert-testing': 'Certificate Testing Mode',
-    'participants-workflow': 'Program Participants'
+    'dashboard': 'Command Desk',
+    'announcements': 'Stage Dispatch & Notices',
+    'teams': 'Houses & Divisions',
+    'categories': 'Age Tiers & Classes',
+    'students': 'Participant Roster',
+    'add-student': 'Batch Intake',
+    'programs': 'Events & Stages',
+    'judges': 'Adjudication Panel',
+    'mark-entry': 'Live Scoring Desk',
+    'results': 'Publication Desk',
+    'exports': 'Press & Certificates',
+    'top-scorers': 'Champion Honors',
+    'schedule': 'Stage Run Sheet',
+    'qr-checkin': 'Gate Check-In',
+    'audit-backup': 'Vault & Audit Trail',
+    'settings': 'Festival Preferences',
+    'finance': 'Treasury Ledger',
+    'cert-testing': 'Certificate Lab',
+    'participants-workflow': 'Event Entries'
 };
 
 // Routing State
@@ -142,8 +142,8 @@ async function initStandaloneMode(instId) {
                 window.currentInstituteDetails = instData;
                 const headerEl = document.getElementById('instituteNameHeader');
                 if (headerEl) {
-                    const evName = instData.name || instData.instituteName || 'Mark Entry Portal';
-                    headerEl.innerHTML = `<div style="font-size:1rem; font-weight:800; color:var(--text-dark); line-height:1.2;">${window.escapeHTML(evName)} — Mark Entry</div>`;
+                    const evName = instData.name || instData.instituteName || 'Judge Scoring Desk';
+                    headerEl.innerHTML = `<div style="font-size:1rem; font-weight:800; color:var(--geo-ink); line-height:1.2;">${window.escapeHTML(evName)} — Scoring Desk</div>`;
                 }
             }
         });
@@ -1322,28 +1322,28 @@ function recalculateDashboard() {
     safeSetText(elStages, totalStages);
     safeSetText(elJudges, totalJudges);
 
-    // 2. Real-time Live Team Leaderboard
+    // 2. Real-time Live House Leaderboard
     const sortedTeams = metadataCache.leaderboard || [];
     const leaderboardBody = document.getElementById('leaderboardBody');
     if (leaderboardBody) {
         let newHTML = '';
         if (sortedTeams.length === 0) {
-            newHTML = `<tr><td colspan="3" style="text-align:center; padding:2rem; color:var(--text-muted); font-style:italic;">No points recorded yet.</td></tr>`;
+            newHTML = `<tr><td colspan="3" style="text-align:center; padding:2rem; color:var(--text-muted);">No verified standings published yet.</td></tr>`;
         } else {
             newHTML = sortedTeams.map(({ name, points }, idx) => {
-                let rankHTML = `${idx + 1}`;
-                if (idx === 0) rankHTML = '<span class="leaderboard-badge gold-medal">#1 Gold</span>';
-                else if (idx === 1) rankHTML = '<span class="leaderboard-badge silver-medal">#2 Silver</span>';
-                else if (idx === 2) rankHTML = '<span class="leaderboard-badge bronze-medal">#3 Bronze</span>';
-                else rankHTML = `<span style="font-weight: 700; color: var(--text-muted); font-size: 0.85rem; font-family: var(--geo-font-mono);">#${idx + 1}</span>`;
+                const rankIndex = String(idx + 1).padStart(2, '0');
+                let rankHTML = `<span class="cmd-rank-num">${rankIndex}</span>`;
+                if (idx === 0) rankHTML = `<span class="cmd-rank-num is-first">${rankIndex}</span>`;
+                else if (idx === 1) rankHTML = `<span class="cmd-rank-num is-second">${rankIndex}</span>`;
+                else if (idx === 2) rankHTML = `<span class="cmd-rank-num is-third">${rankIndex}</span>`;
 
                 return `
-                    <tr style="border-bottom:1px solid var(--border-color); transition: all 0.2s;">
-                        <td style="padding:0.85rem 0.5rem; text-align:center;">${rankHTML}</td>
-                        <td style="padding:0.85rem 0.5rem; font-weight:700; color:var(--text-dark); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                    <tr>
+                        <td style="text-align:center;">${rankHTML}</td>
+                        <td style="font-weight:700; color:var(--geo-ink); max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                             ${window.escapeHTML(name)}
                         </td>
-                        <td style="padding:0.85rem 0.5rem; text-align:right; font-weight:800; color:var(--primary); font-family:var(--geo-font-mono); font-variant-numeric:tabular-nums;">
+                        <td style="text-align:right; font-weight:700; color:var(--geo-accent); font-family:var(--geo-font-mono); font-variant-numeric:tabular-nums;">
                             ${points} pts
                         </td>
                     </tr>
@@ -1357,7 +1357,7 @@ function recalculateDashboard() {
         }
     }
 
-    // 3. Public Result Portal Status & Bento Readiness Update
+    // 3. Public Result Portal Status & Studio Pace Bar Update
     const publishedCount = metadataCache.publishedResultsCount || 0;
     const hasPublished = publishedCount > 0;
     const readinessPct = totalCompetitions > 0 ? Math.min(100, Math.round((publishedCount / totalCompetitions) * 100)) : 0;
@@ -1365,15 +1365,15 @@ function recalculateDashboard() {
     const readinessTextEl = document.getElementById('dashHeroPublishedText');
     const readinessFillEl = document.getElementById('dashHeroProgressFill');
     if (readinessEl) readinessEl.textContent = `${readinessPct}%`;
-    if (readinessTextEl) readinessTextEl.textContent = `${publishedCount} of ${totalCompetitions} programs published`;
+    if (readinessTextEl) readinessTextEl.textContent = `${publishedCount} of ${totalCompetitions} events declared`;
     if (readinessFillEl) readinessFillEl.style.width = `${readinessPct}%`;
 
     const statusEl = document.getElementById('portalStatus');
 
     if (statusEl) {
         const newStatusHTML = hasPublished 
-            ? `<span style="color:var(--geo-accent-ink); font-weight:700; display:inline-flex; align-items:center; gap:6px;">${uiIcon('check', { size: 16, frame: false })} Public Portal Active (${publishedCount} results)</span>`
-            : `<span style="color:var(--geo-warning); font-weight:700; display:inline-flex; align-items:center; gap:6px;">${uiIcon('warning', { size: 16, frame: false })} No Published Results</span>`;
+            ? `<span style="color:var(--geo-success-ink); font-weight:600; display:inline-flex; align-items:center; gap:5px;">${uiIcon('check', { size: 15, frame: false })} Live release (${publishedCount} declared)</span>`
+            : `<span style="color:var(--geo-gold); font-weight:600; display:inline-flex; align-items:center; gap:5px;">${uiIcon('warning', { size: 15, frame: false })} Awaiting first declaration</span>`;
             
         if (statusEl.dataset.lastHTML !== newStatusHTML) {
             statusEl.innerHTML = newStatusHTML;
@@ -1405,25 +1405,38 @@ async function initDashboardOverview(container, topActions) {
     topActions.innerHTML = '';
 
     container.innerHTML = `
-        <div class="dashboard-overview-container">
+        <div class="cmd-workspace-shell">
 
-            <!-- Row 1: Editorial Readiness Hero + Elevated Live Team Leaderboard -->
-            <div class="dash-focal-grid">
-                <div class="dash-editorial-hero dash-editorial-card">
-                    <img src="/assets/editorial/portal-fins.jpg" alt="" aria-hidden="true" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="dash-editorial-bg" />
-                    <div class="dash-editorial-scrim" aria-hidden="true"></div>
-                    <div class="dash-editorial-content">
-                        <div class="bento-hero-top">
+            <!-- Band 1: Architectural Publication Showcase + Unified Hairline Telemetry Ledger -->
+            <section class="cmd-top-band" aria-label="Festival telemetry and quick stage launch">
+                <div class="cmd-showcase-banner dash-editorial-card">
+                    <img src="/assets/editorial/hero-stage.jpg" alt="" aria-hidden="true" loading="eager" decoding="async" onerror="this.style.display='none'" class="dash-editorial-bg" />
+                    <div class="cmd-showcase-scrim" aria-hidden="true"></div>
+                    <div class="cmd-showcase-inner">
+                        <div class="cmd-showcase-header">
                             <div>
-                                <p class="dash-editorial-kicker">Results Readiness</p>
-                                <h2 class="dash-editorial-metric" id="statReadinessHero">0%</h2>
+                                <p class="cmd-showcase-kicker">Live Publication Pace</p>
+                                <div class="cmd-showcase-stat-row">
+                                    <h2 class="cmd-showcase-pct" id="statReadinessHero">0%</h2>
+                                    <span id="dashHeroPublishedText" class="cmd-showcase-fraction">0 of 0 events declared</span>
+                                </div>
                             </div>
-                            <span class="dash-editorial-icon">${uiIcon('results', { size: 28 })}</span>
+                            <div class="cmd-showcase-actions">
+                                <button type="button" class="cmd-quick-btn cmd-quick-primary" data-jump-view="mark-entry">
+                                    ${uiIcon('marks', { size: 15, frame: false })}
+                                    <span>Enter Live Marks</span>
+                                </button>
+                                <button type="button" class="cmd-quick-btn" data-jump-view="results">
+                                    ${uiIcon('results', { size: 15, frame: false })}
+                                    <span>Publish Desk</span>
+                                </button>
+                                <button type="button" class="cmd-quick-btn" data-jump-view="schedule">
+                                    ${uiIcon('schedule', { size: 15, frame: false })}
+                                    <span>Run Sheet</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="dash-editorial-foot">
-                            <div class="bento-hero-sub" style="margin-bottom:0.55rem;">
-                                <span id="dashHeroPublishedText" style="font-family:var(--geo-font-mono);font-weight:700;color:#6EE7B7;">0 of 0 programs published</span>
-                            </div>
+                        <div class="cmd-showcase-meter-wrap">
                             <div class="dash-editorial-progress" aria-hidden="true">
                                 <div class="dash-editorial-progress-fill" id="dashHeroProgressFill" style="width:0%;"></div>
                             </div>
@@ -1431,186 +1444,156 @@ async function initDashboardOverview(container, topActions) {
                     </div>
                 </div>
 
-                <!-- Elevated Live Team Leaderboard right beside Readiness Hero -->
-                <div class="leaderboard-section">
-                    <div class="card dash-leaderboard-card">
-                        <div class="dash-card-head">
-                            <div>
-                                <h3 class="dash-card-title">
-                                    ${uiIcon('trophy', { size: 20 })}
-                                    <span>Team Leaderboard</span>
-                                </h3>
-                                <p class="dash-card-sub">Standings aggregated from published results.</p>
+                <!-- Unified Single-Elevation 5-Column Hairline Telemetry Ledger -->
+                <div class="cmd-telemetry-ledger" role="region" aria-label="Festival roster and schedule counts">
+                    <div class="cmd-ledger-cell" data-tone="teal">
+                        <div class="cmd-ledger-label">01 · Enrolled Roster</div>
+                        <p class="cmd-ledger-num" id="statStudents">-</p>
+                        <div class="cmd-ledger-sub" id="statStudentsDesc">Boys &amp; Girls count</div>
+                    </div>
+                    <div class="cmd-ledger-cell" data-tone="blue">
+                        <div class="cmd-ledger-label">02 · Competition Deck</div>
+                        <p class="cmd-ledger-num" id="statCompetitions">-</p>
+                        <div class="cmd-ledger-sub">
+                            <span id="statCompetitionsDesc">Stage &amp; off-stage items</span>
+                            <span id="statCompetitionsTypes" style="display:block; margin-top:2px; opacity:0.86;">-</span>
+                        </div>
+                    </div>
+                    <div class="cmd-ledger-cell" data-tone="emerald">
+                        <div class="cmd-ledger-label">03 · Competing Houses</div>
+                        <p class="cmd-ledger-num" id="statTeams">-</p>
+                        <div class="cmd-ledger-sub">House Emerald, Sapphire &amp; more</div>
+                    </div>
+                    <div class="cmd-ledger-cell" data-tone="indigo">
+                        <div class="cmd-ledger-label">04 · Division Tiers</div>
+                        <p class="cmd-ledger-num" id="statCategories">-</p>
+                        <div class="cmd-ledger-sub">Sub-Junior to Senior tiers</div>
+                    </div>
+                    <div class="cmd-ledger-cell" data-tone="gold">
+                        <div class="cmd-ledger-label">05 · Stage Judges</div>
+                        <p class="cmd-ledger-num" id="statJudges">-</p>
+                        <div class="cmd-ledger-sub">Assigned stage evaluators</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Band 2: Two-Column Operational Workbench (Standings Table + Broadcast Console) -->
+            <section class="cmd-workbench-grid" aria-label="Standings and broadcast channels">
+                <div class="cmd-surface-sheet cmd-standings-panel">
+                    <div class="cmd-sheet-head">
+                        <div>
+                            <h3 class="cmd-sheet-title">House Championship Standings</h3>
+                            <p class="cmd-sheet-sub">Aggregated live from published stage and off-stage declarations.</p>
+                        </div>
+                        <button type="button" class="cmd-inline-link" data-jump-view="top-scorers">Full Honors</button>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="premium-table cmd-standings-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:64px; text-align:center;">Pos</th>
+                                    <th>House</th>
+                                    <th style="text-align:right; width:100px;">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody">
+                                <tr><td colspan="3" style="text-align:center; padding:1.75rem; color:var(--text-muted);"><span class="spinner-sm"></span> Calculating standings…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Unified Broadcast & Distribution Console (3 hairline channel rows) -->
+                <div class="cmd-surface-sheet cmd-broadcast-console">
+                    <div class="cmd-sheet-head">
+                        <div>
+                            <h3 class="cmd-sheet-title">Stage Feeds &amp; Poster Channels</h3>
+                            <p class="cmd-sheet-sub">Launch poster kit, audience scoreboard, and auditorium LED display.</p>
+                        </div>
+                    </div>
+
+                    <div class="cmd-channel-list">
+                        <div class="cmd-channel-row">
+                            <div class="cmd-channel-info">
+                                <div class="cmd-channel-name"><span style="font-family:var(--geo-font-mono);color:var(--geo-accent);font-size:0.78rem;">01</span> Winners Poster Studio</div>
+                                <p class="cmd-channel-desc">Open the live graphic kit for published winners and team standings.</p>
+                                <div id="portalStatus" class="cmd-channel-status">
+                                    <span class="spinner-sm"></span> Checking feed status…
+                                </div>
+                            </div>
+                            <div class="cmd-channel-actions">
+                                <button type="button" class="btn btn-secondary" id="dashOpenPortal">Open Studio</button>
                             </div>
                         </div>
-                        <div style="overflow-x:auto;">
-                            <table class="premium-table" style="min-width:100%; font-size:0.875rem;">
-                                <thead>
-                                    <tr>
-                                        <th style="width:72px; text-align:center;">Rank</th>
-                                        <th>Team Name</th>
-                                        <th style="text-align:right; width:88px;">Points</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="leaderboardBody">
-                                    <tr><td colspan="3" style="text-align:center; padding:1.5rem; color:var(--text-muted);"><span class="spinner-sm"></span> Loading standings...</td></tr>
-                                </tbody>
-                            </table>
+
+                        <div class="cmd-channel-row">
+                            <div class="cmd-channel-info">
+                                <div class="cmd-channel-name">
+                                    <span style="font-family:var(--geo-font-mono);color:var(--geo-secondary);font-size:0.78rem;">02</span>
+                                    <span>Audience Results Hub</span>
+                                    ${publicSlug ? `<span class="cmd-slug-meta">· /${window.escapeHTML(publicSlug)}</span>` : ''}
+                                </div>
+                                <p class="cmd-channel-desc">Public scoreboard with event search, house totals, and notices.</p>
+                            </div>
+                            <div class="cmd-channel-actions">
+                                <button type="button" class="btn btn-secondary" id="dashCopyHubLink" title="Copy Hub Link">Copy</button>
+                                <a href="https://wa.me/?text=${waHubMessage}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dashWhatsAppHub" style="text-decoration:none;">WhatsApp</a>
+                                <button type="button" class="btn btn-primary" id="dashOpenPublicHub">Visit Hub</button>
+                            </div>
+                        </div>
+
+                        <div class="cmd-channel-row">
+                            <div class="cmd-channel-info">
+                                <div class="cmd-channel-name"><span style="font-family:var(--geo-font-mono);color:var(--geo-success);font-size:0.78rem;">03</span> Auditorium Live Display</div>
+                                <p class="cmd-channel-desc">Auto-rotating full-screen standings board for halls and projectors.</p>
+                            </div>
+                            <div class="cmd-channel-actions">
+                                <button type="button" class="btn btn-secondary" id="dashCopyLiveLink" title="Copy Display Link">Copy</button>
+                                <button type="button" class="btn btn-primary" id="dashOpenLiveDisplay">Launch Feed</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <!-- Row 2: Balanced 5-Column KPI Strip -->
-            <div class="dash-kpi-strip">
-                <div class="bento-stat-tile" data-tone="teal">
-                    <div class="bento-tile-head">
-                        <span class="bento-tile-label">Students</span>
-                        ${uiIcon('students', { size: 22 })}
-                    </div>
-                    <p class="bento-tile-value" id="statStudents">-</p>
-                    <span class="bento-tile-foot" id="statStudentsDesc">Enrolled students</span>
-                </div>
-
-                <div class="bento-stat-tile" data-tone="blue">
-                    <div class="bento-tile-head">
-                        <span class="bento-tile-label">Programs</span>
-                        ${uiIcon('programs', { size: 22 })}
-                    </div>
-                    <p class="bento-tile-value" id="statCompetitions">-</p>
-                    <div class="bento-tile-foot">
-                        <span id="statCompetitionsDesc" style="display:block;">Active events</span>
-                        <span id="statCompetitionsTypes" style="display:block; opacity:0.85; margin-top:2px;">-</span>
-                    </div>
-                </div>
-
-                <div class="bento-stat-tile" data-tone="emerald">
-                    <div class="bento-tile-head">
-                        <span class="bento-tile-label">Teams</span>
-                        ${uiIcon('teams', { size: 22 })}
-                    </div>
-                    <p class="bento-tile-value" id="statTeams">-</p>
-                    <span class="bento-tile-foot">Participating divisions</span>
-                </div>
-
-                <div class="bento-stat-tile" data-tone="indigo">
-                    <div class="bento-tile-head">
-                        <span class="bento-tile-label">Categories</span>
-                        ${uiIcon('tag', { size: 22 })}
-                    </div>
-                    <p class="bento-tile-value" id="statCategories">-</p>
-                    <span class="bento-tile-foot">Student groups</span>
-                </div>
-
-                <div class="bento-stat-tile" data-tone="gold">
-                    <div class="bento-tile-head">
-                        <span class="bento-tile-label">Judges</span>
-                        ${uiIcon('judges', { size: 22 })}
-                    </div>
-                    <p class="bento-tile-value" id="statJudges">-</p>
-                    <span class="bento-tile-foot">Assigned evaluators</span>
-                </div>
-            </div>
-
-            <!-- Row 3: Public Portals & Broadcast Launch Bar (3-column equal strip) -->
-            <div class="bento-portal-grid dash-portals-band">
-                <div class="bento-portal-card public-portal-card">
-                    <div>
-                        <h3 class="card-title dash-portal-title" style="color:var(--geo-accent-ink);">
-                            ${uiIcon('globe', { size: 20 })}
-                            <span>Result Poster Portal</span>
-                        </h3>
-                        <p class="dash-portal-desc">
-                            Create competition result posters and publish live festival standings.
-                        </p>
-                        <div id="portalStatus" style="font-size:0.8rem; font-weight:700; display:inline-flex; align-items:center;">
-                            <span class="spinner-sm"></span> Checking status...
+            <!-- Band 3: Analytics Split -->
+            <section class="dash-charts-pair" aria-label="Roster analytics">
+                <div class="cmd-surface-sheet chart-card" id="radarContainer">
+                    <div class="cmd-sheet-head" style="margin-bottom:0.85rem;">
+                        <div>
+                            <h3 class="cmd-sheet-title">Enrollment Across Houses</h3>
+                            <p class="cmd-sheet-sub">Participant balance across houses (e.g. Emerald vs. Sapphire).</p>
                         </div>
                     </div>
-                    <div class="dash-portal-actions">
-                        <button type="button" class="btn btn-secondary" id="dashOpenPortal" style="font-weight:700; display:inline-flex; align-items:center; gap:6px;">
-                            ${uiIcon('globe', { size: 15, frame: false })}
-                            <span>Open Portal</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bento-portal-card public-hub-card">
-                    <div>
-                        <h3 class="card-title dash-portal-title" style="color:var(--geo-accent-ink); flex-wrap:wrap;">
-                            ${uiIcon('phone', { size: 20 })}
-                            <span>Public Results Hub</span>
-                            ${publicSlug ? `<span style="font-size:0.74rem; font-weight:600; font-family:var(--geo-font-mono); color:var(--geo-ink-muted);">· /${window.escapeHTML(publicSlug)}</span>` : ''}
-                        </h3>
-                        <p class="dash-portal-desc">
-                            Official results, announcements, schedule, team standings, and category rankings.
-                        </p>
-                    </div>
-                    <div class="dash-portal-actions">
-                        <button type="button" class="btn btn-secondary" id="dashCopyHubLink" style="display:inline-flex; align-items:center; gap:6px;">
-                            ${uiIcon('copy', { size: 15, frame: false })}
-                            <span>Copy Link</span>
-                        </button>
-                        <a href="https://wa.me/?text=${waHubMessage}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="dashWhatsAppHub" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
-                            ${uiIcon('share', { size: 15, frame: false })}
-                            <span>WhatsApp</span>
-                        </a>
-                        <button type="button" class="btn btn-primary" id="dashOpenPublicHub" style="display:inline-flex; align-items:center; gap:6px;">
-                            ${uiIcon('phone', { size: 15, frame: false })}
-                            <span>Open Hub</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bento-portal-card live-display-card">
-                    <div>
-                        <h3 class="card-title dash-portal-title" style="color:var(--text-dark);">
-                            ${uiIcon('tv', { size: 20 })}
-                            <span>Live Championship Display</span>
-                        </h3>
-                        <p class="dash-portal-desc">
-                            Broadcast live championship standings on TV, LED screen, and stage projector.
-                        </p>
-                    </div>
-                    <div class="dash-portal-actions">
-                        <button type="button" class="btn btn-secondary" id="dashCopyLiveLink" style="display:inline-flex; align-items:center; gap:6px;">
-                            ${uiIcon('copy', { size: 15, frame: false })}
-                            <span>Copy Link</span>
-                        </button>
-                        <button type="button" class="btn btn-primary" id="dashOpenLiveDisplay" style="display:inline-flex; align-items:center; gap:6px;">
-                            ${uiIcon('tv', { size: 15, frame: false })}
-                            <span>Open Display</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Row 4: Side-by-Side Analytics Charts -->
-            <div class="dash-charts-pair">
-                <div class="card chart-card" id="radarContainer">
-                    <h3 class="dash-card-title" style="margin-bottom:1.1rem;">
-                        ${uiIcon('chart', { size: 20 })}
-                        <span>Participants By Team</span>
-                    </h3>
                     <div class="chart-container">
                         <canvas id="chartTeamsRadar"></canvas>
                     </div>
                 </div>
 
-                <div class="card chart-card" id="barContainer">
-                    <h3 class="dash-card-title" style="margin-bottom:1.1rem;">
-                        ${uiIcon('tag', { size: 20 })}
-                        <span>Participants By Category</span>
-                    </h3>
+                <div class="cmd-surface-sheet chart-card" id="barContainer">
+                    <div class="cmd-sheet-head" style="margin-bottom:0.85rem;">
+                        <div>
+                            <h3 class="cmd-sheet-title">Roster By Grade Division</h3>
+                            <p class="cmd-sheet-sub">Entries split by Sub-Junior, Junior, and Senior tiers.</p>
+                        </div>
+                    </div>
                     <div class="chart-container">
                         <canvas id="chartCatsBar"></canvas>
                     </div>
                 </div>
-            </div>
+            </section>
 
         </div>
 
     `;
+
+    // Bind Quick Jump Showcase Shortcuts
+    container.querySelectorAll('[data-jump-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const view = btn.getAttribute('data-jump-view');
+            if (view) navigateTo(view);
+        });
+    });
 
     // Bind Portal Actions
     document.getElementById('dashOpenPortal').onclick = () => window.open(publicUrl, '_blank');
@@ -1618,7 +1601,7 @@ async function initDashboardOverview(container, topActions) {
     // Bind Public Results Hub Actions
     document.getElementById('dashCopyHubLink').onclick = () => {
         navigator.clipboard.writeText(publicHubUrl).then(() => {
-            window.showToast("Public Results Hub link copied!");
+            window.showToast("Audience Hub link copied.");
         });
     };
     document.getElementById('dashOpenPublicHub').onclick = () => window.open(publicHubUrl, '_blank');
@@ -1628,7 +1611,7 @@ async function initDashboardOverview(container, topActions) {
     const liveDisplayUrl = `${origin}/pages/live-display.html?id=${instId}`;
     document.getElementById('dashCopyLiveLink').onclick = () => {
         navigator.clipboard.writeText(liveDisplayUrl).then(() => {
-            window.showToast("Display link copied successfully.");
+            window.showToast("Auditorium feed link copied.");
         });
     };
     document.getElementById('dashOpenLiveDisplay').onclick = () => window.open(liveDisplayUrl, '_blank');

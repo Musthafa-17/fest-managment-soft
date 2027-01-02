@@ -2,11 +2,16 @@
    Melad Event Software — Premium SaaS Dashboard Styling
    ═══════════════════════════════════════════ */
 
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 .dashboard-body {
     display: flex;
     min-height: 100vh;
     background-color: var(--bg-main);
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 /* ─────────────── Premium Sidebar ─────────────── */
@@ -2933,7 +2938,7 @@
     border: 1px solid var(--geo-border-strong) !important;
     border-radius: 12px !important;
     box-shadow: var(--geo-shadow-md) !important;
-    z-index: 99999 !important; /* stay above everything, including swipable wrappers */
+    z-index: 1120 !important; /* cleanly above modals (1100), beneath quick panel (1160) & toasts (1300) */
     min-width: 150px !important;
     padding: 0.35rem 0 !important;
     margin: 0 !important;

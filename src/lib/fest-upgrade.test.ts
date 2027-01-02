@@ -629,3 +629,21 @@ test('admin modules use optimistic instant CRUD with rollback and fast 30ms sear
   }
 });
 
+test('Poster Design Kit imports ui-engine, exposes layout/ratio/scrim controls, and avoids modal z-index blowup', () => {
+  const teamPosterHtml = fs.readFileSync(path.resolve('public/melad/pages/team-point-poster.html'), 'utf8');
+  assert.ok(teamPosterHtml.includes('../css/ui-engine.css'), 'team-point-poster.html must import ui-engine.css for theme switch styling');
+  assert.ok(teamPosterHtml.includes('data-layout="championship"'), 'team-point-poster.html must expose layout presets');
+  assert.ok(teamPosterHtml.includes('data-ratio="1-1"'), 'team-point-poster.html must expose aspect ratio controls');
+  assert.ok(teamPosterHtml.includes('id="scrimRange"'), 'team-point-poster.html must expose overlay scrim slider');
+  assert.equal(teamPosterHtml.includes('&times;'), false, 'team-point-poster.html must not contain &times;');
+
+  const publicResultsHtml = fs.readFileSync(path.resolve('public/melad/pages/public-results.html'), 'utf8');
+  assert.ok(publicResultsHtml.includes('.result-poster.ratio-square'), 'public-results.html must support square poster ratio');
+  assert.ok(publicResultsHtml.includes('z-index: 1100;'), 'public-results.html template modal must use normalized z-index');
+
+  const landingHtml = fs.readFileSync(path.resolve('public/melad/index.html'), 'utf8');
+  assert.ok(landingHtml.includes('pillar-flagship'), 'index.html should render asymmetric Stitch editorial cards');
+  assert.ok(landingHtml.includes('alt=""'), 'decorative stage backdrop must use empty alt text');
+});
+
+

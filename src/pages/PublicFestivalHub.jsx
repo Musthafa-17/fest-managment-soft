@@ -247,7 +247,9 @@ export default function PublicFestivalHub() {
               src="/assets/editorial/hero-stage.jpg"
               alt=""
               aria-hidden="true"
-              referrerPolicy="no-referrer"
+              loading="eager"
+              decoding="async"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
               className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
             />
             <div
@@ -282,26 +284,26 @@ export default function PublicFestivalHub() {
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-4 border-t border-white/12 pt-5">
-                <div>
-                  <p className="text-xs font-medium text-slate-300/85">
-                    Results Published
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-4 border-t border-white/12 pt-5">
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-300/85 truncate">
+                    Declared Events
                   </p>
                   <p className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-[#5EEAD4]">
                     {publishedCount}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-300/85">
-                    Pending Programs
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-300/85 truncate">
+                    Awaiting Stage
                   </p>
                   <p className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-white">
                     {pendingCount}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs font-medium text-slate-300/85">
-                    Total Events
+                <div className="min-w-0">
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-300/85 truncate">
+                    Total Items
                   </p>
                   <p className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tabular-nums text-white">
                     {totalProgramsCount}
@@ -567,7 +569,7 @@ export default function PublicFestivalHub() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Name, chest no, or program..."
+                    placeholder="e.g. #104, Arabic Elocution, House Emerald..."
                     className="min-h-[42px] w-full rounded-xl liquid-glass-input py-2 pl-9 pr-3 text-xs font-medium text-[var(--color-ink)] placeholder:text-slate-500 dark:placeholder:text-slate-400"
                   />
                 </div>

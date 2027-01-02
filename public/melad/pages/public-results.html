@@ -495,13 +495,17 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            transition: background-image 0.4s ease-in-out;
+            transition: background-image 0.4s ease-in-out, aspect-ratio 0.25s ease;
             /* Smooth background fade animation */
             box-shadow: 0 15px 40px rgba(0, 0, 0, .12);
             box-sizing: border-box;
         }
 
-        /* Ambient subtle contrast overlay */
+        .result-poster.ratio-square {
+            aspect-ratio: 1 / 1;
+        }
+
+        /* Ambient subtle contrast overlay driven by Studio Scrim slider */
         .result-poster::after {
             content: '';
             position: absolute;
@@ -509,7 +513,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.3) 100%);
+            background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, calc(var(--poster-scrim, 0.30) * 0.45)) 0%,
+                rgba(0, 0, 0, var(--poster-scrim, 0.30)) 100%
+            );
             pointer-events: none;
             border-radius: 0;
             z-index: 1;
@@ -711,18 +719,88 @@
            BACKGROUND THUMBNAIL STRIP SWITCHER
            ───────────────────────────────────────────────────────────── */
         .bg-picker-card {
-            background: var(--lg-surface);
-            backdrop-filter: blur(22px) saturate(155%);
-            -webkit-backdrop-filter: blur(22px) saturate(155%);
-            border: 1px solid var(--lg-border);
-            border-radius: 24px;
-            padding: 24px 20px;
-            margin: 30px auto 10px auto;
-            max-width: 450px;
+            background: var(--geo-surface);
+            border: 1px solid var(--geo-border);
+            border-radius: 20px;
+            padding: 20px 18px;
+            margin: 18px auto 10px auto;
+            max-width: 500px;
             width: 100%;
-            box-shadow: var(--lg-shadow);
+            box-shadow: var(--geo-shadow-sm);
             box-sizing: border-box;
             text-align: center;
+        }
+
+        .poster-studio-kit {
+            background: var(--geo-surface);
+            border: 1px solid var(--geo-border);
+            border-radius: 20px;
+            padding: 18px;
+            margin: 22px auto 10px auto;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: var(--geo-shadow-sm);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            text-align: left;
+        }
+
+        .studio-kit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .studio-kit-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .studio-kit-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--geo-ink-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .studio-ratio-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .studio-ratio-btn {
+            padding: 9px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--geo-border-strong);
+            background: var(--geo-surface-alt);
+            color: var(--geo-ink);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+        }
+
+        .studio-ratio-btn.active {
+            background: var(--geo-accent);
+            border-color: var(--geo-accent);
+            color: var(--geo-on-accent, #ffffff);
+        }
+
+        .studio-scrim-range {
+            width: 100%;
+            accent-color: var(--geo-accent);
+            cursor: pointer;
+            height: 28px;
         }
 
         .bg-picker-title {
@@ -946,17 +1024,18 @@
            ───────────────────────────────────────────────────────────── */
         .template-modal {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
+            padding: 12px;
+            box-sizing: border-box;
             background: rgba(6, 10, 8, 0.52);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 9999;
+            z-index: 1100;
             opacity: 0;
             visibility: hidden;
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -968,17 +1047,14 @@
         }
 
         .template-modal-content {
-            background: var(--lg-surface);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
+            background: var(--geo-surface);
             border: 1px solid var(--geo-border-strong);
-            border-radius: 26px;
-            width: 90%;
-            max-width: 800px;
-            max-height: 90vh;
+            border-radius: 24px;
+            width: min(94vw, 800px);
+            max-height: calc(100dvh - 24px);
             overflow-y: auto;
             box-shadow: var(--geo-shadow-lg);
-            padding: 30px;
+            padding: 24px;
             box-sizing: border-box;
             transform: scale(0.95);
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1346,9 +1422,13 @@
             }
 
             .result-poster {
-                width: 95vw;
-                max-width: 420px;
+                width: min(100%, 420px);
+                max-width: 100%;
                 aspect-ratio: 4/5;
+            }
+
+            .result-poster.ratio-square {
+                aspect-ratio: 1 / 1;
             }
 
             .program {
@@ -1362,6 +1442,12 @@
             .public-container {
                 padding: 1rem;
                 gap: 1.25rem;
+            }
+
+            .mini-poster-preview {
+                width: min(100%, 160px);
+                height: auto;
+                aspect-ratio: 4 / 5;
             }
         }
 
@@ -1392,7 +1478,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(15, 23, 42, 0.32);
+            background: rgba(15, 23, 42, var(--poster-scrim, 0.32));
             z-index: 1;
         }
 

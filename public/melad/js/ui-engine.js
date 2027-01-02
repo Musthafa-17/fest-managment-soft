@@ -368,7 +368,7 @@ function initOneUiThumbBar() {
     if (document.body.classList.contains('standalone-mode')) return;
     if (!document.querySelector('link[href*="ui-engine.css"]')) return;
     const p = window.location.pathname;
-    if (p === '/' || p === '/index.html' || p.startsWith('/admin') || p.includes('team-point-poster') || p.includes('certificate-generator') || p.includes('live-display')) return;
+    if (p === '/' || p === '/index.html' || p.startsWith('/admin') || p.includes('team-point-poster') || p.includes('certificate-generator') || p.includes('live-display') || p.includes('leader-portal') || p.includes('finance-access')) return;
 
     const searchTarget = document.querySelector('#slugJumpInput, #slugInput, #directorySearch, #searchInput, #cmdPaletteInput');
     const bar = document.createElement('nav');
@@ -412,7 +412,7 @@ function autoTagSurfaces() {
             h.classList.add('floating-shell');
         }
     });
-    document.querySelectorAll('.hero-visual-card, .hero-launcher, .featured-card, .bento-capability, .auth-card, .login-card, .card, .stat-card, .result-sheet-card, .championship-card, .hub-hero-card, .bento-hero-card, .bento-stat-tile, .bento-portal-card, .dash-editorial-card').forEach(el => {
+    document.querySelectorAll('.hero-visual-card, .hero-launcher, .featured-card, .bento-capability, .auth-card, .login-card, .card, .stat-card, .result-sheet-card, .championship-card, .hub-hero-card, .bento-hero-card, .bento-stat-tile, .bento-portal-card, .dash-editorial-card, .cmd-surface-sheet, .cmd-telemetry-ledger, .lp-masthead-shell, .program-card, .fa-masthead').forEach(el => {
         el.setAttribute('data-ui-sheen', '');
     });
 }

@@ -43,8 +43,8 @@ async function initFinanceAccess() {
             if (instSnap.exists()) {
                 const header = document.getElementById('instituteNameHeader');
                 if (header) {
-                    const name = instSnap.data().name || instSnap.data().instituteName || 'Finance Management';
-                    header.innerText = name + ' - Finance Management';
+                    const name = instSnap.data().name || instSnap.data().instituteName || 'Festival Treasury';
+                    header.innerText = name + ' — Treasury Desk';
                 }
             }
         });

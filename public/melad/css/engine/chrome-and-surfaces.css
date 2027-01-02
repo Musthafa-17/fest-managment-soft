@@ -20,6 +20,7 @@
         content: '';
         position: absolute;
         inset: 0;
+        z-index: 0;
         border-radius: inherit;
         pointer-events: none;
         opacity: 0;
@@ -56,13 +57,19 @@ html[data-ui-scrolled="1"] [data-ui-capsule] {
     }
 }
 
-/* ── Legacy Compatible Glass Cards, Forms & Buttons ── */
+/* ── Legacy Compatible Cards, Forms & Buttons (no backdrop-filter traps on in-page panels) ── */
 .card, .stat-card, .search-card, .result-sheet-card, .championship-card,
-.cat-accordion-card, .pagination-bar, .custom-modal-dialog,
+.cat-accordion-card, .pagination-bar {
+    background: var(--geo-surface);
+    border-color: var(--geo-border);
+    box-shadow: var(--geo-shadow-sm);
+    color: var(--geo-ink);
+}
+.custom-modal-dialog,
 .modal {
     background: var(--lg-surface);
-    -webkit-backdrop-filter: blur(calc(var(--ui-glass-blur) * 0.75)) saturate(160%);
-    backdrop-filter: blur(calc(var(--ui-glass-blur) * 0.75)) saturate(160%);
+    -webkit-backdrop-filter: blur(calc(var(--ui-glass-blur) * 0.85)) saturate(165%);
+    backdrop-filter: blur(calc(var(--ui-glass-blur) * 0.85)) saturate(165%);
     border-color: var(--geo-border);
     color: var(--geo-ink);
 }
@@ -220,6 +227,8 @@ html.dark .ui-qp-backdrop { background: rgba(0, 0, 0, 0.42); }
 .ui-qp-panel {
     position: fixed; top: 72px; right: 16px; z-index: 1160;
     width: min(352px, calc(100vw - 24px));
+    max-height: calc(100dvh - 88px);
+    overflow-y: auto;
     padding: 16px;
     border-radius: var(--ui-r-outer);
     background: var(--lg-surface);
@@ -234,6 +243,7 @@ html.dark .ui-qp-backdrop { background: rgba(0, 0, 0, 0.42); }
 @media (max-width: 767px) {
     .ui-qp-panel {
         top: auto; right: 10px; left: 10px; bottom: 12px; width: auto;
+        max-height: calc(100dvh - 24px);
         border-radius: 26px;
         transform: translateY(105%);
     }
@@ -431,7 +441,7 @@ html.dark .ui-qp-backdrop { background: rgba(0, 0, 0, 0.42); }
 /* ── Command Palette (Speed Engine) ── */
 .geo-cmd-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 1rem 2rem; background: rgba(6, 10, 8, 0.52); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity 150ms ease; }
 .geo-cmd-backdrop.open { opacity: 1; pointer-events: auto; }
-.geo-cmd-dialog { width: min(580px, 100%); background: var(--geo-surface); border: 1px solid var(--geo-border-strong); border-radius: var(--ui-r-lg); box-shadow: var(--geo-shadow-lg); overflow: hidden; transform: translateY(-8px) scale(0.98); transition: transform var(--ui-spring-snappy); }
+.geo-cmd-dialog { width: min(580px, 100%); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; background: var(--geo-surface); border: 1px solid var(--geo-border-strong); border-radius: var(--ui-r-lg); box-shadow: var(--geo-shadow-lg); overflow: hidden; transform: translateY(-8px) scale(0.98); transition: transform var(--ui-spring-snappy); }
 .geo-cmd-backdrop.open .geo-cmd-dialog { transform: translateY(0) scale(1); }
 .geo-cmd-input-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--geo-border); }
 .geo-cmd-input { flex: 1; border: none; outline: none; background: transparent; color: var(--geo-ink); font-family: var(--geo-font-body); font-size: 0.96rem; min-height: 28px; }

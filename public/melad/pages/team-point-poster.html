@@ -3,89 +3,175 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team Point Poster</title>
-    <!-- App Favicon Package -->
+    <title>Poster Design Studio — Fest Management Soft</title>
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
-    
+
     <meta name="theme-color" content="#F3FAFF">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="../css/engine/tokens.css">
+
+    <script>
+        (function () {
+            try {
+                var m = localStorage.getItem('fest_theme_mode') || 'system';
+                var d = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var r = document.documentElement;
+                r.classList.toggle('dark', d);
+                r.classList.toggle('dark-polarity', d);
+                r.classList.toggle('light-polarity', !d);
+                r.setAttribute('data-theme', d ? 'dark' : 'light');
+            } catch (_) { }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="../css/ui-engine.css">
     <link rel="stylesheet" href="../css/team-point-poster.css">
     <script type="module" src="../js/theme-controller.js"></script>
-    
-    <!-- html2canvas for image download -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
-
-    <!-- Admin/Control Panel (Hidden in print/export) -->
-    <div class="control-panel no-print" id="controlPanel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--geo-border, rgba(190,200,202,0.55));">
-            <h3 style="margin:0;padding:0;border:none;">Poster Controls</h3>
+    <header class="poster-studio-topbar no-print">
+        <div class="poster-topbar-left">
+            <a href="public-results.html" id="posterBackLink" class="poster-nav-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                <span>Results</span>
+            </a>
+            <div class="poster-topbar-title-wrap">
+                <span class="poster-topbar-kicker">Poster Design Kit</span>
+                <strong class="poster-topbar-title">Team Championship Poster Studio</strong>
+            </div>
+        </div>
+        <div class="poster-topbar-actions">
             <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
+            <button type="button" id="printPosterBtn" class="poster-nav-btn">Print / PDF</button>
+            <button type="button" id="topDownloadBtn" class="poster-nav-btn poster-nav-primary">Export PNG</button>
         </div>
-        
-        <div class="control-section">
-            <label>Select Background</label>
-            <div class="bg-picker">
-                <!-- Default Background Images -->
-                <div class="bg-thumb default-bg" data-bg="default1" style="background-image: url('/assets/tema-poster/team1.jfif'); background-size: cover; background-position: center;"></div>
-                <div class="bg-thumb default-bg" data-bg="default2" style="background-image: url('/assets/tema-poster/team2.jfif'); background-size: cover; background-position: center;"></div>
-                <div class="bg-thumb default-bg" data-bg="default3" style="background-image: url('/assets/tema-poster/team3.jfif'); background-size: cover; background-position: center;"></div>
-                <div class="bg-thumb default-bg" data-bg="default4" style="background-image: url('/assets/tema-poster/team4.jfif'); background-size: cover; background-position: center;"></div>
+    </header>
+
+    <main class="poster-studio-shell">
+        <!-- Studio Inspector Panel (Hidden in print/export) -->
+        <aside class="control-panel no-print" id="controlPanel" aria-label="Poster studio controls">
+            <div class="panel-header-row">
+                <div>
+                    <span class="panel-kicker">01 · Studio Controls</span>
+                    <h3>Design &amp; Data Kit</h3>
+                </div>
+                <span id="demoModeBadge" class="studio-mode-note hidden">Sample Mode</span>
             </div>
-            
-            <label for="customBgUpload" class="upload-btn">Upload Custom Background</label>
-            <input type="file" id="customBgUpload" accept="image/*" style="display: none;">
-            <button id="clearCustomBgBtn" class="clear-btn" style="display: none;">Clear Custom BG</button>
-        </div>
 
-        <div class="control-section">
-            <label>Manual Edit Points</label>
-            <div id="manualEditContainer">
-                <p style="font-size: 12px; color: #666; margin-bottom: 10px;">Loading teams...</p>
+            <div class="control-section">
+                <label class="studio-label">Layout Preset</label>
+                <div class="studio-seg-grid" id="layoutPresetGroup" role="radiogroup" aria-label="Layout preset">
+                    <button type="button" class="studio-seg-btn active" data-layout="editorial" aria-checked="true">Editorial Glass</button>
+                    <button type="button" class="studio-seg-btn" data-layout="championship" aria-checked="false">Gold Podium</button>
+                    <button type="button" class="studio-seg-btn" data-layout="broadcast" aria-checked="false">Broadcast Slate</button>
+                    <button type="button" class="studio-seg-btn" data-layout="swiss" aria-checked="false">Minimal Swiss</button>
+                </div>
             </div>
-            <button id="saveManualPointsBtn" class="save-btn">Apply & Save</button>
-        </div>
-        
-        <div class="control-section">
-            <button id="downloadImageBtn" class="save-btn" style="background-color: var(--geo-secondary, #006398);">Download Image</button>
-            <button class="clear-btn" onclick="window.location.href='public-results.html'" style="margin-top: 10px;">Back to Results</button>
-        </div>
-    </div>
 
-    <!-- Poster Content -->
-    <div class="poster-container" id="posterContainer">
-        <!-- Overlay for better text visibility -->
-        <div class="poster-overlay"></div>
-        
-        <!-- Header Section -->
-        <div class="poster-header">
-            <!-- App Logo from local assets if available, fallback to text -->
-            <img src="" alt="Logo" class="poster-logo" id="posterLogo" style="display:none;" onerror="this.style.display='none'">
-            <div class="event-name">TEAM POINTS</div>
-            <div class="tagline">CHAMPIONSHIP STANDINGS</div>
-        </div>
+            <div class="control-section">
+                <label class="studio-label">Canvas Aspect Ratio</label>
+                <div class="studio-seg-grid studio-seg-3" id="aspectRatioGroup" role="radiogroup" aria-label="Canvas ratio">
+                    <button type="button" class="studio-seg-btn active" data-ratio="4-5" aria-checked="true">4:5 Post</button>
+                    <button type="button" class="studio-seg-btn" data-ratio="1-1" aria-checked="false">1:1 Square</button>
+                    <button type="button" class="studio-seg-btn" data-ratio="9-16" aria-checked="false">9:16 Story</button>
+                </div>
+            </div>
 
-        <!-- Main Section -->
-        <div class="poster-main" id="posterMain">
-            <div class="loading-state">Calculating actual team points...</div>
-            <!-- Teams and points will be injected here dynamically -->
-        </div>
+            <div class="control-section">
+                <div class="studio-label-row">
+                    <label class="studio-label" for="scrimRange">Overlay Scrim Contrast</label>
+                    <span class="studio-mono-val" id="scrimValueLabel">48%</span>
+                </div>
+                <input type="range" id="scrimRange" class="studio-range" min="0" max="85" step="1" value="48" />
+            </div>
 
-        <!-- Footer Section -->
-        <div class="poster-footer">
-            <div class="madrasa-name" id="madrasaNameDisplay">Loading...</div>
-            <div class="location" id="locationDisplay"></div>
-        </div>
-    </div>
+            <div class="control-section">
+                <label class="studio-label">Headline &amp; Tagline</label>
+                <div class="studio-stack-inputs">
+                    <input type="text" id="posterTitleInput" class="studio-input" maxlength="48" placeholder="TEAM POINTS (e.g. House Cup 2026)" />
+                    <input type="text" id="posterTaglineInput" class="studio-input" maxlength="64" placeholder="CHAMPIONSHIP STANDINGS" />
+                </div>
+                <div class="studio-toggle-list">
+                    <label class="studio-check">
+                        <input type="checkbox" id="toggleShowRanks" checked />
+                        <span>Show ordinal ranks (#01, #02, #03)</span>
+                    </label>
+                    <label class="studio-check">
+                        <input type="checkbox" id="toggleShowCountLine" checked />
+                        <span>Show "After N Results" counter</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <label class="studio-label">Backdrop Gallery</label>
+                <div class="bg-picker">
+                    <button type="button" class="bg-thumb default-bg" data-bg="default1" aria-label="Backdrop 1" style="background-image: url('../assets/tema-poster/team1.jfif');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="default2" aria-label="Backdrop 2" style="background-image: url('../assets/tema-poster/team2.jfif');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="default3" aria-label="Backdrop 3" style="background-image: url('../assets/tema-poster/team3.jfif');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="default4" aria-label="Backdrop 4" style="background-image: url('../assets/tema-poster/team4.jfif');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="bg1" aria-label="Backdrop 5" style="background-image: url('../assets/poster-backgrounds/bg1.jpg');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="bg2" aria-label="Backdrop 6" style="background-image: url('../assets/poster-backgrounds/bg2.jpg');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="bg3" aria-label="Backdrop 7" style="background-image: url('../assets/poster-backgrounds/bg3.jpg');"></button>
+                    <button type="button" class="bg-thumb default-bg" data-bg="bg4" aria-label="Backdrop 8" style="background-image: url('../assets/poster-backgrounds/bg4.jpg');"></button>
+                </div>
+
+                <label for="customBgUpload" class="upload-btn">Upload Custom Backdrop</label>
+                <input type="file" id="customBgUpload" accept="image/*" style="display: none;">
+                <button type="button" id="clearCustomBgBtn" class="clear-btn" style="display: none;">Reset Custom Backdrop</button>
+            </div>
+
+            <div class="control-section">
+                <div class="studio-label-row">
+                    <label class="studio-label">Manual Point Overrides</label>
+                    <button type="button" id="resetManualPointsBtn" class="studio-link-btn">Reset Auto</button>
+                </div>
+                <div id="manualEditContainer">
+                    <p class="studio-muted-note">Loading teams...</p>
+                </div>
+                <button type="button" id="saveManualPointsBtn" class="save-btn">Apply Standings</button>
+            </div>
+
+            <div class="control-section studio-export-section">
+                <div class="studio-label-row">
+                    <label class="studio-label" for="exportScaleSelect">Export Resolution</label>
+                    <select id="exportScaleSelect" class="studio-select-sm" aria-label="Export scale">
+                        <option value="2">2x Web HD</option>
+                        <option value="3">3x Print Ultra</option>
+                    </select>
+                </div>
+                <button type="button" id="downloadImageBtn" class="save-btn">Download Poster PNG</button>
+            </div>
+        </aside>
+
+        <!-- Responsive Poster Stage -->
+        <section class="poster-stage-frame" aria-label="Live poster preview">
+            <div class="poster-container layout-editorial ratio-4-5" id="posterContainer">
+                <div class="poster-overlay" id="posterOverlay"></div>
+
+                <header class="poster-header">
+                    <img src="" alt="" aria-hidden="true" class="poster-logo" id="posterLogo" style="display:none;" onerror="this.style.display='none'">
+                    <div class="event-name" id="posterEventName">TEAM POINTS</div>
+                    <div class="tagline" id="posterTagline">CHAMPIONSHIP STANDINGS</div>
+                </header>
+
+                <div class="poster-main" id="posterMain">
+                    <div class="loading-state">Calculating standings...</div>
+                </div>
+
+                <footer class="poster-footer">
+                    <div class="madrasa-name" id="madrasaNameDisplay">Festival Standings</div>
+                    <div class="location" id="locationDisplay"></div>
+                </footer>
+            </div>
+        </section>
+    </main>
 
     <script type="module" src="../js/fms-engine.js"></script>
     <script type="module" src="../js/team-point-poster.js"></script>

@@ -190,8 +190,13 @@
             align-items: center;
             padding: 1.75rem 2rem;
             margin-bottom: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--geo-border);
             border-top: 3px solid var(--geo-accent) !important;
-            background: linear-gradient(135deg, rgba(var(--geo-accent-rgb), 0.06) 0%, rgba(var(--geo-secondary-rgb, 2, 132, 199), 0.05) 50%, var(--lg-surface) 100%) !important;
+            background: linear-gradient(135deg, rgba(var(--geo-accent-rgb), 0.08) 0%, rgba(var(--geo-secondary-rgb, 2, 132, 199), 0.05) 50%, var(--geo-surface) 100%) !important;
+            box-shadow: var(--geo-shadow-sm);
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
         .hub-hero-identity {
             display: flex;
@@ -731,12 +736,12 @@
         </div>
 
         <div id="hubMainContent">
-            <header class="hub-hero-card liquid-glass liquid-glass-lens">
+            <header class="hub-hero-card">
                 <div class="hub-hero-identity">
                     <img id="hubLogoImg" class="header-logo-img" style="display: none;" alt="Festival Logo" />
                     <span id="hubLogoFallback" style="display: none;"></span>
                     <div class="hub-hero-copy">
-                        <div class="hub-eyebrow">Official Festival Scoreboard</div>
+                        <div class="hub-eyebrow">Verified Stage &amp; Off-Stage Scoreboard</div>
                         <h1 class="header-event-name" id="hubEventName">Official Results</h1>
                         <div class="header-event-tagline" id="hubEventTagline" style="display: none;"></div>
                         <div class="header-meta-row">
@@ -749,15 +754,15 @@
                 <div class="summary-grid" aria-label="Festival progress summary">
                     <div class="stat-item">
                         <div class="stat-val accent" id="statPublishedVal">-</div>
-                        <div class="stat-label">Published results</div>
+                        <div class="stat-label">Declared events</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-val" id="statPendingVal">-</div>
-                        <div class="stat-label">Pending programs</div>
+                        <div class="stat-label">Awaiting stage</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-val" id="statTotalVal">-</div>
-                        <div class="stat-label">Total programs</div>
+                        <div class="stat-label">Scheduled items</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-val accent" id="statProgressVal">-%</div>
@@ -797,17 +802,17 @@
                 <div class="hub-col">
                     <section id="secTeamChampionship">
                         <div class="section-heading-row">
-                            <h2 class="section-title">Team Championship</h2>
-                            <span class="section-sub">Live rankings</span>
+                            <h2 class="section-title">House Championship</h2>
+                            <span class="section-sub">Verified totals</span>
                         </div>
                         <div class="championship-card">
                             <table class="championship-table">
                                 <thead>
                                     <tr>
                                         <th>Rank</th>
-                                        <th>Team</th>
+                                        <th>House</th>
                                         <th>Points</th>
-                                        <th>Progress</th>
+                                        <th>Share</th>
                                     </tr>
                                 </thead>
                                 <tbody id="hubTeamChampionshipBody">
@@ -819,8 +824,8 @@
 
                     <section id="secNotices" style="display:none;">
                         <div class="section-heading-row">
-                            <h2 class="section-title">Announcements &amp; Notices</h2>
-                            <span class="section-sub">Latest updates</span>
+                            <h2 class="section-title">Stage Bulletins &amp; Notices</h2>
+                            <span class="section-sub">Official calls</span>
                         </div>
                         <div class="notices-card" id="hubNoticesList"></div>
                     </section>
@@ -829,11 +834,11 @@
                 <div class="hub-col">
                     <section id="secCategoryStandings">
                         <div class="section-heading-row">
-                            <h2 class="section-title">Category Standings</h2>
-                            <span class="section-sub">By division</span>
+                            <h2 class="section-title">Division Standings</h2>
+                            <span class="section-sub">Sub-Junior · Junior · Senior</span>
                         </div>
                         <div class="category-accordion-list" id="hubCategoryAccordionContent">
-                            <div class="empty-state-box">Loading category rankings…</div>
+                            <div class="empty-state-box">Loading division rankings…</div>
                         </div>
                     </section>
                 </div>

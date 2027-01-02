@@ -25,22 +25,22 @@ const WS_MODE_KEY = 'geo_ws_mode';
 const VALID_MODES = ['split', 'tabs', 'focus', 'dual'];
 
 const VIEW_LABELS = {
-    dashboard: 'Dashboard',
-    announcements: 'Notices',
-    teams: 'Teams',
-    students: 'Students',
-    'add-student': 'Register',
-    programs: 'Programs',
-    judges: 'Judges',
-    'mark-entry': 'Marks',
-    results: 'Results',
-    'top-scorers': 'Top Scorers',
-    schedule: 'Schedule',
-    'qr-checkin': 'QR Check-In',
-    exports: 'Exports',
-    finance: 'Finance',
-    'audit-backup': 'Audit',
-    settings: 'Settings'
+    dashboard: 'Command Desk',
+    announcements: 'Stage Dispatch',
+    teams: 'Houses',
+    students: 'Roster',
+    'add-student': 'Batch Intake',
+    programs: 'Events',
+    judges: 'Adjudicators',
+    'mark-entry': 'Scoring',
+    results: 'Publish Desk',
+    'top-scorers': 'Honors',
+    schedule: 'Run Sheet',
+    'qr-checkin': 'Gate Scan',
+    exports: 'Press & Print',
+    finance: 'Treasury',
+    'audit-backup': 'Vault',
+    settings: 'Preferences'
 };
 
 const ICON_STAR = uiIcon('star', { size: 15, frame: false });
@@ -108,9 +108,9 @@ function jumpToNextUnscored() {
     );
     jumpToView('mark-entry');
     if (nextProgram && (nextProgram.name || nextProgram.title)) {
-        showActionToast(`Next unscored: ${nextProgram.name || nextProgram.title}`, { durationMs: 3200 });
+        showActionToast(`Scoring next event: ${nextProgram.name || nextProgram.title}`, { durationMs: 3200 });
     } else {
-        showActionToast('Opened Mark Entry — pick the next pending program', { durationMs: 2600 });
+        showActionToast('Live Scoring Desk ready — select your next pending event', { durationMs: 2600 });
     }
 }
 

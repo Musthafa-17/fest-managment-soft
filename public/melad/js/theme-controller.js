@@ -125,6 +125,23 @@ export function createThemeToggleButton(extraClass = '') {
 
 export function registerPwaShell() {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    let isFramed = false;
+    try {
+        isFramed = window.self !== window.top;
+    } catch (_) {
+        isFramed = true;
+    }
+    if (isFramed) {
+        navigator.serviceWorker.getRegistrations()
+            .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+            .catch(() => undefined);
+        if (typeof caches !== 'undefined') {
+            caches.keys()
+                .then((keys) => Promise.all(keys.filter((k) => k.startsWith('festsoft-shell-')).map((k) => caches.delete(k))))
+                .catch(() => undefined);
+        }
+        return;
+    }
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw-app.js', { scope: '/', updateViaCache: 'none' })
             .then((reg) => { reg.update().catch(() => undefined); })

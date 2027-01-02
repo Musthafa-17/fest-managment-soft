@@ -628,6 +628,10 @@ const cardBgMap = {};
 // Tracks the selected template style (1, 2, 3, or 4) per card result ID
 const cardTemplateMap = {};
 
+// Tracks canvas ratio ('portrait' | 'square') and backdrop scrim contrast (10..80)
+const cardRatioMap = {};
+const cardScrimMap = {};
+
 // LocalStorage storage keys for custom background support (device-only local persistence)
 const CUSTOM_BG_KEY = 'melad_custom_poster_bg_data';
 
@@ -2042,19 +2046,37 @@ async function renderSingleResult(r) {
 
     const posterInnerHTML = getPosterInnerHTML(r, bgId, templateId, resultNumber, madrasaName);
 
+    const ratioMode = cardRatioMap[r.id] || 'portrait';
+    const scrimPct = cardScrimMap[r.id] ?? 32;
     const storedCustom = getStoredCustomBg(r.id);
     const hasCustomImage = !!(storedCustom && cardBgMap[r.id] === 'custom');
 
     const combinedHTML = `
         <div class="poster-container" id="container-${r.id}">
             
-            <div class="result-poster template-${templateId}" id="poster-${r.id}" style="background-image: url('${currentBgUrl}')">
+            <div class="result-poster template-${templateId} ${ratioMode === 'square' ? 'ratio-square' : ''}" id="poster-${r.id}" style="background-image: url('${currentBgUrl}'); --poster-scrim: ${(scrimPct / 100).toFixed(2)};">
                 ${posterInnerHTML}
             </div>
 
-            <!-- Dynamic Template Selection Picker -->
-            <div class="template-picker-card" style="background: var(--lg-surface); backdrop-filter: blur(22px) saturate(155%); -webkit-backdrop-filter: blur(22px) saturate(155%); border: 1px solid var(--lg-border); border-radius: 24px; padding: 20px; margin: 28px auto 10px auto; max-width: 500px; width: 100%; box-shadow: var(--lg-shadow); box-sizing: border-box; text-align: center;">
-                <button type="button" class="btn-action-primary btn-change-template" data-id="${r.id}" style="width: 100%; padding: 14px; border-radius: 16px; font-weight: 800; font-size: 15px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Change Template</button>
+            <!-- Studio Controls: Layout Template, Aspect Ratio & Backdrop Scrim -->
+            <div class="poster-studio-kit">
+                <button type="button" class="btn-action-primary btn-change-template" data-id="${r.id}" style="width: 100%; padding: 13px 16px; border-radius: 14px; font-weight: 800; font-size: 14px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Change Template</button>
+                <div class="studio-kit-grid">
+                    <div class="studio-kit-field">
+                        <span class="studio-kit-label">Canvas Ratio</span>
+                        <div class="studio-ratio-row">
+                            <button type="button" class="studio-ratio-btn ${ratioMode === 'portrait' ? 'active' : ''}" data-id="${r.id}" data-ratio="portrait">4:5 Poster</button>
+                            <button type="button" class="studio-ratio-btn ${ratioMode === 'square' ? 'active' : ''}" data-id="${r.id}" data-ratio="square">1:1 Square</button>
+                        </div>
+                    </div>
+                    <div class="studio-kit-field">
+                        <label class="studio-kit-label" for="scrimRange-${r.id}">
+                            <span>Backdrop Contrast</span>
+                            <span class="studio-scrim-readout">${scrimPct}%</span>
+                        </label>
+                        <input type="range" id="scrimRange-${r.id}" class="studio-scrim-range" data-id="${r.id}" min="10" max="80" step="2" value="${scrimPct}" />
+                    </div>
+                </div>
             </div>
 
             <!-- Background Image Selection Thumbnail Strip (□ □ □ □) -->
@@ -2203,6 +2225,40 @@ async function renderSingleResult(r) {
                         b.classList.add('active');
                     }
                 });
+            });
+        };
+    });
+
+    // Wire canvas aspect ratio selector
+    document.querySelectorAll('.studio-ratio-btn').forEach(btn => {
+        btn.onclick = (e) => {
+            const cardId = e.currentTarget.dataset.id;
+            const nextRatio = e.currentTarget.dataset.ratio || 'portrait';
+            cardRatioMap[cardId] = nextRatio;
+            document.querySelectorAll(`[id="poster-${cardId}"]`).forEach(posterEl => {
+                posterEl.classList.toggle('ratio-square', nextRatio === 'square');
+            });
+            document.querySelectorAll(`[id="container-${cardId}"] .studio-ratio-btn`).forEach(b => {
+                b.classList.toggle('active', b.dataset.ratio === nextRatio);
+            });
+        };
+    });
+
+    // Wire backdrop contrast scrim slider
+    document.querySelectorAll('.studio-scrim-range').forEach(rangeEl => {
+        rangeEl.oninput = (e) => {
+            const cardId = e.currentTarget.dataset.id;
+            const val = Math.max(10, Math.min(80, parseInt(e.currentTarget.value, 10) || 32));
+            cardScrimMap[cardId] = val;
+            const cssAlpha = (val / 100).toFixed(2);
+            document.querySelectorAll(`[id="poster-${cardId}"]`).forEach(posterEl => {
+                posterEl.style.setProperty('--poster-scrim', cssAlpha);
+            });
+            document.querySelectorAll(`[id="container-${cardId}"] .studio-scrim-range`).forEach(rInput => {
+                if (rInput !== e.currentTarget) rInput.value = String(val);
+            });
+            document.querySelectorAll(`[id="container-${cardId}"] .studio-scrim-readout`).forEach(lbl => {
+                lbl.textContent = `${val}%`;
             });
         };
     });
@@ -2758,11 +2814,16 @@ async function generatePosterCanvas(r) {
     `;
     iframeDoc.head.appendChild(overrideStyle);
 
+    const isSquareRatio = cardRatioMap[r.id] === 'square';
+    const exportHeightPx = isSquareRatio ? '450px' : '562.5px';
+    const scrimAlpha = ((cardScrimMap[r.id] ?? 32) / 100).toFixed(2);
+
     // 7. Create the poster target inside the iframe body
     const posterInIframe = iframeDoc.createElement('div');
-    posterInIframe.className = `result-poster template-${templateId} html2canvas-capture`;
+    posterInIframe.className = `result-poster template-${templateId} ${isSquareRatio ? 'ratio-square' : ''} html2canvas-capture`;
     posterInIframe.style.width = '450px';
-    posterInIframe.style.height = '562.5px';
+    posterInIframe.style.height = exportHeightPx;
+    posterInIframe.style.minHeight = exportHeightPx;
     posterInIframe.style.position = 'relative';
     posterInIframe.style.overflow = 'hidden';
     posterInIframe.style.margin = '0';
@@ -2772,7 +2833,7 @@ async function generatePosterCanvas(r) {
     posterInIframe.style.backgroundImage = 'none'; // We replace it with explicit img/div layers
 
     // Decide overlay opacity/color
-    const overlayColor = (templateId === 3 || templateId === 4) ? 'rgba(15, 23, 42, 0.35)' : 'rgba(15, 23, 42, 0.32)';
+    const overlayColor = `rgba(15, 23, 42, ${scrimAlpha})`;
 
     // Insert blurred background layer, overlay layer, and original content
     posterInIframe.innerHTML = `

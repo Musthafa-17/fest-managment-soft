@@ -511,14 +511,13 @@ body.dashboard-body .content-area {
     gap: 1rem;
     padding: 1.35rem 1.4rem;
     border-radius: 24px;
-    border: 1px solid var(--lg-border);
+    border: 1px solid var(--geo-border);
     background:
-        radial-gradient(280px circle at 92% 14%, rgba(var(--geo-accent-rgb), 0.16), transparent 68%),
-        var(--lg-surface);
-    -webkit-backdrop-filter: blur(var(--ui-glass-blur)) saturate(180%);
-    backdrop-filter: blur(var(--ui-glass-blur)) saturate(180%);
-    box-shadow: var(--lg-shadow);
+        radial-gradient(280px circle at 92% 14%, rgba(var(--geo-accent-rgb), 0.14), transparent 68%),
+        var(--geo-surface);
+    box-shadow: var(--geo-shadow-sm);
     overflow: hidden;
+    min-width: 0;
 }
 .bento-hero-top {
     display: flex;
@@ -742,6 +741,8 @@ body.dashboard-body .content-area {
     object-fit: cover;
     object-position: center;
     opacity: 0.68;
+    color: transparent;
+    font-size: 0;
     transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .dash-editorial-hero:hover .dash-editorial-bg {
@@ -812,6 +813,7 @@ body.dashboard-body .content-area {
 
 .dash-leaderboard-card {
     height: 100%;
+    min-width: 0;
     padding: 1.35rem 1.4rem;
     border-radius: 24px;
     display: flex;
@@ -892,8 +894,336 @@ body.dashboard-body .content-area {
 }
 .dash-charts-pair .chart-card {
     padding: 1.35rem 1.4rem;
-    border-radius: 22px;
+    border-radius: 20px;
     margin: 0;
+}
+
+/* ── Studio Command Matrix (Redesigned Workspace Overview) ── */
+.cmd-workspace-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+.cmd-top-band {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.cmd-showcase-banner {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(130, 211, 222, 0.26);
+    background: linear-gradient(135deg, #041E28 0%, #063847 55%, #02161E 100%);
+    box-shadow: var(--geo-shadow-md);
+}
+.cmd-showcase-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(1, 22, 30, 0.88) 0%, rgba(0, 62, 74, 0.72) 55%, rgba(4, 30, 40, 0.90) 100%);
+    pointer-events: none;
+}
+.cmd-showcase-inner {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.35rem, 2.5vw, 1.85rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    color: #F8FAFC;
+}
+.cmd-showcase-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+.cmd-showcase-kicker {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #99F6E4;
+}
+.cmd-showcase-stat-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+.cmd-showcase-pct {
+    margin: 0;
+    font-family: var(--geo-font-display);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2.25rem, 4vw, 3.15rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #FFFFFF;
+}
+.cmd-showcase-fraction {
+    font-family: var(--geo-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: rgba(230, 246, 255, 0.85);
+}
+.cmd-showcase-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.cmd-quick-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 38px;
+    padding: 0 0.9rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+    font-family: var(--geo-font-body);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+.cmd-quick-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.40);
+    transform: translateY(-1px);
+}
+.cmd-quick-btn.cmd-quick-primary {
+    background: #FFFFFF;
+    color: #041E28;
+    border-color: #FFFFFF;
+    font-weight: 700;
+}
+.cmd-quick-btn.cmd-quick-primary:hover {
+    background: #D6FBFF;
+    border-color: #D6FBFF;
+}
+
+/* Unified Single-Elevation 5-Cell Hairline Telemetry Ledger */
+.cmd-telemetry-ledger {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--geo-surface);
+    border: 1px solid var(--geo-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--geo-shadow-sm);
+}
+.cmd-ledger-cell {
+    padding: 1.15rem 1.2rem;
+    border-right: 1px solid var(--geo-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+.cmd-ledger-cell:last-child {
+    border-right: 0;
+}
+.cmd-ledger-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--geo-ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cmd-ledger-num {
+    margin: 0;
+    font-family: var(--geo-font-display);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.55rem, 2.1vw, 1.95rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--geo-ink);
+}
+.cmd-ledger-cell[data-tone="teal"] .cmd-ledger-num { color: var(--geo-accent); }
+.cmd-ledger-cell[data-tone="blue"] .cmd-ledger-num { color: var(--geo-secondary); }
+.cmd-ledger-cell[data-tone="emerald"] .cmd-ledger-num { color: var(--geo-success); }
+.cmd-ledger-cell[data-tone="indigo"] .cmd-ledger-num { color: var(--geo-tertiary); }
+.cmd-ledger-cell[data-tone="gold"] .cmd-ledger-num { color: var(--geo-gold); }
+.cmd-ledger-sub {
+    font-size: 0.76rem;
+    color: var(--geo-ink-soft);
+    line-height: 1.35;
+}
+@media (max-width: 1120px) {
+    .cmd-telemetry-ledger {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .cmd-ledger-cell {
+        border-bottom: 1px solid var(--geo-border);
+    }
+}
+@media (max-width: 640px) {
+    .cmd-telemetry-ledger {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cmd-ledger-cell:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        border-right: 0;
+    }
+}
+
+/* Band 2 Workbench Split */
+.cmd-workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: stretch;
+}
+@media (max-width: 1020px) {
+    .cmd-workbench-grid { grid-template-columns: 1fr; }
+}
+.cmd-surface-sheet {
+    background: var(--geo-surface);
+    border: 1px solid var(--geo-border);
+    border-radius: 20px;
+    padding: 1.35rem 1.4rem;
+    box-shadow: var(--geo-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.cmd-sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+}
+.cmd-sheet-title {
+    margin: 0;
+    font-family: var(--geo-font-display);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--geo-ink);
+}
+.cmd-sheet-sub {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--geo-ink-muted);
+}
+.cmd-inline-link {
+    background: transparent;
+    border: 1px solid var(--geo-border-strong);
+    color: var(--geo-accent-ink);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: border-color 120ms ease, background-color 120ms ease;
+}
+.cmd-inline-link:hover {
+    border-color: var(--geo-accent);
+    background: var(--geo-accent-soft);
+}
+.cmd-standings-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.cmd-rank-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 24px;
+    font-family: var(--geo-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--geo-ink-soft);
+}
+.cmd-rank-num.is-first { color: #B45309; background: var(--geo-gold-soft); border-radius: 7px; }
+.cmd-rank-num.is-second { color: var(--geo-secondary-ink); background: var(--geo-secondary-soft); border-radius: 7px; }
+.cmd-rank-num.is-third { color: var(--geo-accent-ink); background: var(--geo-accent-soft); border-radius: 7px; }
+html.dark .cmd-rank-num.is-first { color: #FDE68A; }
+
+/* Unified Broadcast Console Channel Rows */
+.cmd-channel-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: space-between;
+}
+.cmd-channel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--geo-border);
+    flex-wrap: wrap;
+}
+.cmd-channel-row:first-child {
+    border-top: 0;
+    padding-top: 0.25rem;
+}
+.cmd-channel-row:last-child {
+    padding-bottom: 0;
+}
+.cmd-channel-info {
+    min-width: 0;
+    flex: 1 1 220px;
+}
+.cmd-channel-name {
+    font-family: var(--geo-font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--geo-ink);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+.cmd-slug-meta {
+    font-family: var(--geo-font-mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--geo-ink-soft);
+    overflow-wrap: anywhere;
+}
+.cmd-channel-desc {
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
+    color: var(--geo-ink-muted);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+.cmd-channel-status {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+}
+.cmd-channel-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+}
+.cmd-channel-actions .btn {
+    min-height: 36px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+    border-radius: 10px;
+    white-space: nowrap;
 }
 
 /* Super Admin Home Studio Sticky Split */

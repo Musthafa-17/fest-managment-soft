@@ -9,6 +9,10 @@ import {
   exportNodeAsPdf,
 } from "../lib/festivalExports.js";
 import { formatPoints } from "../lib/festivalService.js";
+import {
+  POSTER_THEME_PRESETS,
+  resolvePosterThemePreset,
+} from "../lib/meladAdminAnalytics.ts";
 
 function resolveStageZone(item) {
   if (!item) return "Stage";
@@ -19,10 +23,14 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
   const cardRef = useRef(null);
   const [busy, setBusy] = useState("");
   const [exportError, setExportError] = useState("");
+  const [themeId, setThemeId] = useState("light");
+  const [tagline, setTagline] = useState("");
+  const [showQr, setShowQr] = useState(true);
 
   useEffect(() => {
     if (!result) return;
     setExportError("");
+    setTagline("");
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose?.();
     };
@@ -31,6 +39,8 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
   }, [result, onClose]);
 
   if (!result) return null;
+
+  const theme = resolvePosterThemePreset(themeId);
 
   const runExport = async (type) => {
     setBusy(type);
@@ -54,11 +64,11 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label="Official Event Winner Card"
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto"
+      className="no-print fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/60 p-3 sm:p-4 overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="liquid-glass animate-surface-in w-full max-w-xl rounded-[26px] p-5 sm:p-6 text-[var(--color-ink)] shadow-xl"
+        className="liquid-glass animate-surface-in w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-[24px] p-4 sm:p-6 text-[var(--color-ink)] shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
@@ -95,6 +105,52 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
           </div>
         </div>
 
+        {/* Studio Kit Controls */}
+        <div className="mb-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-muted)] p-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)]">
+              Studio Theme
+            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {POSTER_THEME_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setThemeId(preset.id)}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition-colors whitespace-nowrap ${
+                    themeId === preset.id
+                      ? "liquid-glass-pill-active border-transparent"
+                      : "liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={tagline}
+              onChange={(e) => setTagline(e.target.value)}
+              placeholder="Optional caption e.g. Grand Stage Day 2..."
+              aria-label="Winner card caption"
+              className="flex-1 min-w-[160px] rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowQr((v) => !v)}
+              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border transition-colors whitespace-nowrap ${
+                showQr
+                  ? "liquid-glass-pill-active border-transparent"
+                  : "liquid-glass-input text-[var(--color-ink-soft)]"
+              }`}
+            >
+              {showQr ? "QR On" : "QR Off"}
+            </button>
+          </div>
+        </div>
+
         {exportError && (
           <p
             role="alert"
@@ -106,17 +162,17 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
 
         <div
           ref={cardRef}
-          className="rounded-2xl border border-sky-200 bg-gradient-to-br from-white via-[#F5FAFF] to-[#E0F2FE] p-6 sm:p-7 text-slate-900"
+          className={`rounded-2xl border p-5 sm:p-7 ${theme.containerClass}`}
         >
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0284C7]">
+            <div className="min-w-0">
+              <p className={`text-[11px] font-bold uppercase tracking-[0.14em] ${theme.eyebrowClass}`}>
                 {settings?.instituteName} · {settings?.festivalTitle}
               </p>
-              <h4 className="mt-1 font-display text-2xl sm:text-3xl font-bold leading-tight text-slate-950">
+              <h4 className="mt-1 font-display text-2xl sm:text-3xl font-bold leading-tight break-words">
                 {result.programName}
               </h4>
-              <p className="mt-1 text-xs font-semibold text-slate-600">
+              <p className={`mt-1 text-xs font-semibold ${theme.mutedClass}`}>
                 {formatProgramNumber(result.programCode)} · {result.categoryName || "General"} ·{" "}
                 {resolveStageZone(result)} ·{" "}
                 {result.programType === "group"
@@ -125,18 +181,23 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
                     ? "General"
                     : "Individual"}
               </p>
+              {tagline.trim() && (
+                <p className={`mt-1.5 text-xs font-semibold ${theme.eyebrowClass}`}>
+                  {tagline.trim()}
+                </p>
+              )}
             </div>
-            <Sparkles className="h-6 w-6 text-[#0284C7] shrink-0" />
+            <Sparkles className={`h-6 w-6 shrink-0 ${theme.eyebrowClass}`} />
           </div>
 
-          <div className="mt-5 divide-y divide-sky-200/80 rounded-xl border border-sky-200/80 bg-white/75">
+          <div className="mt-5 space-y-2">
             {(result.winners || []).map((w, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between gap-3 px-4 py-3"
+                className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 ${theme.cardClass}`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-xs font-bold text-[#0284C7] w-8 shrink-0">
+                  <span className={`font-mono text-xs font-bold w-8 shrink-0 ${theme.rankClass}`}>
                     {w.rank === 1
                       ? "1st"
                       : w.rank === 2
@@ -146,16 +207,16 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
                           : "Gr"}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">
+                    <p className="text-sm font-bold truncate">
                       {w.participantName}
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className={`text-xs truncate ${theme.mutedClass}`}>
                       {w.teamName}
                       {w.chestNo ? ` · Chest ${w.chestNo}` : ""}
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#0284C7] shrink-0">
+                <span className={`font-mono text-xs font-bold shrink-0 ${theme.accentScoreClass}`}>
                   {w.grade && w.grade !== "None" ? `${w.grade} · ` : ""}
                   {formatPoints(w.points)} pts
                 </span>
@@ -163,23 +224,25 @@ export default function WinnerSpotlightModal({ result, settings, onClose }) {
             ))}
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-4 border-t border-sky-200/80 pt-3">
+          <div className={`mt-5 flex items-center justify-between gap-4 border-t pt-3 ${theme.footerClass}`}>
             <div>
-              <p className="text-[11px] font-bold text-slate-900">
+              <p className="text-[11px] font-bold">
                 Official Verified Festival Result
               </p>
-              <p className="text-[10px] text-slate-600">
+              <p className={`text-[10px] ${theme.mutedClass}`}>
                 {FESTIVAL_HOST} · {settings?.academicYear}
               </p>
             </div>
-            <div className="rounded-lg bg-white p-1.5 border border-sky-200/80 shadow-xs">
-              <QRCodeSVG
-                value={`${FESTIVAL_DOMAIN}/results?q=${encodeURIComponent(
-                  result.programCode || result.programName,
-                )}`}
-                size={54}
-              />
-            </div>
+            {showQr && (
+              <div className="rounded-lg bg-white p-1.5 border border-sky-200/80 shadow-xs shrink-0">
+                <QRCodeSVG
+                  value={`${FESTIVAL_DOMAIN}/results?q=${encodeURIComponent(
+                    result.programCode || result.programName,
+                  )}`}
+                  size={54}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

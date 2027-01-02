@@ -3,8 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team Leader Access Portal</title>
+    <title>Squad Steward Console — Fest Management Soft</title>
     <meta name="theme-color" content="#F3FAFF">
+    <script>
+        (function () {
+            try {
+                var m = localStorage.getItem('fest_theme_mode') || localStorage.getItem('melad:theme:v2') || 'system';
+                var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                var r = document.documentElement;
+                r.classList.toggle('dark', dark);
+                r.classList.toggle('dark-polarity', dark);
+                r.classList.toggle('light-polarity', !dark);
+                r.setAttribute('data-theme', dark ? 'dark' : 'light');
+                var tc = document.querySelector('meta[name="theme-color"]');
+                if (tc) tc.setAttribute('content', dark ? '#00161E' : '#F3FAFF');
+            } catch (e) {}
+        })();
+    </script>
     <!-- App Favicon Package -->
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -20,198 +35,414 @@
     <script type="module" src="../js/ui-engine.js"></script>
     <script type="module" src="../js/fms-engine.js"></script>
     <style>
-        .portal-container {
-            max-width: 1200px;
+        body {
+            margin: 0;
+            background: var(--geo-canvas, #F3FAFF);
+            color: var(--geo-ink, #041E28);
+            min-height: 100vh;
+            font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
+        }
+        .lp-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            width: 100%;
+            background: var(--lg-surface, rgba(255, 255, 255, 0.88));
+            -webkit-backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(160%);
+            backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(160%);
+            border-bottom: 1px solid var(--geo-border);
+        }
+        .lp-topbar-inner {
+            max-width: 1220px;
             margin: 0 auto;
-            padding: 1.5rem;
+            padding: 0.65rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .lp-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            text-decoration: none;
+            color: var(--geo-ink);
+        }
+        .lp-brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+        .lp-brand-name {
+            font-family: var(--geo-font-display);
+            font-weight: 800;
+            font-size: 0.94rem;
+            letter-spacing: -0.02em;
+            color: var(--geo-ink);
+        }
+        .lp-brand-role {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--geo-ink-muted);
+        }
+        .portal-container {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 1.35rem 1.25rem 2.5rem;
             box-sizing: border-box;
             width: 100%;
         }
         .error-card {
-            background: linear-gradient(135deg, var(--geo-danger-soft, #FEF2F2), var(--geo-surface, #FFFFFF));
-            border: 1px solid var(--geo-danger, #DC2626);
-            color: var(--geo-danger, #DC2626);
+            background: var(--geo-surface, #FFFFFF);
+            border: 1px solid rgba(220, 38, 38, 0.35);
+            border-top: 3px solid var(--geo-danger, #DC2626);
+            color: var(--geo-ink, #041E28);
             border-radius: 16px;
-            padding: 2.5rem;
+            padding: 2.25rem;
             text-align: center;
-            max-width: 500px;
+            max-width: 480px;
             margin: 4rem auto;
             box-shadow: var(--lg-shadow, 0 10px 25px rgba(220, 38, 38, 0.08));
         }
-        .error-card svg {
-            width: 4rem;
-            height: 4rem;
-            margin-bottom: 1rem;
-            color: var(--geo-danger, #DC2626);
-        }
         .error-card h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
+            font-family: var(--geo-font-display);
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin: 0.75rem 0 0.45rem;
             color: var(--geo-ink, #041E28);
         }
         .error-card p {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             color: var(--geo-ink-muted, #3E494A);
-            line-height: 1.5;
+            line-height: 1.55;
+            margin: 0;
         }
-        .program-card {
+        /* Architectural Steward Masthead + Unified Hairline Ledger */
+        .lp-masthead-shell {
             background: var(--geo-surface, #FFFFFF);
-            border: 1px solid var(--pw-border);
-            border-radius: 14px;
-            padding: 1.25rem;
+            border: 1px solid var(--geo-border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--lg-shadow);
+            margin-bottom: 1.5rem;
+        }
+        .lp-masthead {
+            position: relative;
+            padding: 1.65rem 1.75rem;
+            background: #022C34;
+            color: #F4FBFB;
+            overflow: hidden;
+        }
+        .lp-masthead-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.24;
+            pointer-events: none;
+        }
+        .lp-masthead-scrim {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, rgba(2, 44, 52, 0.94) 0%, rgba(0, 84, 92, 0.86) 58%, rgba(3, 105, 161, 0.78) 100%);
+            pointer-events: none;
+        }
+        .lp-masthead-inner {
+            position: relative;
+            z-index: 2;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            transition: all 0.18s ease;
-            box-shadow: var(--lg-shadow, 0 4px 10px rgba(0, 0, 0, 0.03));
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1.25rem;
         }
-        .program-card:hover {
-            border-color: var(--geo-accent, #006972);
-            box-shadow: 0 10px 20px -6px rgba(var(--geo-accent-rgb, 0, 105, 114), 0.16);
-            transform: translateY(-2px);
+        .lp-eyebrow {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7DD3FC;
+            margin-bottom: 0.45rem;
         }
-        .program-info {
-            display: flex;
-            flex-direction: column;
-            gap: 0.35rem;
+        .portal-header-title {
+            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
+            font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin: 0;
+            line-height: 1.15;
+            color: #FFFFFF !important;
         }
-        .program-meta {
-            display: flex;
+        .portal-header-subtitle {
+            font-size: 0.88rem;
+            color: rgba(236, 253, 255, 0.84);
+            margin-top: 0.35rem;
+        }
+        .lp-intake-btn {
+            background: #FFFFFF;
+            color: #022C34;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            font-family: var(--geo-font-body);
+            font-weight: 700;
+            font-size: 0.84rem;
+            min-height: 44px;
+            padding: 0 1.1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            flex-wrap: wrap;
-            font-size: 0.75rem;
-            color: var(--geo-ink-muted, #3E494A);
+            box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.45);
+            transition: transform 0.16s ease, background-color 0.16s ease;
+        }
+        .lp-intake-btn:hover {
+            background: #E0F7FA;
+            transform: translateY(-1px);
+        }
+        .lp-ledger-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border-top: 1px solid var(--geo-border);
+            background: var(--geo-surface);
+        }
+        .lp-ledger-cell {
+            padding: 1rem 1.4rem;
+            border-right: 1px solid var(--geo-border);
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .lp-ledger-cell:last-child {
+            border-right: none;
+        }
+        .lp-ledger-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--geo-ink-muted);
+        }
+        .lp-ledger-value {
+            font-family: var(--geo-font-display);
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--geo-ink);
+            font-variant-numeric: tabular-nums;
+        }
+        /* Event Roster List & Hairline Cards */
+        .lp-section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1rem;
+            margin-bottom: 0.9rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid var(--geo-border);
+        }
+        .lp-section-title {
+            font-family: var(--geo-font-display);
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--geo-ink);
+            margin: 0;
+        }
+        .lp-section-sub {
+            font-size: 0.82rem;
+            color: var(--geo-ink-muted);
+            margin: 0.2rem 0 0;
         }
         .program-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 1rem;
+            gap: 0.85rem;
             margin-top: 1rem;
         }
-        @media(min-width: 768px) {
+        @media(min-width: 820px) {
             .program-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
-        .portal-header {
-            background: linear-gradient(135deg, #00545C 0%, #006972 52%, #0284C7 100%);
-            color: #ffffff;
-            border-radius: 20px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 16px 34px -14px rgba(0, 84, 92, 0.48);
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-        }
-        .portal-header-top {
+        .program-card {
+            background: var(--geo-surface, #FFFFFF);
+            border: 1px solid var(--geo-border);
+            border-left: 3px solid var(--geo-accent);
+            border-radius: 16px;
+            padding: 1.1rem 1.2rem;
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            flex-wrap: wrap;
+            align-items: center;
             gap: 1rem;
+            min-width: 0;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+            box-shadow: var(--geo-shadow-sm);
         }
-        .portal-header-title {
-            font-family: var(--geo-font-display, 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif);
-            font-size: 1.75rem;
-            font-weight: 800;
-            letter-spacing: -0.025em;
-            margin: 0;
-            line-height: 1.2;
-            color: #ffffff !important;
+        .program-card:hover {
+            border-color: var(--geo-accent, #006972);
+            box-shadow: 0 12px 24px -14px rgba(var(--geo-accent-rgb, 0, 105, 114), 0.28);
+            transform: translateY(-1px);
         }
-        .portal-header-subtitle {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.84);
-            margin-top: 0.25rem;
+        .program-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            min-width: 0;
         }
-        .portal-stats-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.16);
-            padding-top: 1.25rem;
-        }
-        .portal-stat-card {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 12px;
-            padding: 0.85rem 1rem;
-            backdrop-filter: blur(8px);
-        }
-        .portal-stat-label {
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.82);
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .portal-stat-val {
-            font-size: 1.25rem;
+        .program-kicker {
+            font-family: var(--geo-font-mono);
+            font-size: 0.72rem;
             font-weight: 700;
-            color: #ffffff;
-            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--geo-accent, #006972);
+        }
+        .program-kicker.is-group {
+            color: #0369A1;
+        }
+        .dark-polarity .program-kicker.is-group,
+        html.dark .program-kicker.is-group {
+            color: #38BDF8;
+        }
+        .program-name {
+            font-family: var(--geo-font-display);
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: var(--geo-ink);
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+        .program-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            font-size: 0.79rem;
+            color: var(--geo-ink-muted, #3E494A);
+        }
+        .program-action-col {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.45rem;
+            flex-shrink: 0;
+            min-width: 128px;
+        }
+        .program-count-note {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--geo-ink-muted);
+            font-variant-numeric: tabular-nums;
+        }
+        .program-count-note.has-entries {
+            color: var(--geo-accent, #006972);
+        }
+        .program-card .btn-open-program {
+            min-height: 40px;
+            border-radius: 10px;
+            font-weight: 700;
+            padding: 0 1rem;
+            width: 100%;
         }
         .portal-body-wrapper {
-            animation: fadeIn 0.4s ease;
+            animation: fadeIn 0.35s ease;
         }
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
-        }
-        .back-btn-container {
-            margin-bottom: 1.5rem;
         }
         .spinner-large {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 300px;
+            min-height: 320px;
             gap: 1rem;
         }
-        
-        
-        /* Mobile Layout & Responsiveness Improvements */
+        /* Dashboard filter bar */
+        .dashboard-filter-bar {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+            background: var(--geo-surface, #FFFFFF);
+            padding: 0.9rem 1rem;
+            border: 1px solid var(--geo-border);
+            border-radius: 16px;
+            box-shadow: var(--lg-shadow);
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .lp-filter-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--geo-ink-muted);
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .lp-filter-select {
+            width: 100%;
+            font-size: 0.83rem;
+            padding: 0 0.7rem;
+            border-radius: 10px;
+            border: 1px solid var(--geo-border);
+            background: var(--geo-surface-alt, #E6F6FF);
+            color: var(--geo-ink);
+            font-weight: 600;
+            height: 40px;
+            box-sizing: border-box;
+        }
+        /* Mobile Layout & Responsiveness */
         @media (max-width: 767px) {
+            .lp-topbar-inner {
+                padding: 0.6rem 0.9rem;
+            }
             .portal-container {
-                padding: 0.75rem;
+                padding: 0.85rem 0.9rem 2rem;
             }
-            .portal-header {
-                padding: 1.25rem;
-                border-radius: 12px;
-                margin-bottom: 1rem;
+            .lp-masthead {
+                padding: 1.2rem;
             }
-            .portal-header-title {
-                font-size: 1.35rem;
+            .lp-intake-btn {
+                width: 100%;
+                justify-content: center;
             }
-            .portal-stats-row {
+            .lp-ledger-strip {
                 grid-template-columns: 1fr;
-                gap: 0.75rem;
-                padding-top: 1rem;
             }
-            .portal-stat-card {
-                padding: 0.65rem 0.85rem;
+            .lp-ledger-cell {
+                border-right: none;
+                border-bottom: 1px solid var(--geo-border);
+                padding: 0.8rem 1.1rem;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
             }
-            .portal-stat-val {
-                font-size: 1.1rem;
+            .lp-ledger-cell:last-child {
+                border-bottom: none;
+            }
+            .lp-ledger-value {
+                font-size: 1.12rem;
+            }
+            .dashboard-filter-bar {
+                grid-template-columns: 1fr 1fr;
             }
             .program-card {
                 flex-direction: column;
                 align-items: stretch;
-                gap: 1rem;
+                gap: 0.85rem;
                 padding: 1rem;
             }
-            .program-card > div:last-child {
-                align-items: stretch !important;
+            .program-action-col {
+                align-items: stretch;
                 width: 100%;
             }
-            .program-card .btn {
-                width: 100%;
+            .program-card .btn-open-program {
+                min-height: 44px;
             }
             .pw-sticky-header {
                 position: static !important;
@@ -236,7 +467,6 @@
                 font-size: 0.8rem;
             }
         }
-        
         @media (max-width: 991px) {
             #assignRightPanel {
                 display: block !important;
@@ -254,50 +484,30 @@
                 overflow: visible !important;
             }
         }
-        
-        /* Dashboard filter grid styles */
-        .dashboard-filter-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.75rem;
-            margin-bottom: 1.25rem;
-            background: var(--geo-surface, #FFFFFF);
-            padding: 1rem;
-            border: 1px solid var(--pw-border);
-            border-radius: 14px;
-            box-shadow: var(--lg-shadow, 0 1px 3px rgba(0,0,0,0.02));
-            box-sizing: border-box;
-            width: 100%;
-        }
-        @media (max-width: 767px) {
-            .dashboard-filter-bar {
-                grid-template-columns: 1fr 1fr !important;
-            }
-        }
-        /* Bulk Registration Styles (Matching Admin Dashboard) */
+        /* Bulk Registration Styles */
         .premium-container {
             font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);
-            max-width: 800px;
+            max-width: 850px;
             margin: 0 auto;
-            padding: 1.5rem;
+            padding: 0;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 1.25rem;
         }
         .premium-card {
             background: var(--geo-surface, #FFFFFF);
             border-radius: 18px;
-            border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
-            box-shadow: var(--lg-shadow, 0 4px 12px rgba(0, 0, 0, 0.05));
-            padding: 2rem;
+            border: 1px solid var(--geo-border);
+            box-shadow: var(--lg-shadow);
+            padding: 1.75rem;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 1.35rem;
         }
         .flow-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1.25rem;
+            gap: 1.15rem;
         }
         @media (max-width: 600px) {
             .flow-grid {
@@ -306,26 +516,26 @@
         }
         .preview-panel {
             background: var(--geo-surface-alt, #E6F6FF);
-            border: 1px solid var(--geo-border, rgba(190, 200, 202, 0.55));
+            border: 1px solid var(--geo-border);
             border-radius: 12px;
-            padding: 1.25rem;
+            padding: 1.1rem;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.45rem;
             font-size: 0.9rem;
-            color: var(--geo-ink-muted, #3E494A);
+            color: var(--geo-ink-muted);
         }
         .preview-title {
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             font-weight: 700;
-            color: var(--geo-ink-muted, #3E494A);
+            color: var(--geo-ink-muted);
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.2rem;
         }
         .stat-badge {
             background: var(--geo-surface-alt, #E6F6FF);
-            color: var(--geo-ink-muted, #3E494A);
+            color: var(--geo-ink-muted);
             border-radius: 8px;
             padding: 0.35rem 0.75rem;
             font-size: 0.8rem;
@@ -359,24 +569,39 @@
         }
     </style>
 </head>
-<body style="background: var(--geo-canvas, #F3FAFF); color: var(--geo-ink, #041E28); min-height: 100vh; font-family: var(--geo-font-body, 'Plus Jakarta Sans', sans-serif);">
+<body>
+
+    <nav class="lp-topbar" aria-label="Squad Steward Navigation">
+        <div class="lp-topbar-inner">
+            <a href="/" class="lp-brand">
+                <span class="geo-prism-mark" aria-hidden="true">
+                    <img src="/assets/fms-logo.svg" alt="" width="34" height="34" />
+                </span>
+                <span class="lp-brand-text">
+                    <span class="lp-brand-name">Fest Management Soft</span>
+                    <span class="lp-brand-role">Squad Steward Console</span>
+                </span>
+            </a>
+            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme"></button>
+        </div>
+    </nav>
 
     <div class="portal-container">
         
         <!-- Loading State -->
         <div id="portalLoading" class="spinner-large">
             <div class="spinner"></div>
-            <div style="font-size: 0.95rem; font-weight: 600; color: #64748b;">Loading Leader Access Portal...</div>
+            <div style="font-size: 0.94rem; font-weight: 600; color: var(--geo-ink-muted);">Opening Squad Steward Console…</div>
         </div>
 
         <!-- Error State -->
         <div id="portalError" class="hidden">
             <div class="error-card">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286Zm0 13.036h.008v.008H12v-.008Z" />
-                </svg>
-                <h2 id="portalErrorTitle">Access Denied</h2>
-                <p id="portalErrorMessage">The link you followed is invalid, or access has been disabled by the administrator.</p>
+                <div style="display:inline-flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:14px; background:var(--geo-danger-soft, #FEF2F2); color:var(--geo-danger, #DC2626);">
+                    <span data-ui-glyph="shield" data-size="24" data-frame="false"></span>
+                </div>
+                <h2 id="portalErrorTitle">Steward Access Restricted</h2>
+                <p id="portalErrorMessage">The steward link is no longer active or has been revoked by festival coordinators.</p>
             </div>
         </div>
 
@@ -385,60 +610,61 @@
             
             <!-- Dashboard View -->
             <div id="viewDashboard">
-                <!-- A) Top Team Summary Header -->
-                <header class="portal-header">
-                    <div class="portal-header-top">
-                        <div>
-                            <span id="headerInstituteName" class="pw-badge-compact pw-badge-elsewhere" style="margin-bottom:0.5rem; display:inline-block; font-weight: 700; text-transform: uppercase; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1;">FESTIVAL PORTAL</span>
-                            <h1 id="headerTeamName" class="portal-header-title">Team Loading...</h1>
-                            <div class="portal-header-subtitle">Team Leader Access Portal · Registrations Dashboard</div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:0.6rem; padding-top:0.25rem;">
-                            <button type="button" class="geo-theme-switch" data-theme-toggle aria-label="Switch color theme" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);color:#ffffff;"></button>
-                            <button id="btnOpenManageStudents" onclick="openManageStudentsView()" class="btn" style="background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); color:white; font-weight:700; font-size:0.8rem; padding:0.5rem 0.95rem; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:0.45rem; transition:all 0.18s ease;">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                                Register Students (Bulk)
+                <!-- A) Architectural Steward Masthead + 3-Column Hairline Telemetry Ledger -->
+                <header class="lp-masthead-shell">
+                    <div class="lp-masthead">
+                        <img src="../assets/editorial/hero-stage.jpg" alt="" class="lp-masthead-bg" loading="eager" decoding="async" />
+                        <div class="lp-masthead-scrim" aria-hidden="true"></div>
+                        <div class="lp-masthead-inner">
+                            <div>
+                                <span id="headerInstituteName" class="lp-eyebrow">Festival Steward Desk</span>
+                                <h1 id="headerTeamName" class="portal-header-title">House Loading…</h1>
+                                <div class="portal-header-subtitle">Squad Steward Console · Roster &amp; Event Allocation</div>
+                            </div>
+                            <button id="btnOpenManageStudents" onclick="openManageStudentsView()" class="lp-intake-btn">
+                                <span data-ui-glyph="students" data-size="16" data-frame="false"></span>
+                                <span>Batch Squad Intake</span>
                             </button>
                         </div>
                     </div>
-                    
-                    <div class="portal-stats-row">
-                        <div class="portal-stat-card">
-                            <span class="portal-stat-label">Total Students</span>
-                            <div id="statTotalStudents" class="portal-stat-val">0</div>
+
+                    <div class="lp-ledger-strip" role="region" aria-label="Squad Telemetry">
+                        <div class="lp-ledger-cell">
+                            <span class="lp-ledger-label">Squad Roster</span>
+                            <div id="statTotalStudents" class="lp-ledger-value">0</div>
                         </div>
-                        <div class="portal-stat-card">
-                            <span class="portal-stat-label">Gender Split</span>
-                            <div id="statGenderSplit" class="portal-stat-val">— / —</div>
+                        <div class="lp-ledger-cell">
+                            <span class="lp-ledger-label">Gender Split</span>
+                            <div id="statGenderSplit" class="lp-ledger-value">— / —</div>
                         </div>
-                        <div class="portal-stat-card">
-                            <span class="portal-stat-label">Program Slots Assigned</span>
-                            <div id="statTotalRegistrations" class="portal-stat-val">0</div>
+                        <div class="lp-ledger-cell">
+                            <span class="lp-ledger-label">Confirmed Slots</span>
+                            <div id="statTotalRegistrations" class="lp-ledger-value">0</div>
                         </div>
                     </div>
                 </header>
 
-                <!-- B) Program List Area -->
+                <!-- B) Available Events & Entry Sheet -->
                 <section>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--geo-border); padding-bottom:0.75rem;">
-                        <h2 style="font-size:1.25rem; font-weight:800; color:var(--geo-ink, #041E28); margin:0; display:inline-flex; align-items:center; gap:0.45rem;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--geo-accent, #006972)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                            Eligible Programs
-                        </h2>
-                        <span id="totalEligibleProgramsLabel" style="font-size:0.85rem; font-weight:600; color:var(--geo-ink-muted, #3E494A);">0 Programs</span>
+                    <div class="lp-section-head">
+                        <div>
+                            <h2 class="lp-section-title">Available Events</h2>
+                            <p class="lp-section-sub">Filter stage and off-stage events open to your house divisions.</p>
+                        </div>
+                        <span id="totalEligibleProgramsLabel" style="font-size:0.84rem; font-weight:700; color:var(--geo-ink-muted); font-variant-numeric:tabular-nums; white-space:nowrap; flex-shrink:0;">0 Events</span>
                     </div>
 
-                    <!-- Dashboard Program Filters -->
+                    <!-- Dashboard Event Filters -->
                     <div class="dashboard-filter-bar">
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Category</label>
-                            <select id="dashFilterCategory" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
-                                <option value="">All Categories</option>
+                            <label for="dashFilterCategory" class="lp-filter-label">Division</label>
+                            <select id="dashFilterCategory" class="lp-filter-select">
+                                <option value="">All Divisions</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Gender</label>
-                            <select id="dashFilterGender" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
+                            <label for="dashFilterGender" class="lp-filter-label">Gender</label>
+                            <select id="dashFilterGender" class="lp-filter-select">
                                 <option value="">All Genders</option>
                                 <option value="Boys">Boys</option>
                                 <option value="Girls">Girls</option>
@@ -446,17 +672,17 @@
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Program Type</label>
-                            <select id="dashFilterType" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
-                                <option value="">All Types</option>
+                            <label for="dashFilterType" class="lp-filter-label">Format</label>
+                            <select id="dashFilterType" class="lp-filter-select">
+                                <option value="">All Formats</option>
                                 <option value="individual">Individual</option>
                                 <option value="group">Group</option>
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.7rem; font-weight:700; color:var(--geo-ink-muted, #3E494A); margin-bottom:0.25rem; text-transform:uppercase;">Location</label>
-                            <select id="dashFilterLocation" style="width:100%; font-size:0.8rem; padding:0.4rem 0.6rem; border-radius:8px; border:1px solid var(--pw-border); background:var(--geo-surface-alt, #E6F6FF); color:var(--geo-ink, #041E28); font-weight:500; height:36px; box-sizing:border-box;">
-                                <option value="">All Locations</option>
+                            <label for="dashFilterLocation" class="lp-filter-label">Venue Type</label>
+                            <select id="dashFilterLocation" class="lp-filter-select">
+                                <option value="">All Venues</option>
                             </select>
                         </div>
                     </div>
@@ -473,10 +699,10 @@
                     <div class="premium-card">
                         <div style="border-bottom: 1px solid var(--geo-border); padding-bottom: 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
                             <div>
-                                <h2 style="margin:0; font-size:1.4rem; font-weight:800; color:var(--geo-ink, #041E28);">Student Registration</h2>
-                                <p style="margin:0.25rem 0 0 0; font-size:0.875rem; color:var(--geo-ink-muted, #3E494A);">Enroll multiple students at once into a specific category, gender, and class for your team.</p>
+                                <h2 style="margin:0; font-size:1.35rem; font-weight:800; color:var(--geo-ink, #041E28);">Batch Squad Intake</h2>
+                                <p style="margin:0.25rem 0 0 0; font-size:0.875rem; color:var(--geo-ink-muted, #3E494A);">Enroll multiple participants at once into a division, gender, and class for your house.</p>
                             </div>
-                            <button class="btn btn-secondary" id="btnBackFromManage" style="min-height:38px; font-weight:700; display:inline-flex; align-items:center; gap:0.35rem;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+                            <button class="btn btn-secondary" id="btnBackFromManage" style="min-height:42px; font-weight:700; display:inline-flex; align-items:center; gap:0.35rem;"><span data-ui-glyph="chevronLeft" data-size="15" data-frame="false"></span>Back to Steward</button>
                         </div>
 
                         <!-- Sequence Dropdowns -->
@@ -566,13 +792,13 @@
                     <div class="premium-card" style="margin-top: 1.25rem;">
                         <div style="border-bottom: 1px solid var(--geo-border); padding-bottom: 0.75rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--geo-ink, #041E28);">Current Team Members</h3>
-                                <p style="margin:0.2rem 0 0 0; font-size:0.8rem; color:var(--geo-ink-muted, #3E494A);">Registered students currently in your team.</p>
+                                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--geo-ink, #041E28);">Current House Roster</h3>
+                                <p style="margin:0.2rem 0 0 0; font-size:0.8rem; color:var(--geo-ink-muted, #3E494A);">Registered participants currently assigned to your house.</p>
                             </div>
                             <span id="mgTeamMemberCount" class="stat-badge" style="font-weight:700;">0 members</span>
                         </div>
                         <div id="mgTeamMembersList" style="max-height: 350px; overflow-y: auto; padding-top: 0.25rem;">
-                            <div class="pw-empty" style="padding:1.5rem;text-align:center;color:var(--geo-ink-subtle, #63747C);font-size:0.8rem;">No students in team yet.</div>
+                            <div class="pw-empty" style="padding:1.5rem;text-align:center;color:var(--geo-ink-subtle, #63747C);font-size:0.8rem;">No participants enrolled yet.</div>
                         </div>
                     </div>
                 </div>
@@ -603,9 +829,9 @@
                             </div>
                         </div>
                         <div class="pw-header-right" id="assignHeaderBackContainer" style="display:flex; justify-content:flex-end; align-items:center;">
-                            <button class="btn btn-secondary btn-sm" id="btnBackToDashboard" style="font-weight:700; font-size:0.8rem; display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:8px; border:1px solid var(--geo-border-strong); background:var(--geo-surface-alt); color:var(--geo-ink); cursor:pointer; transition:all 0.18s ease;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                                <span>Back to Programs</span>
+                            <button class="btn btn-secondary btn-sm" id="btnBackToDashboard" style="min-height:42px; font-weight:700; font-size:0.82rem; display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.95rem; border-radius:10px; border:1px solid var(--geo-border-strong); background:var(--geo-surface-alt); color:var(--geo-ink); cursor:pointer; transition:all 0.18s ease;">
+                                <span data-ui-glyph="chevronLeft" data-size="14" data-frame="false"></span>
+                                <span>Back to Events</span>
                             </button>
                         </div>
                     </div>

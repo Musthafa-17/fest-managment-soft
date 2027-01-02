@@ -31,6 +31,38 @@ function readImageAsDataUrl(file, onLoad) {
   reader.readAsDataURL(file);
 }
 
+const POSTER_FRAME_PRESETS = [
+  { id: "classic", label: "Classic" },
+  { id: "editorial", label: "Editorial Split" },
+  { id: "podium", label: "Podium Glow" },
+];
+
+const POSTER_ASPECT_MODES = [
+  { id: "auto", label: "Auto" },
+  { id: "square", label: "Square 1:1" },
+  { id: "portrait", label: "Portrait 4:5" },
+];
+
+function getFrameContainerClass(frameStyle) {
+  if (frameStyle === "editorial") {
+    return "border-2 ring-1 ring-inset ring-white/25 shadow-xl";
+  }
+  if (frameStyle === "podium") {
+    return "ring-2 ring-amber-400/50 shadow-[0_24px_48px_-14px_rgba(245,158,11,0.28)]";
+  }
+  return "";
+}
+
+function getAspectContainerClass(aspectMode) {
+  if (aspectMode === "square") {
+    return "aspect-square flex flex-col justify-between";
+  }
+  if (aspectMode === "portrait") {
+    return "aspect-[4/5] flex flex-col justify-between";
+  }
+  return "";
+}
+
 function PosterCustomizerBar({
   themeId,
   onSelectTheme,
@@ -41,6 +73,14 @@ function PosterCustomizerBar({
   onClearBackdrop,
   backdropGallery = "event",
   taglinePlaceholder = "Optional subtitle or event tagline...",
+  frameStyle = "classic",
+  onFrameStyleChange,
+  aspectMode = "auto",
+  onAspectModeChange,
+  scrimOpacity = 55,
+  onScrimOpacityChange,
+  showQr,
+  onToggleQr,
 }) {
   const galleryList =
     backdropGallery === "team" ? TEAM_POSTER_BACKGROUNDS : EVENT_POSTER_BACKGROUNDS;
@@ -71,6 +111,54 @@ function PosterCustomizerBar({
           })}
         </div>
       </div>
+
+      {(onFrameStyleChange || onAspectModeChange) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--color-line)]/70">
+          {onFrameStyleChange && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)] mr-1">
+                Frame
+              </span>
+              {POSTER_FRAME_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => onFrameStyleChange(preset.id)}
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold border transition-colors ${
+                    frameStyle === preset.id
+                      ? "liquid-glass-pill-active border-transparent"
+                      : "liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {onAspectModeChange && (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)] mr-1">
+                Ratio
+              </span>
+              {POSTER_ASPECT_MODES.map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => onAspectModeChange(mode.id)}
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold border transition-colors ${
+                    aspectMode === mode.id
+                      ? "liquid-glass-pill-active border-transparent"
+                      : "liquid-glass-input text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Authentic Main-Soft Backdrop Gallery */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -110,8 +198,36 @@ function PosterCustomizerBar({
           onChange={(e) => onTaglineChange(e.target.value)}
           placeholder={taglinePlaceholder}
           aria-label="Poster custom tagline"
-          className="flex-1 min-w-[180px] rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
+          className="flex-1 min-w-[160px] rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs text-[var(--color-ink)]"
         />
+        {backdropUrl && onScrimOpacityChange && (
+          <label className="inline-flex items-center gap-1.5 rounded-lg liquid-glass-input px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink-soft)] whitespace-nowrap">
+            <span>Scrim {scrimOpacity}%</span>
+            <input
+              type="range"
+              min="15"
+              max="85"
+              step="5"
+              value={scrimOpacity}
+              onChange={(e) => onScrimOpacityChange(Number(e.target.value))}
+              aria-label="Backdrop overlay contrast"
+              className="w-16 accent-[var(--color-sky-700)]"
+            />
+          </label>
+        )}
+        {typeof showQr === "boolean" && onToggleQr && (
+          <button
+            type="button"
+            onClick={() => onToggleQr(!showQr)}
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border transition-colors whitespace-nowrap ${
+              showQr
+                ? "liquid-glass-pill-active border-transparent"
+                : "liquid-glass-input text-[var(--color-ink-soft)]"
+            }`}
+          >
+            {showQr ? "QR On" : "QR Off"}
+          </button>
+        )}
         <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg liquid-glass-input px-2.5 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-sky-700)] whitespace-nowrap">
           <ImagePlus className="h-3.5 w-3.5 text-[var(--color-sky-700)]" />
           <span>{backdropUrl ? "Replace Photo" : "Custom Photo"}</span>
@@ -705,6 +821,10 @@ export function EventPosterModal({
   const [themeId, setThemeId] = useState(posterTheme || "light");
   const [tagline, setTagline] = useState("");
   const [backdropUrl, setBackdropUrl] = useState("");
+  const [frameStyle, setFrameStyle] = useState("classic");
+  const [aspectMode, setAspectMode] = useState("auto");
+  const [scrimOpacity, setScrimOpacity] = useState(60);
+  const [showQr, setShowQr] = useState(true);
 
   useEffect(() => {
     setThemeId(posterTheme || "light");
@@ -737,9 +857,9 @@ export function EventPosterModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/65 p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+      <div className="animate-surface-in w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-2xl liquid-glass p-4 sm:p-6 text-[var(--color-ink)] shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
           <h3 className="font-display text-base font-bold text-[var(--color-sky-950)]">
             Event Winner Poster
@@ -796,33 +916,48 @@ export function EventPosterModal({
           backdropUrl={backdropUrl}
           onBackdropUpload={setBackdropUrl}
           onClearBackdrop={() => setBackdropUrl("")}
+          frameStyle={frameStyle}
+          onFrameStyleChange={setFrameStyle}
+          aspectMode={aspectMode}
+          onAspectModeChange={setAspectMode}
+          scrimOpacity={scrimOpacity}
+          onScrimOpacityChange={setScrimOpacity}
+          showQr={showQr}
+          onToggleQr={setShowQr}
         />
 
         <div
           ref={ref}
-          className={`relative overflow-hidden rounded-3xl p-7 border ${theme.containerClass}`}
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-7 border ${theme.containerClass} ${getFrameContainerClass(frameStyle)} ${getAspectContainerClass(aspectMode)}`}
         >
           {backdropUrl && (
             <>
               <img
                 src={backdropUrl}
                 alt=""
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
               />
               <div
-                className={`pointer-events-none absolute inset-0 ${
-                  theme.dark ? "bg-slate-950/60" : "bg-white/65"
-                }`}
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundColor: theme.dark
+                    ? `rgba(2, 6, 23, ${scrimOpacity / 100})`
+                    : `rgba(255, 255, 255, ${scrimOpacity / 100})`,
+                }}
               />
             </>
           )}
 
-          <div className="relative z-10 flex items-start justify-between gap-4">
-            <div>
+          <div
+            className={`relative z-10 flex items-start justify-between gap-4 ${
+              frameStyle === "editorial" ? "pb-3 border-b border-current/15" : ""
+            }`}
+          >
+            <div className="min-w-0">
               <p className={`text-[11px] font-bold uppercase tracking-[0.16em] ${theme.eyebrowClass}`}>
                 {settings?.instituteName} · {settings?.festivalTitle}
               </p>
-              <h4 className="mt-1 font-display text-3xl font-bold leading-tight">
+              <h4 className="mt-1 font-display text-2xl sm:text-3xl font-bold leading-tight break-words">
                 {result.programName}
               </h4>
               <p className={`mt-1 text-xs font-semibold ${theme.mutedClass}`}>
@@ -840,17 +975,19 @@ export function EventPosterModal({
                 </p>
               )}
             </div>
-            <div className="bg-white p-1.5 rounded-xl border border-sky-200 shrink-0">
-              <QRCodeSVG
-                value={`${FESTIVAL_DOMAIN}/results?q=${encodeURIComponent(
-                  result.programCode || result.programName,
-                )}`}
-                size={52}
-              />
-            </div>
+            {showQr && (
+              <div className="bg-white p-1.5 rounded-xl border border-sky-200 shrink-0">
+                <QRCodeSVG
+                  value={`${FESTIVAL_DOMAIN}/results?q=${encodeURIComponent(
+                    result.programCode || result.programName,
+                  )}`}
+                  size={52}
+                />
+              </div>
+            )}
           </div>
 
-          <div className="relative z-10 mt-6 space-y-2.5">
+          <div className="relative z-10 mt-5 space-y-2.5">
             {(result.winners || []).slice(0, 5).map((w, idx) => (
               <div
                 key={idx}
@@ -922,6 +1059,9 @@ export function TeamStandingsPosterModal({
   const [themeId, setThemeId] = useState(posterTheme || "light");
   const [tagline, setTagline] = useState("");
   const [backdropUrl, setBackdropUrl] = useState("");
+  const [frameStyle, setFrameStyle] = useState("classic");
+  const [aspectMode, setAspectMode] = useState("auto");
+  const [scrimOpacity, setScrimOpacity] = useState(60);
 
   useEffect(() => {
     setThemeId(posterTheme || "light");
@@ -952,9 +1092,9 @@ export function TeamStandingsPosterModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/65 p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+      <div className="animate-surface-in w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-2xl liquid-glass p-4 sm:p-6 text-[var(--color-ink)] shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
           <h3 className="font-display text-base font-bold text-[var(--color-sky-950)]">
             Team Standings Poster
@@ -1005,38 +1145,49 @@ export function TeamStandingsPosterModal({
           onClearBackdrop={() => setBackdropUrl("")}
           backdropGallery="team"
           taglinePlaceholder="e.g. Grand Finale Standings · Day 2"
+          frameStyle={frameStyle}
+          onFrameStyleChange={setFrameStyle}
+          aspectMode={aspectMode}
+          onAspectModeChange={setAspectMode}
+          scrimOpacity={scrimOpacity}
+          onScrimOpacityChange={setScrimOpacity}
         />
 
         <div
           ref={ref}
-          className={`relative overflow-hidden rounded-3xl p-8 border ${theme.containerClass}`}
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 border ${theme.containerClass} ${getFrameContainerClass(frameStyle)} ${getAspectContainerClass(aspectMode)}`}
         >
           {backdropUrl && (
             <>
               <img
                 src={backdropUrl}
                 alt=""
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
               />
               <div
-                className={`pointer-events-none absolute inset-0 ${
-                  theme.dark ? "bg-slate-950/60" : "bg-white/65"
-                }`}
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundColor: theme.dark
+                    ? `rgba(2, 6, 23, ${scrimOpacity / 100})`
+                    : `rgba(255, 255, 255, ${scrimOpacity / 100})`,
+                }}
               />
             </>
           )}
 
           <div className="relative z-10">
-            <p className={`text-xs font-semibold uppercase tracking-widest ${theme.eyebrowClass}`}>
-              {settings?.instituteName}
-            </p>
-            <h4 className="mt-1 font-display text-3xl font-bold">
-              {settings?.festivalTitle}
-            </h4>
-            <p className={`text-xs ${theme.mutedClass}`}>
-              {tagline.trim() ||
-                `Official Championship Standings · ${publishedCount} Events Published · ${FESTIVAL_HOST}`}
-            </p>
+            <div className={frameStyle === "editorial" ? "pb-3 border-b border-current/15" : ""}>
+              <p className={`text-xs font-semibold uppercase tracking-widest ${theme.eyebrowClass}`}>
+                {settings?.instituteName}
+              </p>
+              <h4 className="mt-1 font-display text-2xl sm:text-3xl font-bold">
+                {settings?.festivalTitle}
+              </h4>
+              <p className={`text-xs ${theme.mutedClass}`}>
+                {tagline.trim() ||
+                  `Official Championship Standings · ${publishedCount} Events Published · ${FESTIVAL_HOST}`}
+              </p>
+            </div>
 
             <div className="mt-6 space-y-3">
               {leaderboard.map((t, i) => (
@@ -1044,18 +1195,18 @@ export function TeamStandingsPosterModal({
                   key={t.id}
                   className={`flex items-center justify-between rounded-2xl border px-4 py-3 ${theme.cardClass}`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className={`font-mono text-base font-bold ${theme.rankClass}`}>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className={`font-mono text-base font-bold shrink-0 ${theme.rankClass}`}>
                       #{i + 1}
                     </span>
-                    <div>
-                      <p className="font-bold">{t.name}</p>
-                      <p className={`text-[11px] ${theme.mutedClass}`}>
+                    <div className="min-w-0">
+                      <p className="font-bold truncate">{t.name}</p>
+                      <p className={`text-[11px] truncate ${theme.mutedClass}`}>
                         {t.firstCount}×1st · {t.secondCount}×2nd · {t.thirdCount}×3rd
                       </p>
                     </div>
                   </div>
-                  <span className={`font-mono text-xl font-bold tabular-nums ${theme.accentScoreClass}`}>
+                  <span className={`font-mono text-xl font-bold tabular-nums shrink-0 ${theme.accentScoreClass}`}>
                     {formatPoints(t.totalPoints)}
                   </span>
                 </div>
@@ -1082,6 +1233,9 @@ export function ChampionPosterModal({
   const [themeId, setThemeId] = useState(posterTheme || "light");
   const [tagline, setTagline] = useState("");
   const [backdropUrl, setBackdropUrl] = useState("");
+  const [frameStyle, setFrameStyle] = useState("classic");
+  const [aspectMode, setAspectMode] = useState("auto");
+  const [scrimOpacity, setScrimOpacity] = useState(60);
 
   useEffect(() => {
     setThemeId(posterTheme || "light");
@@ -1112,9 +1266,9 @@ export function ChampionPosterModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-slate-950/65 p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="animate-surface-in w-full max-w-xl rounded-2xl liquid-glass p-5 sm:p-6 text-[var(--color-ink)] shadow-2xl">
+      <div className="animate-surface-in w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-2xl liquid-glass p-4 sm:p-6 text-[var(--color-ink)] shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] pb-3 mb-4">
           <h3 className="font-display text-base font-bold text-[var(--color-sky-950)]">
             Top Scorers Champion Poster
@@ -1169,42 +1323,53 @@ export function ChampionPosterModal({
           onBackdropUpload={setBackdropUrl}
           onClearBackdrop={() => setBackdropUrl("")}
           taglinePlaceholder="e.g. Individual Honour Roll · Star & Pen Winners"
+          frameStyle={frameStyle}
+          onFrameStyleChange={setFrameStyle}
+          aspectMode={aspectMode}
+          onAspectModeChange={setAspectMode}
+          scrimOpacity={scrimOpacity}
+          onScrimOpacityChange={setScrimOpacity}
         />
 
         <div
           ref={ref}
-          className={`relative overflow-hidden rounded-3xl p-8 border ${theme.containerClass}`}
+          className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 border ${theme.containerClass} ${getFrameContainerClass(frameStyle)} ${getAspectContainerClass(aspectMode)}`}
         >
           {backdropUrl && (
             <>
               <img
                 src={backdropUrl}
                 alt=""
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
               />
               <div
-                className={`pointer-events-none absolute inset-0 ${
-                  theme.dark ? "bg-slate-950/60" : "bg-white/65"
-                }`}
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundColor: theme.dark
+                    ? `rgba(2, 6, 23, ${scrimOpacity / 100})`
+                    : `rgba(255, 255, 255, ${scrimOpacity / 100})`,
+                }}
               />
             </>
           )}
 
           <div className="relative z-10">
-            <p className={`text-xs font-semibold uppercase tracking-widest ${theme.eyebrowClass}`}>
-              {settings?.instituteName} · {settings?.festivalTitle}
-            </p>
-            <h4 className="mt-1 font-display text-3xl font-bold">
-              Star &amp; Pen of the Fest Champions
-            </h4>
-            <p className={`text-xs ${theme.mutedClass}`}>
-              {tagline.trim() ||
-                `Individual Point Leaders · ${starAndPen.scopeLabel} · ${FESTIVAL_HOST}`}
-            </p>
+            <div className={frameStyle === "editorial" ? "pb-3 border-b border-current/15" : ""}>
+              <p className={`text-xs font-semibold uppercase tracking-widest ${theme.eyebrowClass}`}>
+                {settings?.instituteName} · {settings?.festivalTitle}
+              </p>
+              <h4 className="mt-1 font-display text-2xl sm:text-3xl font-bold">
+                Star &amp; Pen of the Fest Champions
+              </h4>
+              <p className={`text-xs ${theme.mutedClass}`}>
+                {tagline.trim() ||
+                  `Individual Point Leaders · ${starAndPen.scopeLabel} · ${FESTIVAL_HOST}`}
+              </p>
+            </div>
 
             {(starAndPen.star.contenders.length > 0 ||
               starAndPen.pen.contenders.length > 0) && (
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className={`rounded-xl border p-3 ${theme.cardClass}`}>
                   <p className={`text-[10px] font-bold uppercase ${theme.rankClass}`}>
                     {starAndPen.star.title}

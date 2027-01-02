@@ -55,10 +55,10 @@ html[data-ui-orbs="on"] body.dashboard-body::before {
     display: none !important;
 }
 
-/* Stitch Persistent Left Navigation Rail (244px) */
+/* Architectural Left Studio Rail (248px) */
 body.dashboard-body .sidebar {
     width: var(--sidebar-width);
-    background: var(--lg-surface);
+    background: var(--geo-surface);
     border-right: 1px solid var(--geo-border);
     box-shadow: none;
     padding: 0;
@@ -66,8 +66,9 @@ body.dashboard-body .sidebar {
 
 body.dashboard-body .sidebar-brand {
     height: 68px;
-    padding: 0 1rem 0 1.25rem;
+    padding: 0 1rem 0 1.2rem;
     border-bottom: 1px solid var(--geo-border);
+    background: var(--geo-surface-alt);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -76,70 +77,77 @@ body.dashboard-body .sidebar-brand {
 
 body.dashboard-body .sidebar-brand h2 {
     font-family: var(--geo-font-display);
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--geo-ink);
 }
 
 body.dashboard-body .sidebar-nav {
-    padding: 1rem 0.85rem 1.75rem;
-    gap: 0.2rem;
+    padding: 0.9rem 0.75rem 1.75rem;
+    gap: 0.16rem;
 }
 
 body.dashboard-body .sidebar-section-label {
     font-family: var(--geo-font-body);
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-transform: none;
     color: var(--geo-ink-soft);
-    padding: 1rem 0.85rem 0.35rem;
+    padding: 0.9rem 0.75rem 0.3rem;
     margin: 0;
 }
 
 body.dashboard-body .sidebar-section-label:first-child {
-    padding-top: 0.2rem;
+    padding-top: 0.15rem;
 }
 
+body.dashboard-body:not(.standalone-mode) .sidebar .nav-item,
 body.dashboard-body .sidebar .nav-item {
-    min-height: 42px;
-    padding: 0.5rem 0.9rem;
-    border-radius: 9999px;
-    gap: 0.7rem;
+    position: relative;
+    min-height: 40px;
+    height: auto;
+    padding: 0.48rem 0.85rem;
+    border-radius: 11px !important;
+    gap: 0.68rem;
     font-family: var(--geo-font-body);
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: 0.865rem;
+    font-weight: 500;
     color: var(--geo-ink-muted);
-    border: 1px solid transparent;
-    transition: background-color 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
-    box-shadow: none;
+    border: 1px solid transparent !important;
+    transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out;
+    box-shadow: none !important;
 }
 
 body.dashboard-body .sidebar .nav-item .icon {
-    opacity: 0.88;
+    opacity: 0.86;
     flex-shrink: 0;
+    color: var(--geo-ink-muted);
 }
 
+body.dashboard-body:not(.standalone-mode) .sidebar .nav-item:hover,
 body.dashboard-body .sidebar .nav-item:hover {
-    background: var(--geo-surface-alt);
-    color: var(--geo-ink);
+    background: var(--geo-surface-alt) !important;
+    color: var(--geo-ink) !important;
 }
 
+body.dashboard-body:not(.standalone-mode) .sidebar .nav-item.active,
 body.dashboard-body .sidebar .nav-item.active {
-    background: var(--accent-gradient) !important;
-    color: var(--geo-on-accent) !important;
+    background: var(--geo-accent-soft) !important;
+    color: var(--geo-accent-ink) !important;
     font-weight: 700;
-    border-color: transparent !important;
-    box-shadow: 0 6px 16px rgba(var(--geo-accent-rgb), 0.26) !important;
+    border-color: rgba(var(--geo-accent-rgb), 0.30) !important;
+    box-shadow: inset 3px 0 0 var(--geo-accent) !important;
 }
 
+body.dashboard-body:not(.standalone-mode) .sidebar .nav-item.active .icon,
 body.dashboard-body .sidebar .nav-item.active .icon {
     opacity: 1;
-    color: var(--geo-on-accent) !important;
+    color: var(--geo-accent) !important;
 }
 
-/* Main workspace shell — translucent ice-blue frosted topbar */
+/* Main workspace shell — crisp ice-blue translucent topbar */
 body.dashboard-body .main-content {
     margin-left: var(--sidebar-width);
     background: var(--geo-canvas);
@@ -303,6 +311,8 @@ body.dashboard-body .content-area {
     padding: clamp(1.4rem, 2.5vw, 2.25rem) clamp(1.25rem, 2.5vw, 2.25rem) 4rem !important;
     max-width: 1320px;
     width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     margin: 0 auto;
 }
 
@@ -311,12 +321,13 @@ body.dashboard-body .stat-card,
 body.dashboard-body .bento-stat-tile,
 body.dashboard-body .chart-card,
 body.dashboard-body .panel-card {
-    background: var(--lg-surface);
-    border: 1px solid var(--lg-border);
+    background: var(--geo-surface);
+    border: 1px solid var(--geo-border);
     border-radius: 20px;
-    box-shadow: var(--geo-shadow-sm), inset 0 1px 0 var(--ui-specular-top);
-    backdrop-filter: blur(calc(var(--ui-glass-blur) * 0.72)) saturate(165%);
-    -webkit-backdrop-filter: blur(calc(var(--ui-glass-blur) * 0.72)) saturate(165%);
+    box-shadow: var(--geo-shadow-sm);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    min-width: 0;
 }
 
 body.dashboard-body .institutes-toolbar-card,
@@ -327,6 +338,7 @@ body.dashboard-body .institutes-table-card {
     box-shadow: var(--geo-shadow-sm);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+    min-width: 0;
 }
 
 /* Vibrant Chromatic Stitch Accents for Bento Stat Tiles */
@@ -499,6 +511,8 @@ body.dashboard-body #impersonationBanner {
 @media (max-width: 1024px) {
     body.dashboard-body .main-content {
         margin-left: 0 !important;
+        min-width: 0;
+        max-width: 100%;
     }
     body.dashboard-body header.topbar {
         padding: 0.65rem 0.9rem !important;
@@ -506,6 +520,8 @@ body.dashboard-body #impersonationBanner {
         min-height: 60px;
         flex-wrap: wrap;
         row-gap: 0.5rem;
+        max-width: 100%;
+        box-sizing: border-box;
     }
     body.dashboard-body .cmd-trigger-label,
     body.dashboard-body .cmd-trigger-kbd {

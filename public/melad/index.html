@@ -200,7 +200,10 @@
             border-radius: 24px;
             overflow: hidden;
             border: 1px solid var(--geo-border);
-            background: #00161E;
+            background:
+                radial-gradient(circle at 82% 18%, rgba(0, 148, 127, 0.34), transparent 52%),
+                radial-gradient(circle at 18% 82%, rgba(0, 108, 74, 0.28), transparent 55%),
+                #00161E;
             box-shadow: var(--geo-shadow-md);
             min-height: clamp(320px, 42vw, 450px);
             display: flex;
@@ -215,6 +218,8 @@
             object-fit: cover;
             object-position: center;
             display: block;
+            color: transparent;
+            font-size: 0;
         }
         .hero-stage-scrim {
             position: absolute;
@@ -307,12 +312,10 @@
         .count-strip {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            background: var(--lg-surface);
-            -webkit-backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(165%);
-            backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(165%);
-            border: 1px solid var(--lg-border);
+            background: var(--geo-surface);
+            border: 1px solid var(--geo-border);
             border-radius: 20px;
-            box-shadow: var(--geo-shadow-sm), inset 0 1px 0 var(--ui-specular-top);
+            box-shadow: var(--geo-shadow-sm);
             overflow: hidden;
         }
         .count-cell {
@@ -514,55 +517,98 @@
         }
         .pillars-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            gap: 1.15rem;
+            align-items: stretch;
         }
         .pillar-card {
-            padding: 1.75rem;
+            position: relative;
+            overflow: hidden;
+            padding: 1.65rem 1.75rem;
             border-radius: 20px;
-            border: 1px solid var(--lg-border);
-            border-top: 3px solid var(--geo-accent);
-            background: var(--lg-surface);
-            -webkit-backdrop-filter: blur(calc(var(--ui-glass-blur, 14px) * 0.72)) saturate(165%);
-            backdrop-filter: blur(calc(var(--ui-glass-blur, 14px) * 0.72)) saturate(165%);
-            box-shadow: var(--geo-shadow-sm), inset 0 1px 0 var(--ui-specular-top);
+            border: 1px solid var(--geo-border);
+            background: var(--geo-surface);
+            box-shadow: var(--geo-shadow-sm);
             display: flex;
             flex-direction: column;
             gap: 0.85rem;
+            min-width: 0;
             transition: transform 140ms ease-out, box-shadow 140ms ease-out, border-color 140ms ease-out;
         }
-        .pillar-card:nth-child(2) { border-top-color: var(--geo-secondary); }
-        .pillar-card:nth-child(3) { border-top-color: var(--geo-success); }
+        .pillar-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--geo-accent);
+            pointer-events: none;
+        }
+        .pillar-card.pillar-flagship {
+            grid-row: span 2;
+            justify-content: space-between;
+            background:
+                radial-gradient(320px circle at 100% 0%, rgba(var(--geo-accent-rgb), 0.10), transparent 65%),
+                var(--geo-surface);
+        }
+        .pillar-card.pillar-split {
+            display: grid;
+            grid-template-columns: 62px minmax(0, 1fr);
+            gap: 1rem;
+            align-items: start;
+        }
+        .pillar-card:nth-child(2)::before { background: var(--geo-secondary); }
+        .pillar-card:nth-child(3)::before { background: var(--geo-success); }
         .pillar-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-2px);
             box-shadow: var(--geo-shadow-md);
         }
         .pillar-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: fit-content;
-            padding: 0.25rem 0.65rem;
-            border-radius: 8px;
-            background: var(--geo-accent-soft);
+            display: block;
             font-family: var(--geo-font-mono);
-            font-size: 0.76rem;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            font-variant-numeric: tabular-nums;
+            color: var(--geo-accent);
+        }
+        .pillar-card.pillar-flagship .pillar-num-row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid var(--geo-border);
+        }
+        .pillar-flagship .pillar-num {
+            font-size: clamp(2.3rem, 3.8vw, 3.1rem);
+        }
+        .pillar-kicker {
+            font-family: var(--geo-font-mono);
+            font-size: 0.72rem;
             font-weight: 700;
-            letter-spacing: 0.06em;
-            color: var(--geo-accent-ink);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--geo-ink-soft);
         }
         .pillar-card:nth-child(2) .pillar-num {
-            background: var(--geo-secondary-soft);
-            color: var(--geo-secondary-ink);
+            color: var(--geo-secondary);
         }
         .pillar-card:nth-child(3) .pillar-num {
-            background: var(--geo-success-soft);
-            color: var(--geo-success-ink);
+            color: var(--geo-success);
+        }
+        .pillar-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            min-width: 0;
         }
         .pillar-title {
             margin: 0;
-            font-size: 1.12rem;
-            font-weight: 700;
+            font-size: 1.14rem;
+            font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--geo-ink);
         }
@@ -572,6 +618,18 @@
             line-height: 1.6;
             color: var(--geo-ink-muted);
         }
+        .pillar-example {
+            margin-top: 0.35rem;
+            padding-top: 0.65rem;
+            border-top: 1px dashed var(--geo-border-strong);
+            font-family: var(--geo-font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--geo-accent-ink);
+            overflow-wrap: anywhere;
+        }
+        .pillar-card:nth-child(2) .pillar-example { color: var(--geo-secondary-ink); }
+        .pillar-card:nth-child(3) .pillar-example { color: var(--geo-success-ink); }
 
         /* ── Quiet Footer (holds theme switcher cleanly out of the header) ── */
         .home-footer {
@@ -607,10 +665,13 @@
             .hero-header-grid,
             .hero-stage-overlay,
             .featured-card,
-            .guide-intro-row {
+            .guide-intro-row,
+            .pillars-grid {
                 grid-template-columns: 1fr;
             }
-            .pillars-grid,
+            .pillar-card.pillar-flagship {
+                grid-row: auto;
+            }
             .fest-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -643,7 +704,14 @@
             .home-brand-short { display: inline; }
             .home-nav-links { display: none; }
             .hero-slug-form { flex-direction: column; }
-            .pillars-grid,
+            .pillar-card.pillar-split {
+                grid-template-columns: 1fr;
+                gap: 0.55rem;
+                padding: 1.3rem 1.25rem;
+            }
+            .pillar-card.pillar-split .pillar-num {
+                font-size: 1.75rem;
+            }
             .fest-grid {
                 grid-template-columns: 1fr;
             }
@@ -655,7 +723,7 @@
         <div class="home-nav-inner">
             <a href="/" class="home-brand" aria-label="Fest Management Soft home">
                 <span class="geo-prism-mark" aria-hidden="true" style="width:32px;height:32px;">
-                    <img src="/assets/fms-logo.svg" alt="FMS" width="32" height="32" referrerpolicy="no-referrer" />
+                    <img src="/assets/fms-logo.svg" alt="FMS" width="32" height="32" />
                 </span>
                 <span class="home-brand-full">Fest Management Soft</span>
                 <span class="home-brand-short">FestSoft</span>
@@ -689,11 +757,11 @@
             <div class="hero-stage-shell">
                 <img
                     src="/assets/editorial/hero-stage.jpg"
-                    alt="Modern cultural festival auditorium stage illuminated at blue hour"
+                    alt=""
+                    aria-hidden="true"
                     class="hero-stage-img"
                     loading="eager"
                     decoding="async"
-                    referrerpolicy="no-referrer"
                     onerror="this.style.display='none'"
                 />
                 <div class="hero-stage-scrim" aria-hidden="true"></div>
@@ -706,14 +774,14 @@
                                 type="text"
                                 id="slugJumpInput"
                                 class="hero-slug-input"
-                                placeholder="Enter festival code"
+                                placeholder="e.g. kalolsavam-2026"
                                 aria-label="Enter festival code to open its portal"
                                 autocomplete="off"
                                 spellcheck="false"
                             />
                             <button type="submit" class="hero-launcher-btn">Open Portal</button>
                         </form>
-                        <div class="hero-slug-hint">Jump straight to your festival’s live scoreboard, schedule, and results.</div>
+                        <div class="hero-slug-hint">Jump straight to live stage standings, schedules, and declarations — e.g. kalolsavam-2026.</div>
                         <div class="hero-slug-error" id="slugJumpError" role="alert"></div>
                     </div>
                 </div>
@@ -747,7 +815,7 @@
                 </div>
             </div>
             <div class="featured-media" aria-hidden="true">
-                <img src="/assets/editorial/portal-fins.jpg" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+                <img src="/assets/editorial/portal-fins.jpg" alt="" loading="eager" decoding="async" onerror="this.style.display='none'" />
             </div>
         </section>
 
@@ -762,7 +830,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
                     </svg>
-                    <input type="search" id="directorySearch" class="dir-search-input" placeholder="Search name or city…" autocomplete="off" />
+                    <input type="search" id="directorySearch" class="dir-search-input" placeholder="Search fest, venue, or city (e.g. Kozhikode)..." autocomplete="off" />
                 </div>
             </div>
             <div class="fest-grid" id="directoryGrid">
@@ -776,26 +844,38 @@
         <section id="about" class="guide-section" aria-label="About the platform">
             <div class="guide-intro-row">
                 <h2 class="section-h2">Built for calm, rapid festival execution</h2>
-                <p class="guide-summary" id="aboutSummary">Designed for organizers, teachers, and judges to score, verify, and publish cultural and arts festivals from one responsive portal—even on slow venue connections.</p>
+                <p class="guide-summary" id="aboutSummary">Designed for organizers, squad stewards, and judges to score, verify, and publish cultural festivals from one responsive portal—built for busy stages and low-signal auditoriums.</p>
             </div>
 
             <div class="pillars-grid">
-                <article class="pillar-card">
-                    <span class="pillar-num">01</span>
-                    <h3 class="pillar-title">Device-native workspaces</h3>
-                    <p class="pillar-desc">Clean console on desktop, touch clipboard on tablet, and comfortable thumb-zone sheets on mobile—tuned to how teams run live stages and score rooms.</p>
+                <article class="pillar-card pillar-flagship">
+                    <div class="pillar-num-row">
+                        <span class="pillar-num">01</span>
+                        <span class="pillar-kicker">Desk · Tablet · Phone</span>
+                    </div>
+                    <div class="pillar-body">
+                        <h3 class="pillar-title">Device-native workspaces</h3>
+                        <p class="pillar-desc">Structured tabular command center on desktop, rapid stage scoreboards on tablets, and comfortable one-handed thumb sheets for stewards moving between green rooms and main stages.</p>
+                    </div>
+                    <div class="pillar-example">Stage A · #104 Arabic Elocution -> House Emerald +5 pts</div>
                 </article>
 
-                <article class="pillar-card">
+                <article class="pillar-card pillar-split">
                     <span class="pillar-num">02</span>
-                    <h3 class="pillar-title">Instant offline-first speed</h3>
-                    <p class="pillar-desc">Local caching, optimistic updates with Undo, and keyboard navigation keep judges and organizers moving smoothly even when venue Wi-Fi drops.</p>
+                    <div class="pillar-body">
+                        <h3 class="pillar-title">Offline-ready instant speed</h3>
+                        <p class="pillar-desc">Local caching, optimistic saves with instant Undo, and Ctrl+K command jump keep tabulation flowing smoothly even when venue Wi-Fi fluctuates.</p>
+                        <div class="pillar-example">Sub-Junior · Boys · Sync queued &amp; verified locally</div>
+                    </div>
                 </article>
 
-                <article class="pillar-card">
+                <article class="pillar-card pillar-split">
                     <span class="pillar-num">03</span>
-                    <h3 class="pillar-title">Role-locked operations</h3>
-                    <p class="pillar-desc">Google Sign-In routes Teachers, Festival Admins, and Super Admins strictly to their authorized workspace with full audit clarity.</p>
+                    <div class="pillar-body">
+                        <h3 class="pillar-title">Scoped festival access</h3>
+                        <p class="pillar-desc">Google Sign-In routes Squad Stewards, Festival Admins, and Super Admins directly to their own hosted event portal with clear audit trails.</p>
+                        <div class="pillar-example">24 Houses · Live Sync · /kalolsavam-2026</div>
+                    </div>
                 </article>
             </div>
         </section>

@@ -404,13 +404,13 @@ function renderDashboard() {
         displayedPrograms = displayedPrograms.filter(p => (p.programLocation || 'Off Stage') === filterLoc);
     }
 
-    document.getElementById("totalEligibleProgramsLabel").textContent = `${displayedPrograms.length} Programs`;
+    document.getElementById("totalEligibleProgramsLabel").textContent = `${displayedPrograms.length} Events`;
 
     const container = document.getElementById("programsListContainer");
     container.innerHTML = "";
 
     if (displayedPrograms.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:3rem; color:#64748b; font-style:italic; font-weight:500; grid-column: 1 / -1;">No programs found matching conditions.</div>`;
+        container.innerHTML = `<div style="text-align:center; padding:3rem; color:var(--geo-ink-muted); font-weight:500; grid-column: 1 / -1;">No events match the selected filters.</div>`;
         return;
     }
 
@@ -420,36 +420,29 @@ function renderDashboard() {
         const isGroup = pType === 'group' || (pType === 'general' && p.registrationType === 'group');
         const countSet = programParticipantsMap.get(pId);
         const assignedCount = countSet ? countSet.size : 0;
-        
-        let limitLabel = '';
-        if (isGroup) {
-            limitLabel = `Group limit: ${p.maxParticipants || '—'}`;
-        } else {
-            limitLabel = `Max: ${p.maxParticipants || '—'}`;
-        }
 
         const card = document.createElement("div");
         card.className = "program-card";
         card.innerHTML = `
             <div class="program-info">
-                <span class="pw-badge-compact ${isGroup ? 'pw-badge-registered' : 'pw-badge-male'}" style="align-self: flex-start; margin-bottom: 0.25rem;">
-                    ${isGroup ? 'Group' : 'Individual'}
+                <span class="program-kicker ${isGroup ? 'is-group' : ''}">
+                    ${isGroup ? 'Group Format' : 'Individual Format'}
                 </span>
-                <strong style="font-size: 1.05rem; color: var(--geo-ink, #041E28);">${p.programNumber ? `[#${p.programNumber}] ` : ''}${window.escapeHTML(p.programName)}</strong>
+                <strong class="program-name">${p.programNumber ? `#${p.programNumber} · ` : ''}${window.escapeHTML(p.programName)}</strong>
                 <div class="program-meta">
-                    <span>Category: <strong>${window.escapeHTML(p.categoryName || p.categoryId || 'General')}</strong></span>
-                    <span>•</span>
-                    <span>Gender: <strong>${window.escapeHTML(p.genderCategory || 'Mixed')}</strong></span>
-                    <span>•</span>
-                    <span>Location: <strong>${window.escapeHTML(p.programLocation || 'Off Stage')}</strong></span>
+                    <span>${window.escapeHTML(p.categoryName || p.categoryId || 'General')}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${window.escapeHTML(p.genderCategory || 'Mixed')}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>${window.escapeHTML(p.programLocation || 'Off Stage')}</span>
                 </div>
             </div>
-            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.5rem; min-width: 140px;">
-                <span class="pw-badge-compact pw-badge-eligible" style="font-weight: 700; font-size: 0.8rem; padding: 4px 10px;">
-                    ${assignedCount} Registered
+            <div class="program-action-col">
+                <span class="program-count-note ${assignedCount > 0 ? 'has-entries' : ''}">
+                    ${assignedCount} ${assignedCount === 1 ? 'entry' : 'entries'}
                 </span>
-                <button class="btn btn-primary btn-sm btn-open-program" data-id="${pId}" style="font-weight:600; width:100%; border-radius:8px;">
-                    Open
+                <button class="btn btn-primary btn-sm btn-open-program" data-id="${pId}">
+                    Assign Entries
                 </button>
             </div>
         `;

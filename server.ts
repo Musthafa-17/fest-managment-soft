@@ -1305,20 +1305,32 @@ async function startServer() {
     });
   }
 
+  const setNoStoreHeaders = (res: Response) => {
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
+  };
+
   app.get(["/", "/index.html"], (_req, res) => {
+    setNoStoreHeaders(res);
     res.sendFile(path.join(meladDir, "index.html"));
   });
 
   app.get("/admin", (_req, res) => {
+    setNoStoreHeaders(res);
     res.sendFile(path.join(meladDir, "pages", "admin-login.html"));
   });
 
   const staticCacheHeaders = (res: Response, filePath: string) => {
     const base = path.basename(filePath);
-    if (base === "sw-app.js") {
-      res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-    } else if (/\.(?:js|css|html)$/i.test(base)) {
-      res.setHeader("Cache-Control", "no-cache");
+    if (base === "sw-app.js" || base === "sw-live.js" || /\.html$/i.test(base)) {
+      setNoStoreHeaders(res);
+    } else if (/\.(?:js|css)$/i.test(base)) {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    } else if (/\.(?:jpg|jpeg|jfif|png|svg|webp|woff2?)$/i.test(base)) {
+      res.setHeader(
+        "Cache-Control",
+        isProduction ? "public, max-age=3600, must-revalidate" : "public, max-age=300, must-revalidate",
+      );
     }
   };
 
@@ -1347,6 +1359,7 @@ async function startServer() {
       next();
       return;
     }
+    setNoStoreHeaders(res);
     res.sendFile(path.join(meladDir, "pages", "public-results-hub.html"));
   });
 
@@ -1361,6 +1374,7 @@ async function startServer() {
     });
     app.use(vite.middlewares);
     app.use((_req, res) => {
+      setNoStoreHeaders(res);
       res.status(404).sendFile(path.join(meladDir, "404.html"));
     });
   } else {
@@ -1371,12 +1385,13 @@ async function startServer() {
         maxAge: "1h",
         setHeaders(res, filePath) {
           if (filePath.includes(`${path.sep}assets${path.sep}`)) {
-            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+            res.setHeader("Cache-Control", "public, max-age=3600, must-revalidate");
           }
         },
       }),
     );
     app.use((_req, res) => {
+      setNoStoreHeaders(res);
       res.status(404).sendFile(path.join(meladDir, "404.html"));
     });
   }

@@ -142,12 +142,10 @@
         .login-card {
             padding: 2.35rem 2.15rem;
             border-radius: 24px;
-            border: 1px solid var(--lg-border);
+            border: 1px solid var(--geo-border);
             border-top: 3px solid var(--geo-accent);
-            background: var(--lg-surface);
-            -webkit-backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(170%);
-            backdrop-filter: blur(var(--ui-glass-blur, 14px)) saturate(170%);
-            box-shadow: var(--geo-shadow-md), inset 0 1px 0 var(--ui-specular-top);
+            background: var(--geo-surface);
+            box-shadow: var(--geo-shadow-md);
         }
         .login-card h1 {
             margin: 0 0 0.5rem 0;
@@ -275,7 +273,10 @@
 
         .login-visual-plane {
             position: relative;
-            background: #00161E;
+            background:
+                radial-gradient(circle at 80% 20%, rgba(0, 148, 127, 0.34), transparent 52%),
+                radial-gradient(circle at 20% 80%, rgba(0, 108, 74, 0.28), transparent 55%),
+                #00161E;
             overflow: hidden;
             display: flex;
             flex-direction: column;
@@ -291,6 +292,8 @@
             object-fit: cover;
             object-position: center;
             display: block;
+            color: transparent;
+            font-size: 0;
         }
         .login-visual-scrim {
             position: absolute;
@@ -360,7 +363,7 @@
             <div class="auth-topbar">
                 <a href="/" class="plane-brand" data-nav-home>
                     <span class="geo-prism-mark" aria-hidden="true" style="width:32px;height:32px;">
-                        <img src="/assets/fms-logo.svg" alt="FMS" width="32" height="32" referrerpolicy="no-referrer" />
+                        <img src="/assets/fms-logo.svg" alt="FMS" width="32" height="32" />
                     </span>
                     <span>Fest Management Soft</span>
                 </a>
@@ -418,21 +421,21 @@
         <aside class="login-visual-plane" aria-label="Workspace overview">
             <img
                 src="/assets/editorial/login-atrium.jpg"
-                alt="Sunlit basalt and frosted glass cultural center atrium"
+                alt=""
+                aria-hidden="true"
                 class="login-visual-img"
                 loading="eager"
                 decoding="async"
-                referrerpolicy="no-referrer"
                 onerror="this.style.display='none'"
             />
             <div class="login-visual-scrim" aria-hidden="true"></div>
             <div class="login-visual-content">
                 <h2 class="plane-h2">Run every festival stage at full speed.</h2>
-                <p class="plane-copy">Desktop workspace, tablet stage clipboard, and mobile quick sheets—synced live with offline resilience.</p>
+                <p class="plane-copy">Tabbed coordinator desk on desktop, rapid stage clipboard on tablets, and thumb-friendly sheets on phones — synced with offline resilience.</p>
                 <div class="plane-points">
-                    <div class="plane-point"><span class="plane-point-num">01</span><span>Instant Ctrl+K navigation and inline Undo</span></div>
-                    <div class="plane-point"><span class="plane-point-num">02</span><span>Automatic next-unscored program queue</span></div>
-                    <div class="plane-point"><span class="plane-point-num">03</span><span>Role-locked access for every assigned festival</span></div>
+                    <div class="plane-point"><span class="plane-point-num">01</span><span>Ctrl+K quick jump across Stage A marks, rosters, and Undo</span></div>
+                    <div class="plane-point"><span class="plane-point-num">02</span><span>Automatic next-unscored queue — e.g. #104 Arabic Recitation</span></div>
+                    <div class="plane-point"><span class="plane-point-num">03</span><span>Scoped routing straight into your slug (e.g. /kalolsavam-2026)</span></div>
                 </div>
             </div>
         </aside>
